@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiD Mini-Trainer</title>
+<meta name="claude:search" content="A quiz web app for the German Leben in Deutschland and Einbürgerungstest. One part drills short simplified questions by topic to reveal weak spots; the other holds the full official catalogue of 300 general and 10 Baden-Württemberg questions with practice in order, random sets, a 33-question mock exam with timer, and a searchable list. Questions are in German with an optional Ukrainian translation and explanations. Like a flashcard trainer or citizenship test simulator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#151515">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LiD Trainer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk, friendly drill coach; clear like an official form.
+   IDEA: a Behörde exam sheet with a stamp — each answer gets stamped.
+   PICTURE: the question card itself; topic map as a grid of meters.
+   COLOUR and TYPE: white paper / deep ink, Bundes-red accent, gold only on the score; Archivo + Inter.
+   LAYOUT: one column max 780px; tile grids; stacks on phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--card:light-dark(#f4f3ef,#1d1d1d);--ink:light-dark(#111111,#f1f0ec);--mute:light-dark(#5b5a55,#a7a59e);--line:light-dark(#dedcd4,#333);--red:light-dark(#d1121b,#ff4a4f);--ok:light-dark(#127a3a,#46c477);--gold:#f5c400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.flag{display:grid;grid-template-rows:repeat(3,6px);width:30px;border-radius:2px;overflow:hidden;flex:none}
+.flag i:nth-child(1){background:#111}.flag i:nth-child(2){background:#d1121b}.flag i:nth-child(3){background:#f5c400}
+.top h1{font-size:20px;font-weight:800}
+.top .sp{flex:1}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:0 12px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;margin-bottom:26px;border-bottom:1.5px solid var(--line)}
+.tabs button{padding:0 14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+</style>
+<header class="top">
+  <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>Leben in Deutschland · тренер</h1><span class="sp"></span>
+  <button class="btn ghost" id="inst" hidden>Встановити як програму</button>
+  <div class="seg" role="group" aria-label="Переклад">
+    <button id="lDE" aria-pressed="true">DE</button><button id="lUA" aria-pressed="false">DE+UA</button>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tS" aria-selected="true">Тренер по суті</button>
+  <button role="tab" id="tO" aria-selected="false">Усі питання · 310</button>
+</nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end;margin-bottom:26px}
+.hero h2{font-size:clamp(30px,5vw,44px);font-weight:800}
+.hero p{color:var(--mute);margin:10px 0 0}
+.score{background:var(--card);border-radius:16px;padding:18px 20px}
+.score b{display:block;font:800 clamp(40px,7vw,56px)/1 Archivo,sans-serif}
+.score b span{background:linear-gradient(transparent 62%,var(--gold) 62%)}
+.score small{color:var(--mute);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tp{text-align:left;background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
+.tp:hover{border-color:var(--line)}
+.tp h3{font-size:17px;font-weight:700}
+.tp .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.tp.weak{border-color:var(--red)}
+.tag{font-size:12px;font-weight:600;color:var(--red);margin:0}
+.sec{font-size:15px;font-weight:700;margin:0 0 12px;font-family:Archivo,sans-serif}
+.reset{margin-top:26px;font-size:14px;color:var(--mute);text-decoration:underline}
+.note{font-size:13px;color:var(--mute);margin:26px 0 0}
+@media(max-width:600px){.hero{grid-template-columns:1fr}}
+</style>
+<main id="home">
+  <section class="hero">
+    <div><h2>Знайди, де саме ти плаваєш</h2><p>Короткі питання по суті, згруповані за темами. Після кожної відповіді — пояснення, а мапа нижче показує слабкі місця.</p></div>
+    <div class="score" id="score"></div>
+  </section>
+  <div class="acts">
+    <button class="btn" id="quick">Швидкий мікс · 20 питань</button>
+    <button class="btn ghost" id="weakBtn">Повторити помилки</button>
+    <button class="btn ghost" id="allBtn">Усі прості питання</button>
+  </div>
+  <p class="sec">Теми — натисни, щоб тренувати одну</p>
+  <div class="grid" id="topics"></div>
+  <button class="reset" data-r="S">Скинути статистику</button>
+</main>
+
+<style>
+#off{display:none}
+.search{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;margin-bottom:14px}
+.list{display:grid;gap:10px}
+.it{background:var(--card);border-radius:14px;padding:14px 16px}
+.it .num{font:700 13px Inter,sans-serif;color:var(--mute)}
+.it p{margin:4px 0}
+.it .q{font-weight:600}
+.it .ua{color:var(--mute);font-size:14px}
+.it ol{margin:8px 0 0;padding-left:22px;font-size:15px}
+.it li.c{color:var(--ok);font-weight:600}
+.it img{max-width:100%;max-height:200px;border-radius:8px;margin-top:6px;background:#fff}
+.more{margin-top:14px}
+</style>
+<main id="off">
+  <section class="hero">
+    <div><h2>Офіційний каталог: 300 + 10 по BW</h2><p>Усі питання тесту в редакції BAMF (стан 07.05.2025): 300 загальних і 10 по Баден-Вюртембергу. На іспиті 33 питання, для громадянства треба 17 правильних.</p></div>
+    <div class="score" id="oscore"><small>Завантаження питань…</small></div>
+  </section>
+  <div class="acts">
+    <button class="btn" id="oSeq" disabled>По порядку</button>
+    <button class="btn ghost" id="oRnd" disabled>Випадкові 20</button>
+    <button class="btn ghost" id="oExam" disabled>Пробний іспит · 33</button>
+    <button class="btn ghost" id="oWeak" disabled>Помилки</button>
+  </div>
+  <p class="sec">Теми каталогу</p>
+  <div class="grid" id="otopics"></div>
+  <p class="sec" style="margin-top:30px">Список усіх питань</p>
+  <input class="search" id="q" type="search" placeholder="Пошук: номер, слово німецькою чи українською…" autocomplete="off">
+  <div class="list" id="list"></div>
+  <button class="btn ghost more" id="more">Показати ще</button>
+  <button class="reset" data-r="O">Скинути статистику каталогу</button>
+  <p class="note">Питання й варіанти — офіційний каталог BAMF. Правильні відповіді, переклади й пояснення — з відкритого проєкту lebenindeutschland.org, звірені з поточною редакцією. Переклад допоміжний: на іспиті все німецькою.</p>
+</main>
+
+<style>
+#quiz{display:none}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.qhead .sp{flex:1}
+.timer{font:700 16px Archivo,sans-serif;color:var(--ink);white-space:nowrap}
+.prog{height:6px;background:var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.card{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,34px);position:relative}
+.qt{font:700 clamp(21px,3.2vw,27px)/1.22 Archivo,sans-serif;margin:6px 0 4px;padding-right:90px}
+.qu{color:var(--mute);margin:0 0 6px;font-size:15px}
+.qimg{display:block;max-width:100%;max-height:340px;margin:14px auto 0;border-radius:10px;background:#fff}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt kbd{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:6px;background:var(--card);font:600 13px Inter,sans-serif;color:var(--mute)}
+.opt small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.opt.sel{border-color:var(--ink);background:var(--card)}
+.opt:disabled{cursor:default}
+.stamp{position:absolute;top:18px;right:20px;font:800 15px Archivo,sans-serif;letter-spacing:.02em;padding:6px 12px;border:3px solid;border-radius:8px;transform:rotate(-8deg);animation:st .25s ease-out}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--red)}
+@keyframes st{from{transform:rotate(-8deg) scale(1.6);opacity:0}}
+.ex{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg);border-left:4px solid var(--ink);font-size:15px}
+.nav{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.hint{font-size:13px;color:var(--mute);margin-top:12px;text-align:right}
+@media(max-width:600px){.hint{display:none}.qt{padding-right:0}.stamp{position:static;display:inline-block;margin-bottom:8px}}
+</style>
+<section id="quiz">
+  <div class="qhead"><button class="btn ghost" id="quit">← Назад</button><span class="sp"></span><span id="timer" class="timer"></span><span id="counter"></span></div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div class="card" id="card"></div>
+  <div class="nav"><button class="btn" id="next" disabled>Далі →</button></div>
+  <p class="hint">Клавіші 1–4 — відповідь, Enter — далі</p>
+</section>
+
+<style>
+#result{display:none}
+.res h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin-bottom:8px}
+.res .big{font:800 64px/1 Archivo,sans-serif;margin:18px 0}
+.pass{display:inline-block;font:700 15px Inter,sans-serif;padding:6px 12px;border-radius:8px;margin-bottom:10px}
+.rows{display:grid;gap:8px;margin:20px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:12px;align-items:center;font-size:15px}
+.row span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.miss{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.miss li{background:var(--card);border-radius:12px;padding:12px 16px;font-size:15px}
+.miss b{display:block}
+.miss em{font-style:normal;color:var(--ok);font-weight:600}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 70px 46px}}
+</style>
+<section id="result" class="res"></section>
+
+</div>
+
+<script>
+{
+const T={wahl:'Вибори й демократія',gg:'Основний закон і права',org:'Органи влади',fed:'Федералізм і земля',
+ ns:'Історія: 1918–1945',ddr:'Історія: 1945–1990',jued:'Єврейське життя, Ізраїль, антисемітизм',eu:'Європа',all:'Суспільство й повсякдення',bw:'Баден-Вюртемберг'};
+const OT={'Constitution':'Основний закон','Rights & Freedoms':'Права і свободи','Assembly & Protests':'Права і свободи','Elections':'Вибори','Democracy & Politics':'Демократія і партії',
+ 'Federal System':'Федеративний устрій','Law & Governance':'Держава, право, суди','History & Geography':'Історія і географія','Education & Religion':'Освіта, сімʼя, релігія','Economy & Employment':'Робота й соціальна система',BW:'Баден-Вюртемберг'};
+// [topic, question DE, question UA, [options; first is correct], explanation UA]
+const Q=[
+['wahl','Welche Wahlen in Deutschland sind geheim?','Які вибори в Німеччині таємні?',['Alle Wahlen zum Parlament','Nur die Bundestagswahl','Keine – man wählt offen','Nur Kommunalwahlen'],'Таємність — один з 5 принципів виборів. Ніхто не має права бачити чи контролювати, як ти голосуєш, навіть чоловік/дружина.'],
+['wahl','Wie heißen die Wahlgrundsätze?','Як звучать принципи виборів?',['allgemein, unmittelbar, frei, gleich, geheim','öffentlich, frei, gleich, direkt, digital','geheim, schnell, sicher, gleich, fair','frei, freiwillig, offen, gleich, direkt'],'Запамʼятай п’ятірку: allgemein (усі громадяни), unmittelbar (напряму), frei (без тиску), gleich (кожен голос рівний), geheim (таємно).'],
+['wahl','Ab welchem Alter darf man den Bundestag wählen?','З якого віку можна голосувати на виборах до Бундестагу?',['18','16','21','14'],'На федеральних виборах — з 18. На комунальних виборах у багатьох землях (зокрема в BW) — уже з 16.'],
+['wahl','Wofür ist die Erststimme?','Для чого перший голос (Erststimme)?',['Für eine Person (Direktkandidat) im Wahlkreis','Für eine Partei','Für den Bundeskanzler','Für den Bundespräsidenten'],'Erststimme — за конкретну людину у твоєму окрузі. Zweitstimme — за партію, і саме вона визначає розподіл місць.'],
+['wahl','Was bedeutet die 5-Prozent-Hürde?','Що означає 5-відсотковий барʼєр?',['Eine Partei braucht mindestens 5 % der Zweitstimmen für den Bundestag','Nur 5 % der Bürger dürfen wählen','Die Regierung darf 5 % Steuern erhöhen','Eine Partei darf max. 5 % Mitglieder haben'],'Партія з менш ніж 5 % (Zweitstimmen) зазвичай не потрапляє в Бундестаг. Мета — щоб парламент не роздробився на дрібні партії.'],
+['wahl','Was ist eine Koalition?','Що таке коаліція?',['Parteien bilden zusammen eine Regierung','Ein Streit zwischen Parteien','Eine Wahl ohne Kandidaten','Ein Gericht für Parteien'],'Якщо жодна партія не має більшості, кілька партій домовляються і разом формують уряд.'],
+['wahl','Was ist die Aufgabe der Opposition im Bundestag?','Яке завдання опозиції в Бундестазі?',['Sie kontrolliert die Regierung','Sie wählt den Bundespräsidenten allein','Sie macht die Gesetze allein','Sie leitet die Polizei'],'Опозиція — партії, що не в уряді. Вони критикують і контролюють уряд — це нормальна частина демократії.'],
+['wahl','Was ist in Deutschland eine Demokratie-Grundlage?','Що є основою демократії в Німеччині?',['Das Volk wählt seine Vertreter','Der Präsident bestimmt alles','Eine Partei regiert immer','Die Armee kontrolliert den Staat'],'«Вся державна влада походить від народу» — народ обирає парламент, а той ухвалює закони.'],
+['wahl','Darf der Arbeitgeber sagen, wen man wählen soll?','Чи може роботодавець вказувати, за кого голосувати?',['Nein, die Wahl ist frei','Ja, im Betrieb schon','Ja, wenn er Parteimitglied ist','Nur bei Kommunalwahlen'],'Принцип freie Wahl: ніхто — ні роботодавець, ні родина — не може тиснути на твій вибір.'],
+['wahl','Wer darf eine Partei verbieten?','Хто може заборонити партію?',['Das Bundesverfassungsgericht','Der Bundeskanzler','Die Polizei','Der Bürgermeister'],'Заборонити партію може тільки Конституційний суд (у Карлсруе), якщо вона бореться проти демократичного ладу.'],
+
+['gg','Wie heißt die Verfassung Deutschlands?','Як називається конституція Німеччини?',['Grundgesetz','Bundesgesetzbuch','Verfassungsbuch','Staatsvertrag'],'Конституція ФРН — Grundgesetz (GG), набрав чинності 23 травня 1949.'],
+['gg','Seit wann gibt es das Grundgesetz?','З якого року діє Основний закон?',['1949','1945','1961','1990'],'1949 — рік заснування ФРН. 1990 — обʼєднання, тоді GG почав діяти і на сході.'],
+['gg','Was steht in Artikel 1 des Grundgesetzes?','Що написано в статті 1 Основного закону?',['Die Würde des Menschen ist unantastbar','Alle müssen Steuern zahlen','Berlin ist die Hauptstadt','Jeder muss arbeiten'],'Гідність людини недоторканна — найважливіший принцип. Держава мусить її захищати.'],
+['gg','Was bedeutet Gleichberechtigung?','Що означає рівноправність?',['Männer und Frauen haben die gleichen Rechte','Alle verdienen gleich viel','Alle wählen dieselbe Partei','Alle haben die gleiche Religion'],'Стаття 3 GG: чоловіки й жінки рівні в правах. Також ніхто не може бути дискримінований через походження, релігію тощо.'],
+['gg','Was bedeutet Religionsfreiheit?','Що означає свобода віросповідання?',['Man darf eine oder keine Religion haben','Man muss Christ sein','Der Staat wählt die Religion','Religion ist verboten'],'Можна мати будь-яку релігію, змінити її або не мати жодної. Також держава не має «державної церкви».'],
+['gg','Was gehört zur Meinungsfreiheit?','Що входить до свободи думки?',['Man darf die Regierung öffentlich kritisieren','Man darf andere beleidigen','Man darf zu Gewalt aufrufen','Man darf keine Meinung haben'],'Можна критикувати владу. Але межі є: образи, наклеп, заклики до насильства — заборонені.'],
+['gg','Was ist ein Grundrecht?','Що є основним правом?',['Versammlungsfreiheit','Wahlpflicht','Steuerfreiheit','Recht auf ein Auto'],'Збиратися мирно й без зброї — основне право. Обовʼязку голосувати в Німеччині немає.'],
+['gg','Was bedeutet „Rechtsstaat"?','Що означає «правова держава»?',['Auch der Staat muss sich an Gesetze halten','Der Staat steht über dem Gesetz','Nur Richter haben Rechte','Die Polizei macht die Gesetze'],'Усі, включно з урядом і поліцією, підкоряються закону. Рішення держави можна оскаржити в суді.'],
+['gg','Was ist Deutschland laut Grundgesetz?','Чим є Німеччина згідно з Основним законом?',['Ein demokratischer und sozialer Bundesstaat','Eine Monarchie','Ein Zentralstaat ohne Länder','Ein Kirchenstaat'],'Ключові слова: Demokratie, Rechtsstaat, Sozialstaat, Bundesstaat (федерація).'],
+['gg','Was bedeutet „Sozialstaat"?','Що означає «соціальна держава»?',['Der Staat hilft Menschen in Not','Alle bekommen gleich viel Geld','Der Staat besitzt alle Firmen','Es gibt keine Steuern'],'Соціальна держава підтримує тих, хто в скруті: соціальне страхування, допомога, пенсії.'],
+['gg','Kann man Grundrechte einfach abschaffen?','Чи можна просто скасувати основні права?',['Nein, die Menschenwürde und die Demokratie sind geschützt','Ja, mit einfacher Mehrheit','Ja, der Kanzler allein','Ja, durch eine Volksbefragung'],'Стаття 1 і 20 (гідність, демократія, федерація) взагалі не можна змінювати — «вічна гарантія».'],
+
+['org','Wer macht in Deutschland die Gesetze auf Bundesebene?','Хто ухвалює закони на федеральному рівні?',['Der Bundestag (mit dem Bundesrat)','Der Bundespräsident','Das Bundesverfassungsgericht','Die Polizei'],'Законодавча влада — парламент: Бундестаг ухвалює, Бундесрат (землі) бере участь.'],
+['org','Wer wählt den Bundeskanzler?','Хто обирає федерального канцлера?',['Der Bundestag','Das Volk direkt','Der Bundesrat','Der Bundespräsident allein'],'Народ НЕ обирає канцлера напряму. Його обирає Бундестаг (за пропозицією президента).'],
+['org','Wer wählt den Bundespräsidenten?','Хто обирає федерального президента?',['Die Bundesversammlung','Das Volk direkt','Der Bundeskanzler','Die EU'],'Бундесферзаммлунг = всі депутати Бундестагу + стільки ж делегатів від земель. Каденція — 5 років.'],
+['org','Wie lange ist eine Wahlperiode des Bundestags?','Скільки триває каденція Бундестагу?',['4 Jahre','5 Jahre','6 Jahre','2 Jahre'],'Бундестаг — 4 роки. Президент і Європарламент — 5 років. Landtag BW — 5 років.'],
+['org','Was ist Gewaltenteilung?','Що таке поділ влади?',['Legislative, Exekutive und Judikative sind getrennt','Polizei und Armee teilen sich die Macht','Bund und EU teilen Steuern','Es gibt nur eine Macht'],'Законодавча (парламент), виконавча (уряд, поліція), судова (суди). Розділені, щоб ніхто не мав усієї влади.'],
+['org','Wer gehört zur Exekutive?','Хто належить до виконавчої влади?',['Die Regierung und die Polizei','Die Gerichte','Der Bundestag','Die Presse'],'Exekutive виконує закони: уряд, міністерства, поліція. Gerichte — це Judikative.'],
+['org','Wer gehört zur Judikative?','Хто належить до судової влади?',['Die Gerichte','Der Bundestag','Die Bundesregierung','Die Parteien'],'Judikative = суди. Вони незалежні від уряду.'],
+['org','Wo ist das Bundesverfassungsgericht?','Де знаходиться Федеральний конституційний суд?',['Karlsruhe','Berlin','Bonn','Frankfurt am Main'],'Карлсруе — у Баден-Вюртемберзі. Суд перевіряє, чи закони відповідають Основному закону.'],
+['org','Was macht der Bundesrat?','Що робить Бундесрат?',['Er vertritt die Bundesländer bei der Gesetzgebung','Er wählt den Bundeskanzler','Er ist ein Gericht','Er leitet die Bundeswehr'],'Бундесрат — представництво 16 земель на федеральному рівні. Через нього землі впливають на закони.'],
+['org','Welche Aufgabe hat der Bundespräsident?','Яке завдання федерального президента?',['Er repräsentiert Deutschland und unterschreibt Gesetze','Er macht die Gesetze','Er ist Chef der Polizei','Er leitet die Regierung'],'Президент — переважно представницька роль. Уряд очолює канцлер.'],
+['org','Wer bestimmt die Richtlinien der Politik?','Хто визначає основні напрями політики?',['Der Bundeskanzler','Der Bundespräsident','Der Bundesrat','Die Bundesländer'],'«Richtlinienkompetenz» — у канцлера. Це типова пастка: не президент!'],
+
+['fed','Wie viele Bundesländer hat Deutschland?','Скільки федеральних земель у Німеччині?',['16','12','18','10'],'16 земель, серед них 3 міста-землі: Берлін, Гамбург, Бремен.'],
+['fed','Was bedeutet Föderalismus?','Що означає федералізм?',['Die Macht ist zwischen Bund und Ländern geteilt','Alle Macht hat Berlin','Die EU regiert Deutschland','Es gibt nur Städte'],'Бунд і землі мають свої компетенції. Землі відповідають, наприклад, за школи й поліцію.'],
+['fed','Wofür sind vor allem die Bundesländer zuständig?','За що відповідають передусім землі?',['Schule und Polizei','Außenpolitik','Bundeswehr','Währung'],'Освіта (Kultushoheit) і поліція — справа земель. Зовнішня політика, армія, валюта — федерація/ЄС.'],
+['fed','Wie heißt das Parlament eines Bundeslandes?','Як називається парламент федеральної землі?',['Landtag','Bundestag','Stadtrat','Bundesrat'],'Landtag — парламент землі (у містах-землях: Abgeordnetenhaus / Bürgerschaft).'],
+['fed','Wer leitet die Regierung eines Bundeslandes?','Хто очолює уряд землі?',['Der Ministerpräsident / die Ministerpräsidentin','Der Bundeskanzler','Der Bürgermeister','Der Bundespräsident'],'У землі — Ministerpräsident (у містах-землях — Бургомістр). Його обирає Landtag.'],
+['fed','Welche Stadt ist die Hauptstadt Deutschlands?','Яке місто — столиця Німеччини?',['Berlin','Bonn','München','Frankfurt'],'Берлін. Бонн був столицею ФРН до 1990 р.'],
+['fed','Wer leitet eine Gemeinde?','Хто керує громадою (містом/селом)?',['Der Bürgermeister / die Bürgermeisterin','Der Ministerpräsident','Der Landrat des Bundes','Der Bundeskanzler'],'Громада (Gemeinde) — найнижчий рівень. Тут обирають Gemeinderat і бургомістра.'],
+['fed','Welche Farben hat die deutsche Flagge?','Які кольори має прапор Німеччини?',['Schwarz-Rot-Gold','Schwarz-Weiß-Rot','Rot-Weiß-Gold','Blau-Weiß'],'Чорний-червоний-золотий — кольори демократичного руху ХІХ ст. Чорно-біло-червоний — кольори Кайзеррайху.'],
+
+['ns','Wann wurde Hitler Reichskanzler?','Коли Гітлер став рейхсканцлером?',['1933','1923','1939','1945'],'30 січня 1933. Після цього — диктатура, скасування демократії.'],
+['ns','Was war die Weimarer Republik?','Що таке Веймарська республіка?',['Die erste Demokratie in Deutschland (1918/19–1933)','Ein Königreich','Die DDR','Ein Teil der EU'],'Перша німецька демократія — після Першої світової, до приходу нацистів у 1933.'],
+['ns','Was war der Holocaust?','Що таке Голокост?',['Der Mord an Millionen Juden durch die Nationalsozialisten','Ein Krieg gegen Frankreich','Die Teilung Deutschlands','Eine Wirtschaftskrise'],'Систематичне вбивство близько 6 мільйонів євреїв Європи, а також інших переслідуваних груп.'],
+['ns','Wann war der Zweite Weltkrieg?','Коли була Друга світова війна?',['1939–1945','1914–1918','1933–1939','1945–1949'],'1939 (напад на Польщу) – 1945. Перша світова: 1914–1918.'],
+['ns','Was geschah am 9. November 1938?','Що сталося 9 листопада 1938?',['Pogrome gegen Juden (Pogromnacht)','Der Fall der Mauer','Die Gründung der BRD','Das Ende des Krieges'],'9 листопада — «доля-дата»: 1938 — погроми, 1989 — падіння стіни.'],
+['ns','Was geschah am 20. Juli 1944?','Що сталося 20 липня 1944?',['Ein Attentat auf Hitler (Widerstand)','Hitler kam an die Macht','Der Krieg begann','Die Mauer wurde gebaut'],'Замах Штауффенберга і групи офіцерів — символ опору нацизму.'],
+['ns','Was gab es im Nationalsozialismus NICHT?','Чого НЕ було за націонал-соціалізму?',['Freie Wahlen','Verfolgung von Juden','Konzentrationslager','Diktatur'],'Нацисти скасували вільні вибори, партії та свободу преси.'],
+
+['ddr','In wie viele Besatzungszonen wurde Deutschland 1945 geteilt?','На скільки окупаційних зон поділили Німеччину в 1945?',['4','2','3','5'],'США, Велика Британія, Франція — захід; СРСР — схід.'],
+['ddr','Wann wurden BRD und DDR gegründet?','Коли засновано ФРН і НДР?',['1949','1945','1961','1990'],'Обидві держави — 1949 року.'],
+['ddr','Wer war der erste Bundeskanzler der BRD?','Хто був першим канцлером ФРН?',['Konrad Adenauer','Willy Brandt','Helmut Kohl','Angela Merkel'],'Аденауер (1949–1963). Коль — канцлер обʼєднання; Брандт — «Остполітик».'],
+['ddr','Was war die Luftbrücke (1948/49)?','Що таке «повітряний міст» (1948/49)?',['Westberlin wurde aus der Luft versorgt','Ein Flughafen in Bonn','Eine Brücke über den Rhein','Der Bau der Mauer'],'СРСР заблокував Західний Берлін, і союзники постачали місто літаками.'],
+['ddr','Was passierte am 17. Juni 1953 in der DDR?','Що сталося 17 червня 1953 у НДР?',['Ein Volksaufstand','Der Mauerbau','Die Wiedervereinigung','Die erste freie Wahl'],'Повстання робітників проти режиму, придушене радянськими танками.'],
+['ddr','Wann wurde die Berliner Mauer gebaut?','Коли збудували Берлінську стіну?',['1961','1949','1953','1989'],'13 серпня 1961. Упала 9 листопада 1989.'],
+['ddr','Wann fiel die Mauer?','Коли впала Стіна?',['1989','1990','1961','1991'],'9 листопада 1989. Обʼєднання — роком пізніше.'],
+['ddr','Wann ist der Tag der Deutschen Einheit?','Коли День німецької єдності?',['3. Oktober','9. November','1. Mai','17. Juni'],'3 жовтня 1990 — обʼєднання. Це державне свято.'],
+['ddr','Was war die Stasi?','Що таке Штазі?',['Der Geheimdienst der DDR','Eine Partei in der BRD','Ein Fußballverein','Die Polizei in Bonn'],'Міністерство держбезпеки НДР — стежило за громадянами.'],
+['ddr','Was waren die Montagsdemonstrationen?','Що таке понеділкові демонстрації?',['Friedliche Proteste in der DDR 1989 (z. B. Leipzig)','Streiks in der BRD','Demos gegen die EU','Wahlen am Montag'],'Мирні протести в Лейпцигу та інших містах привели до падіння режиму. Гасло: «Wir sind das Volk».'],
+['ddr','Welches Wirtschaftssystem hat Deutschland?','Яка економічна система в Німеччині?',['Soziale Marktwirtschaft','Planwirtschaft','Reine Staatswirtschaft','Tauschwirtschaft'],'Ринок + соціальний захист. Планова економіка була в НДР.'],
+['ddr','Wofür ist Willy Brandt bekannt?','Чим відомий Віллі Брандт?',['Für seine Ostpolitik / Versöhnung mit Osteuropa','Für den Mauerbau','Für die Gründung der DDR','Für die Euro-Einführung'],'Брандт — канцлер ФРН, політика зближення зі Сходом, Kniefall у Варшаві 1970, Нобелівська премія миру.'],
+
+['eu','Wie viele Mitgliedstaaten hat die EU?','Скільки держав-членів у ЄС?',['27','28','25','30'],'27 — після виходу Великої Британії у 2020.'],
+['eu','War Deutschland ein Gründungsmitglied der EU-Vorgänger (EWG 1957)?','Чи була Німеччина серед засновників попередника ЄС (ЄЕС, 1957)?',['Ja','Nein, erst 1990','Nein, erst 2004','Deutschland ist kein EU-Mitglied'],'Римські договори 1957 — шість засновників, серед них ФРН.'],
+['eu','Seit wann gibt es den Euro als Bargeld?','З якого року євро — готівка?',['2002','1990','1999','2010'],'Безготівково з 1999, монети й банкноти — з 1 січня 2002.'],
+['eu','Wie oft wird das Europäische Parlament gewählt?','Як часто обирають Європейський парламент?',['Alle 5 Jahre','Alle 4 Jahre','Alle 2 Jahre','Alle 7 Jahre'],'Кожні 5 років, громадяни ЄС голосують напряму.'],
+['eu','Wo tagt das Europäische Parlament hauptsächlich?','Де переважно засідає Європарламент?',['Straßburg','Berlin','Rom','Wien'],'Офіційне місце — Страсбург (частина засідань у Брюсселі).'],
+['eu','Was ist ein Vorteil der EU für Bürger?','Яка перевага ЄС для громадян?',['Man kann in anderen EU-Ländern leben und arbeiten','Man braucht überall ein Visum','Jedes Land hat eigene Zölle','Man darf nicht reisen'],'Свобода пересування: громадяни ЄС можуть жити й працювати в будь-якій країні ЄС.'],
+
+['all','Mit wie vielen Jahren ist man in Deutschland volljährig?','З якого віку людина повнолітня в Німеччині?',['18','16','21','20'],'З 18 — повна дієздатність і право голосу на федеральних виборах.'],
+['all','Dürfen Eltern ihre Kinder schlagen?','Чи можна батькам бити дітей?',['Nein, Kinder haben ein Recht auf gewaltfreie Erziehung','Ja, wenn sie es verdienen','Ja, aber nur leicht','Ja, bis 12 Jahre'],'Будь-яке насильство у вихованні заборонене законом.'],
+['all','Darf man jemanden zur Heirat zwingen?','Чи можна когось примусити до шлюбу?',['Nein, Zwangsheirat ist verboten','Ja, wenn die Familie es will','Ja, mit 16','Ja, aus religiösen Gründen'],'Шлюб — тільки добровільний. Примус — кримінальний злочин.'],
+['all','Wer darf in Deutschland heiraten?','Хто може одружуватися в Німеччині?',['Auch zwei Männer oder zwei Frauen','Nur Mann und Frau','Nur Deutsche','Nur Christen'],'З 2017 року шлюб доступний і одностатевим парам.'],
+['all','Gibt es in Deutschland eine Schulpflicht?','Чи є в Німеччині обовʼязкове шкільне навчання?',['Ja','Nein','Nur für Jungen','Nur in Berlin'],'Так, школа обовʼязкова — домашнього навчання замість школи немає.'],
+['all','Welche Nummer wählt man für die Polizei?','Який номер поліції?',['110','112','119','911'],'110 — поліція, 112 — пожежна й швидка.'],
+['all','Was ist eine Gewerkschaft?','Що таке профспілка?',['Eine Vertretung der Arbeitnehmer','Eine Partei','Eine Firma','Ein Gericht'],'Профспілки захищають інтереси працівників, ведуть переговори про зарплати (Tarifverhandlungen).'],
+['all','Was gehört zur Sozialversicherung?','Що входить до соціального страхування?',['Kranken-, Renten-, Arbeitslosen-, Pflege-, Unfallversicherung','Hausrat- und Autoversicherung','Handyversicherung','Reiseversicherung'],'5 стовпів соціального страхування. Автостраховка — інша річ.'],
+['all','Ist man in Deutschland zum Wählen verpflichtet?','Чи обовʼязково голосувати в Німеччині?',['Nein, es gibt keine Wahlpflicht','Ja, sonst Strafe','Ja, ab 18','Nur Beamte'],'Голосування — право, а не обовʼязок.'],
+['all','Was zahlt man für den Staat vom Lohn?','Що сплачують державі із зарплати?',['Steuern und Sozialabgaben','Nur Miete','Nur Kirchensteuer für alle','Nichts'],'Податки + соціальні внески. Kirchensteuer — тільки якщо ти член церкви.'],
+['all','Wer zahlt Kirchensteuer?','Хто платить церковний податок?',['Mitglieder bestimmter Religionsgemeinschaften','Alle Bürger','Nur Ausländer','Nur Rentner'],'Тільки члени церков/громад, які її стягують. Вийшов з церкви — не платиш.'],
+
+['bw','Was ist die Hauptstadt von Baden-Württemberg?','Яке місто — столиця Баден-Вюртемберга?',['Stuttgart','Karlsruhe','Freiburg','Mannheim'],'Штутгарт — столиця землі, тут засідає Landtag.'],
+['bw','Wo tagt der Landtag von Baden-Württemberg?','Де засідає Ландтаг Баден-Вюртемберга?',['In Stuttgart','In Karlsruhe','In Berlin','In Heidelberg'],'Landtag — у Штутгарті. У Карлсруе — федеральні суди.'],
+['bw','Wer wählt den Ministerpräsidenten von Baden-Württemberg?','Хто обирає мінпрезидента BW?',['Der Landtag','Das Volk direkt','Der Bundestag','Der Bundesrat'],'Як і канцлера на федеральному рівні — обирає парламент (тут Landtag).'],
+['bw','Für wie viele Jahre wird der Landtag in BW gewählt?','На скільки років обирають Ландтаг BW?',['5 Jahre','4 Jahre','6 Jahre','3 Jahre'],'У BW — 5 років (Бундестаг — 4).'],
+['bw','Welches Land grenzt an Baden-Württemberg?','Яка країна межує з Баден-Вюртембергом?',['Frankreich','Polen','Dänemark','Tschechien'],'BW межує з Францією та Швейцарією (і через Боденське озеро з Австрією).'],
+['bw','Seit wann gibt es das Bundesland Baden-Württemberg?','З якого року існує земля Баден-Вюртемберг?',['1952','1949','1871','1990'],'1952 — злиття трьох земель після війни.'],
+['bw','Ab welchem Alter darf man in BW bei Kommunalwahlen wählen?','З якого віку в BW голосують на комунальних виборах?',['16','18','14','21'],'Комунальні вибори в BW — з 16 років.'],
+['bw','Welche Tiere sind im Wappen von Baden-Württemberg?','Які тварини на гербі BW?',['Drei Löwen','Ein Bär','Ein Adler','Zwei Pferde'],'Три чорні леви на золотому тлі. Орел — на гербі Німеччини, ведмідь — Берлін.'],
+['wahl','Was bedeutet „aktives Wahlrecht"?','Що означає «активне виборче право»?',['Man darf wählen','Man darf gewählt werden','Man muss wählen','Man darf Stimmen zählen'],'Aktiv = ти обираєш. Passiv = тебе можуть обрати. Пастка: не плутай.'],
+['wahl','Was bedeutet „passives Wahlrecht"?','Що означає «пасивне виборче право»?',['Man kann gewählt werden','Man darf nicht wählen','Man wählt per Brief','Man muss nicht wählen'],'Пасивне право — можливість бути обраним (наприклад, стати депутатом).'],
+['wahl','Was ist eine Fraktion im Bundestag?','Що таке фракція в Бундестазі?',['Abgeordnete einer Partei, die zusammenarbeiten','Ein Ministerium','Ein Teil des Gerichts','Eine Bürgerinitiative'],'Фракція — депутати однієї партії (або споріднених, як CDU/CSU), що працюють разом.'],
+['wahl','Was ist eine Bürgerinitiative?','Що таке громадська ініціатива?',['Bürger setzen sich gemeinsam für ein Ziel ein','Eine Partei im Bundestag','Ein Amt der Stadt','Eine Polizeieinheit'],'Люди обʼєднуються, щоб чогось досягти — наприклад, захистити парк у своєму районі.'],
+['wahl','Was bedeutet „Volkssouveränität"?','Що означає «народний суверенітет»?',['Alle Staatsgewalt geht vom Volk aus','Der König hat die Macht','Die Armee regiert','Nur Reiche dürfen wählen'],'Стаття 20 GG: вся державна влада походить від народу.'],
+['wahl','Je mehr Zweitstimmen eine Partei hat, desto …','Чим більше другого голосу (Zweitstimme) має партія, тим …',['mehr Sitze bekommt sie im Bundestag','mehr Steuern zahlt sie','weniger Minister hat sie','länger dauert die Wahl'],'Zweitstimme визначає, скільки місць партія отримає в парламенті.'],
+
+['gg','Was bedeutet „Freizügigkeit"?','Що означає «свобода пересування» (Freizügigkeit)?',['Man darf seinen Wohnort frei wählen','Man darf ohne Ticket fahren','Man darf nicht umziehen','Man muss im Geburtsort bleiben'],'Можна вільно обирати, де жити в Німеччині.'],
+['gg','Was ist mit dem Grundgesetz NICHT vereinbar?','Що НЕсумісне з Основним законом?',['Die Todesstrafe','Die Geldstrafe','Eine Gefängnisstrafe','Ein Bußgeld'],'Смертна кара в Німеччині скасована (ст. 102 GG). Також заборонені тортури й тілесні покарання.'],
+['gg','Was bedeutet Pressefreiheit?','Що означає свобода преси?',['Medien dürfen ohne Zensur berichten','Die Regierung kontrolliert Zeitungen','Nur der Staat darf Zeitungen machen','Zeitungen sind verboten'],'Цензури немає. Медіа можуть критикувати владу.'],
+['gg','Was ist eine Petition?','Що таке петиція?',['Eine Bitte oder Beschwerde an das Parlament','Ein Gerichtsurteil','Eine Steuererklärung','Ein Mietvertrag'],'Кожен може звернутися з проханням чи скаргою до парламенту чи органів влади (ст. 17 GG).'],
+['gg','Darf man in Deutschland Nazi-Symbole öffentlich zeigen?','Чи можна в Німеччині публічно показувати нацистські символи?',['Nein, das ist verboten','Ja, das ist Meinungsfreiheit','Ja, an Feiertagen','Nur im Internet'],'Свастика тощо — заборонені. Так само символи ХАМАС та «Ісламської держави».'],
+['gg','Eine Partei will eine Diktatur. Sie ist dann …','Партія хоче встановити диктатуру. Тоді вона …',['verfassungswidrig','verfassungsgemäß','demokratisch','neutral'],'Така партія суперечить Основному закону і може бути заборонена Конституційним судом.'],
+['gg','Darf der Staat Menschen wegen ihrer Herkunft schlechter behandeln?','Чи може держава гірше ставитися до людей через їхнє походження?',['Nein, das verbietet das Grundgesetz','Ja, bei Ausländern','Ja, in Notzeiten','Nur bei Wahlen'],'Ст. 3 GG: ніхто не може бути дискримінований через походження, мову, релігію, стать тощо.'],
+
+['org','Wer ist das Staatsoberhaupt Deutschlands?','Хто є главою держави Німеччини?',['Der Bundespräsident','Der Bundeskanzler','Der Bundestagspräsident','Der Bundesratspräsident'],'Глава держави — президент. Глава уряду — канцлер. Дуже часта пастка!'],
+['org','Wer leitet das Bundeskabinett?','Хто очолює федеральний кабінет (уряд)?',['Der Bundeskanzler','Der Bundespräsident','Der Bundesrat','Der Innenminister'],'Кабінет = канцлер + міністри. Очолює канцлер.'],
+['org','Wer ernennt die Bundesminister?','Хто призначає федеральних міністрів?',['Der Bundespräsident (auf Vorschlag des Kanzlers)','Das Volk','Der Bundesrat','Das Bundesverfassungsgericht'],'Канцлер обирає, президент формально призначає.'],
+['org','Was ist ein Schöffe?','Хто такий шеффе (Schöffe)?',['Ein ehrenamtlicher Richter','Ein Polizist','Ein Rechtsanwalt','Ein Bürgermeister'],'Звичайний громадянин, який разом з професійними суддями вирішує про вину та покарання.'],
+['org','Was ist keine staatliche Gewalt?','Що НЕ є гілкою державної влади?',['Die Presse','Die Legislative','Die Exekutive','Die Judikative'],'Пресу іноді називають «четвертою владою», але це не державна влада.'],
+['org','Wo arbeitet der Bundestag?','Де працює Бундестаг?',['Im Reichstagsgebäude in Berlin','In Bonn','In Karlsruhe','In Frankfurt'],'Бундестаг засідає в будівлі Рейхстагу в Берліні.'],
+['org','Was ist der Bundestag?','Що таке Бундестаг?',['Das Parlament für ganz Deutschland','Die Regierung','Ein Gericht','Die Vertretung der Länder'],'Бундестаг — загальнонімецький парламент. Представництво земель — Бундесрат.'],
+
+['fed','Wer bestimmt die Schulpolitik?','Хто визначає шкільну політику?',['Die Bundesländer','Der Bund','Die EU','Die Kirchen'],'Освіта — компетенція земель, тому шкільні системи в землях відрізняються.'],
+['fed','Wie ist Deutschland gegliedert?','Як поділена Німеччина (рівні влади)?',['Bund, Länder und Kommunen','Staat, Kirche und Firmen','Nord, Süd und Mitte','Bund und EU'],'Три рівні: федерація, землі, громади (Kommunen/Gemeinden).'],
+['fed','Welches Land ist ein Nachbarland Deutschlands?','Яка країна — сусід Німеччини?',['Polen','Ungarn','Spanien','Italien'],'9 сусідів: Данія, Польща, Чехія, Австрія, Швейцарія, Франція, Люксембург, Бельгія, Нідерланди.'],
+['fed','Wie viele Einwohner hat Deutschland ungefähr?','Скільки приблизно мешканців у Німеччині?',['84 Millionen','60 Millionen','100 Millionen','45 Millionen'],'Близько 84 мільйонів.'],
+['fed','Was hat jedes Bundesland?','Що має кожна федеральна земля?',['Eine eigene Regierung','Eine eigene Armee','Eine eigene Währung','Einen eigenen Außenminister'],'Уряд і парламент — так. Армія, валюта, зовнішня політика — ні.'],
+
+['ns','Was war das „Dritte Reich"?','Чим був «Третій рейх»?',['Eine Diktatur','Eine Demokratie','Eine Monarchie','Ein Bundesland'],'Нацистська диктатура 1933–1945.'],
+['ns','Woran erinnert der 27. Januar?','Про що нагадує 27 січня?',['An die Opfer des Nationalsozialismus','An die Wiedervereinigung','An das Grundgesetz','An den Mauerbau'],'27 січня 1945 звільнили табір Аушвіц. День памʼяті жертв нацизму.'],
+['ns','Was geschah am 8. Mai 1945?','Що сталося 8 травня 1945?',['Ende des Zweiten Weltkriegs in Europa','Hitler wurde Kanzler','Die BRD wurde gegründet','Die Mauer fiel'],'Капітуляція Вермахту — кінець війни в Європі.'],
+
+['ddr','Wer gilt als „Kanzler der Einheit"?','Кого називають «канцлером єдності»?',['Helmut Kohl','Konrad Adenauer','Willy Brandt','Gerhard Schröder'],'Гельмут Коль — канцлер під час обʼєднання 1990.'],
+['ddr','Wie viele Bundesländer kamen 1990 dazu?','Скільки земель приєдналося у 1990?',['5','3','7','10'],'Бранденбург, Мекленбург-Передня Померанія, Саксонія, Саксонія-Ангальт, Тюрингія (+ Східний Берлін).'],
+['ddr','Wann war das „Wirtschaftswunder"?','Коли було «економічне диво»?',['In den 50er Jahren','In den 30er Jahren','In den 80er Jahren','Nach 1990'],'Швидке відновлення економіки ФРН у 1950-х.'],
+['ddr','Wie hieß das Wirtschaftssystem der DDR?','Як називалась економічна система НДР?',['Planwirtschaft','Soziale Marktwirtschaft','Kapitalismus','Tauschhandel'],'У НДР держава планувала економіку. У ФРН — соціальна ринкова економіка.'],
+['ddr','Wie nannte man angeworbene Arbeitskräfte in der BRD (50er/60er)?','Як називали запрошених працівників у ФРН (50-60-ті)?',['Gastarbeiter','Schwarzarbeiter','Zeitarbeiter','Grenzgänger'],'Gastarbeiter. Перші — з Італії (угода 1955).'],
+
+['jued','Seit wann gibt es jüdisches Leben in Deutschland?','Відколи в Німеччині існує єврейське життя?',['Seit etwa 1700 Jahren','Seit 1949','Seit etwa 100 Jahren','Seit 1990'],'Перша згадка про єврейську громаду — 321 рік, Кельн.'],
+['jued','Was ist Antisemitismus?','Що таке антисемітизм?',['Feindschaft und Hass gegen Juden','Eine Religion','Eine Partei','Ein Feiertag'],'Ворожість до євреїв. В Німеччині це не приймається і може бути злочином.'],
+['jued','Was ist ein Beispiel für antisemitisches Verhalten?','Що є прикладом антисемітської поведінки?',['Den Holocaust leugnen','Eine Synagoge besuchen','Jüdische Freunde haben','Über Geschichte lernen'],'Заперечення Голокосту — антисемітизм і в Німеччині карається законом.'],
+['jued','Wann wurde der Staat Israel gegründet?','Коли засновано державу Ізраїль?',['1948','1945','1967','1933'],'14 травня 1948.'],
+['jued','Was bedeutet „Existenzrecht Israels"?','Що означає «право Ізраїлю на існування»?',['Israel hat das Recht zu existieren','Israel gehört zu Deutschland','Israel darf nicht existieren','Israel ist Teil der EU'],'Німеччина визнає право Ізраїлю на існування — це важлива частина німецької політики.'],
+['jued','Wie heißt das jüdische Gotteshaus?','Як називається єврейський храм?',['Synagoge','Moschee','Kirche','Tempelhof'],'Синагога. Мечеть — мусульманська, церква — християнська.'],
+['jued','Welches jüdische Fest ist ein Lichterfest?','Яке єврейське свято — свято вогнів?',['Chanukka','Ostern','Ramadan','Pfingsten'],'Ханука — 8 днів, щовечора запалюють ще одну свічку.'],
+
+['eu','Durch welche Verträge entstand 1957 die EWG?','Якими договорами 1957 р. створено ЄЕС?',['Die Römischen Verträge','Die Pariser Verträge','Die Londoner Verträge','Die Bonner Verträge'],'Римські договори 1957 — початок сучасного ЄС.'],
+['eu','Wo hat die EU-Kommission ihren Sitz?','Де знаходиться Єврокомісія?',['Brüssel','Straßburg','Berlin','Luxemburg'],'Комісія — Брюссель. Парламент — Страсбург.'],
+['eu','Welches Land ist KEIN EU-Mitglied?','Яка країна НЕ член ЄС?',['Schweiz','Österreich','Polen','Frankreich'],'Швейцарія не в ЄС (але в Шенгені).'],
+['eu','Wie viele Sterne hat die EU-Flagge?','Скільки зірок на прапорі ЄС?',['12','27','15','10'],'12 зірок — символ єдності, не кількість країн.'],
+
+['all','Sie bekommen einen falschen Bescheid vom Amt. Was tun Sie?','Ви отримали неправильне рішення від установи. Що робити?',['Widerspruch einlegen','Nichts, das ist so','Das Amt anzeigen','Den Bescheid wegwerfen'],'Проти рішення установи подають Widerspruch (заперечення), зазвичай протягом місяця.'],
+['all','Was macht der Betriebsrat?','Що робить виробнича рада (Betriebsrat)?',['Er vertritt die Arbeitnehmer im Betrieb','Er zahlt die Löhne','Er ist der Chef','Er ist ein Gericht'],'Betriebsrat — представники працівників усередині фірми.'],
+['all','Sie wollen Ihren Job kündigen. Was müssen Sie beachten?','Ви хочете звільнитися. Що потрібно врахувати?',['Die Kündigungsfrist','Die Uhrzeit','Die Wettervorhersage','Nichts'],'Kündigungsfrist — строк попередження, вказаний у договорі чи законі.'],
+['all','Ein neuer Fernseher ist kaputt. Was tun Sie?','Новий телевізор виявився зламаним. Що робите?',['Reklamieren (beim Geschäft)','Selbst reparieren','Zur Polizei gehen','Nichts'],'Можна повернути або обміняти — гарантія/рекламація.'],
+['all','Ab welchem Alter ist man strafmündig?','З якого віку настає кримінальна відповідальність?',['14','12','16','18'],'З 14 років молодь може бути покарана (за ювенальним правом).'],
+['all','Was gehört NICHT zur gesetzlichen Sozialversicherung?','Що НЕ входить до обовʼязкового соцстрахування?',['Die Lebensversicherung','Die Rentenversicherung','Die Pflegeversicherung','Die Arbeitslosenversicherung'],'Страхування життя — приватне, добровільне.'],
+['all','Wie heißen die vier Wochen vor Weihnachten?','Як називаються чотири тижні перед Різдвом?',['Adventszeit','Fastenzeit','Osterzeit','Karneval'],'Адвент. Фастенцайт — перед Великоднем.'],
+['all','Bis zu welchem Alter entscheiden Eltern über den Religionsunterricht?','До якого віку батьки вирішують про урок релігії?',['14','10','16','18'],'З 14 дитина сама вирішує щодо релігії.'],
+['all','Wer berät und vertritt Menschen vor Gericht?','Хто консультує й представляє людей у суді?',['Ein Rechtsanwalt','Ein Richter','Ein Schöffe','Ein Staatsanwalt'],'Адвокат захищає твої інтереси. Суддя — нейтральний, прокурор — обвинувачує.'],
+['all','Wohin gehen Sie bei ungerechter Kündigung?','Куди звертатися при несправедливому звільненні?',['Zum Arbeitsgericht','Zum Familiengericht','Zum Standesamt','Zum Finanzamt'],'Трудові спори — Arbeitsgericht.'],
+
+['bw','Welche Stadt liegt in Baden-Württemberg?','Яке місто знаходиться в BW?',['Freiburg','Leipzig','Kiel','Bremen'],'Також Штутгарт, Карлсруе, Мангайм, Гайдельберг, Ульм.'],
+['bw','Welchen Minister hat Baden-Württemberg NICHT?','Якого міністра НЕМАЄ в BW?',['Außenminister','Finanzminister','Innenminister','Justizminister'],'Зовнішня політика — справа федерації.'],
+['bw','Ab welchem Alter darf man in BW den Landtag wählen?','З якого віку в BW можна голосувати на виборах до Ландтагу?',['16','18','21','14'],'BW знизила вік до 16 (закон 2022). Вперше так голосували на виборах 2026.'],
+['bw','Wie viele Stimmen hat man bei der Landtagswahl in BW (seit 2026)?','Скільки голосів має виборець на виборах до Ландтагу BW (з 2026)?',['Zwei: Erststimme und Zweitstimme','Eine','Drei','Vier'],'З 2026 у BW, як і на федеральних виборах, два голоси: за кандидата і за партійний список.']
+];
+let O=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=ld('lidS',{}),OS=ld('lidO',{}),ua=ld('lidUA',0)===1||ld('lidUA',0)==='1',pos=ld('lidPos',0),tab=ld('lidTab','S');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const st=(src,id)=>(src==='s'?S:OS)[id]||{r:0,w:0,last:null};
+const col=p=>p==null?'var(--line)':p>=.8?'var(--ok)':p>=.55?'var(--gold)':'var(--red)';
+const otopic=o=>o.n.startsWith('BW')?'BW':o.t;
+const sWrong=()=>Q.map((_,i)=>i).filter(i=>st('s',i).last===0);
+const oWrong=()=>O.map((_,i)=>i).filter(i=>st('o',O[i].n).last===0);
+
+// normalized question
+function get(it){
+ if(it.s==='s'){const q=Q[it.id];return {key:it.id,q:q[1],qu:q[2],a:q[3],au:null,c:0,e:q[4],topic:T[q[0]],tk:q[0],shuffle:true}}
+ const o=O[it.id];return {key:o.n,num:o.n.startsWith('BW')?o.n:'№'+o.n,q:o.q,qu:o.qu,a:o.a,au:o.au,c:o.c,e:o.e,img:o.img,topic:OT[otopic(o)]||o.t,tk:otopic(o),shuffle:false};
+}
+
+function setLang(v){ua=v;sv('lidUA',v?1:0);$('lDE').setAttribute('aria-pressed',!v);$('lUA').setAttribute('aria-pressed',v);
+ if(run&&!done)renderQ();if(O.length)renderList()}
+$('lDE').onclick=()=>setLang(false);$('lUA').onclick=()=>setLang(true);
+
+function show(v){for(const id of ['home','off','quiz','result'])$(id).style.display=id===v?'block':'none';scrollTo(0,0)}
+function setTab(t){tab=t;sv('lidTab',t);$('tS').setAttribute('aria-selected',t==='S');$('tO').setAttribute('aria-selected',t==='O');stopTimer();run=null;
+ if(t==='S'){show('home');home()}else{show('off');offHome()}}
+$('tS').onclick=()=>setTab('S');$('tO').onclick=()=>setTab('O');
+
+function tile(key,title,ids,src){
+ let rr=0,ww=0,sn=0,bad=0;ids.forEach(i=>{const s=st(src,src==='s'?i:O[i].n);rr+=s.r;ww+=s.w;if(s.last!=null)sn++;if(s.last===0)bad++});
+ const pp=rr+ww?rr/(rr+ww):null,weak=pp!=null&&pp<.6;
+ return `<button class="tp${weak?' weak':''}" data-k="${esc(key)}"><h3>${esc(title)}</h3>
+  <div class="bar"><i style="width:${pp==null?0:Math.round(pp*100)}%;background:${col(pp)}"></i></div>
+  <div class="meta"><span>${sn}/${ids.length} пройдено</span><span>${pp==null?'ще не почато':Math.round(pp*100)+'%'}</span></div>
+  ${weak?'<span class="tag">Слабке місце</span>':bad?`<span class="tag">помилок: ${bad}</span>`:''}</button>`;
+}
+function scoreBox(store,total,wrong){
+ let r=0,w=0,seen=0;Object.values(store).forEach(s=>{r+=s.r;w+=s.w;if(s.last!=null)seen++});
+ const p=r+w?Math.round(r/(r+w)*100):null;
+ return `<small>Твоя точність</small><b><span>${p==null?'—':p+'%'}</span></b><small>Пройдено ${seen} з ${total} · помилок зараз: ${wrong}</small>`;
+}
+function home(){
+ $('score').innerHTML=scoreBox(S,Q.length,sWrong().length);
+ const wl=sWrong().length;$('weakBtn').textContent=`Повторити помилки (${wl})`;$('weakBtn').disabled=!wl;
+ $('topics').innerHTML=Object.keys(T).map(k=>tile(k,T[k],Q.map((q,i)=>q[0]===k?i:-1).filter(i=>i>=0),'s')).join('');
+}
+$('topics').onclick=e=>{const b=e.target.closest('.tp');if(b)start(Q.map((q,i)=>q[0]===b.dataset.k?i:-1).filter(i=>i>=0).map(id=>({s:'s',id})),T[b.dataset.k])};
+$('quick').onclick=()=>start(shuf(Q.map((_,i)=>i)).slice(0,20).map(id=>({s:'s',id})),'Швидкий мікс');
+$('weakBtn').onclick=()=>start(sWrong().map(id=>({s:'s',id})),'Робота над помилками');
+$('allBtn').onclick=()=>start(Q.map((_,i)=>({s:'s',id:i})),'Усі прості питання');
+
+function offHome(){
+ if(!O.length)return;
+ $('oscore').innerHTML=scoreBox(OS,O.length,oWrong().length);
+ ['oSeq','oRnd','oExam'].forEach(id=>$(id).disabled=false);
+ const p=Math.min(pos,O.length-1);$('oSeq').textContent=p?`Продовжити з ${O[p].n.startsWith('BW')?O[p].n:'№'+O[p].n}`:'По порядку з №1';
+ const wl=oWrong().length;$('oWeak').textContent=`Помилки (${wl})`;$('oWeak').disabled=!wl;
+ const keys=[...new Set(Object.keys(OT).map(k=>OT[k]))];
+ $('otopics').innerHTML=keys.map(lbl=>tile(lbl,lbl,O.map((o,i)=>OT[otopic(o)]===lbl?i:-1).filter(i=>i>=0),'o')).join('');
+ renderList();
+}
+$('otopics').onclick=e=>{const b=e.target.closest('.tp');if(b)start(O.map((o,i)=>OT[otopic(o)]===b.dataset.k?i:-1).filter(i=>i>=0).map(id=>({s:'o',id})),b.dataset.k)};
+$('oSeq').onclick=()=>{const p=pos>=O.length?0:pos;start(O.map((_,i)=>({s:'o',id:i})).slice(p),'Каталог по порядку',{seq:true,offset:p})};
+$('oRnd').onclick=()=>start(shuf(O.map((_,i)=>i)).slice(0,20).map(id=>({s:'o',id})),'Випадкові 20');
+$('oWeak').onclick=()=>start(oWrong().map(id=>({s:'o',id})),'Помилки з каталогу');
+$('oExam').onclick=()=>{const g=shuf(O.map((o,i)=>o.n.startsWith('BW')?-1:i).filter(i=>i>=0)).slice(0,30),b=shuf(O.map((o,i)=>o.n.startsWith('BW')?i:-1).filter(i=>i>=0)).slice(0,3);
+ start([...g,...b].map(id=>({s:'o',id})),'Пробний іспит',{exam:true})};
+
+let shown=40;
+function renderList(){
+ const f=$('q').value.trim().toLowerCase();
+ const m=O.filter(o=>!f||o.n.toLowerCase()===f.replace('№','')||o.n.toLowerCase()===f||(o.q+' '+(o.qu||'')+' '+o.a.join(' ')).toLowerCase().includes(f));
+ $('list').innerHTML=m.slice(0,shown).map(o=>`<article class="it"><span class="num">${o.n.startsWith('BW')?esc(o.n):'№'+esc(o.n)} · ${esc(OT[otopic(o)]||'')}</span>
+  <p class="q">${esc(o.q)}</p>${ua&&o.qu?`<p class="ua">${esc(o.qu)}</p>`:''}${o.img?`<img src="${esc(o.img)}" alt="Ілюстрація до питання ${esc(o.n)}" loading="lazy">`:''}
+  <ol>${o.a.map((t,j)=>`<li class="${j===o.c?'c':''}">${esc(t)}${ua&&o.au&&o.au[j]?` <span class="ua">— ${esc(o.au[j])}</span>`:''}</li>`).join('')}</ol></article>`).join('')||'<p class="note">Нічого не знайдено.</p>';
+ $('more').style.display=m.length>shown?'':'none';
+}
+$('q').oninput=()=>{shown=40;renderList()};
+$('more').onclick=()=>{shown+=60;renderList()};
+
+document.querySelectorAll('.reset').forEach(b=>b.onclick=()=>{
+ if(!b.dataset.c){b.dataset.c='1';b.textContent='Точно скинути? Натисни ще раз';return}
+ b.dataset.c='';b.textContent=b.dataset.r==='S'?'Скинути статистику':'Скинути статистику каталогу';
+ if(b.dataset.r==='S'){S={};sv('lidS',S);home()}else{OS={};pos=0;sv('lidO',OS);sv('lidPos',0);offHome()}});
+$('quit').onclick=()=>setTab(tab);
+
+let run=null,done=false,tmr=null;
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}$('timer').textContent=''}
+function start(items,name,opt={}){if(!items.length)return;
+ run={items:opt.seq||opt.exam?items:shuf(items),i:0,name,res:[],...opt};show('quiz');stopTimer();
+ if(run.exam){run.end=Date.now()+60*60e3;const tick=()=>{const l=Math.max(0,run.end-Date.now());$('timer').textContent=`${Math.floor(l/60e3)}:${String(Math.floor(l/1e3)%60).padStart(2,'0')}`;if(!l)result()};tick();tmr=setInterval(tick,1000)}
+ renderQ()}
+function renderQ(){
+ const it=run.items[run.i],q=get(it);done=false;
+ if(!run.opts||run.optFor!==run.i){const o=q.a.map((t,j)=>({t,u:q.au?q.au[j]:'',c:j===q.c}));run.opts=q.shuffle?shuf(o):o;run.optFor=run.i}
+ $('counter').textContent=`${run.name} · ${run.i+1} / ${run.items.length}`;
+ $('pbar').style.width=(run.i/run.items.length*100)+'%';
+ $('card').innerHTML=`<p class="tag" style="color:var(--mute)">${q.num?esc(q.num)+' · ':''}${esc(q.topic)}</p><p class="qt">${esc(q.q)}</p>${ua&&q.qu?`<p class="qu">${esc(q.qu)}</p>`:''}
+  ${q.img?`<img class="qimg" src="${esc(q.img)}" alt="Ілюстрація з варіантами Bild 1–4">`:''}
+  <div class="opts">${run.opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><span>${esc(o.t)}${ua&&o.u?`<small>${esc(o.u)}</small>`:''}</span></button>`).join('')}</div><div id="fb"></div>`;
+ $('next').disabled=true;$('next').textContent='Далі →';
+}
+function answer(j){
+ if(done)return;done=true;const it=run.items[run.i],q=get(it),ok=run.opts[j].c;
+ const store=it.s==='s'?S:OS,s=st(it.s,q.key);ok?s.r++:s.w++;s.last=ok?1:0;store[q.key]=s;sv(it.s==='s'?'lidS':'lidO',store);
+ run.res.push({it,ok,pick:run.opts[j].t});
+ if(run.seq){pos=run.offset+run.i+1;sv('lidPos',pos)}
+ const n=$('next');n.disabled=false;n.textContent=run.i+1<run.items.length?'Далі →':'Результат →';
+ if(run.exam){document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===j)b.classList.add('sel')});setTimeout(()=>{if(run&&done)n.click()},250);return}
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(run.opts[k].c)b.classList.add('ok');else if(k===j)b.classList.add('bad')});
+ $('card').insertAdjacentHTML('afterbegin',`<span class="stamp ${ok?'ok':'bad'}">${ok?'RICHTIG':'FALSCH'}</span>`);
+ if(q.e)$('fb').innerHTML=`<div class="ex">${esc(q.e)}</div>`;
+ n.focus();
+}
+$('card').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)};
+$('next').onclick=()=>{if(!done||!run)return;run.i++;run.opts=null;if(run.i<run.items.length)renderQ();else result()};
+document.addEventListener('keydown',e=>{if(!run||$('quiz').style.display!=='block'||e.target.tagName==='INPUT')return;
+ if(/^[1-4]$/.test(e.key)&&!done){const j=+e.key-1;if(run.opts&&run.opts[j])answer(j)}
+ else if(e.key==='Enter'&&done&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+
+function result(){
+ if(!run)return;stopTimer();
+ const r=run.res,ok=r.filter(x=>x.ok).length,tot=run.exam?run.items.length:r.length,p=tot?Math.round(ok/tot*100):0;
+ const by={};r.forEach(x=>{const k=get(x.it).topic;(by[k]=by[k]||{o:0,n:0}).n++;if(x.ok)by[k].o++});
+ const miss=r.filter(x=>!x.ok);
+ let head;
+ if(run.exam){const pass=ok>=17,lid=ok>=15;head=`<h2>${pass?'Іспит складено':lid?'Для LiD вистачає, для громадянства ще ні':'Поки не складено'}</h2>
+  <span class="pass" style="background:${pass?'var(--ok)':lid?'var(--gold)':'var(--red)'};color:${lid&&!pass?'#111':'#fff'}">${ok} з 33 · треба 17 (громадянство) / 15 (LiD)</span>`}
+ else head=`<h2>${p>=85?'Чудово — так і на іспиті.':p>=60?'Непогано, але є що підтягнути.':'Є прогалини — подивись пояснення нижче.'}</h2>`;
+ const R=$('result');
+ R.innerHTML=`${head}<p style="color:var(--mute)">${esc(run.name)}</p><div class="big">${ok} / ${tot} <span style="font-size:24px;color:var(--mute)">${p}%</span></div>
+  <p class="sec">По темах</p><div class="rows">${Object.keys(by).sort((a,b)=>by[a].o/by[a].n-by[b].o/by[b].n).map(k=>{const v=by[k].o/by[k].n;
+   return `<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v*100}%;background:${col(v)}"></i></div><span>${by[k].o}/${by[k].n}</span></div>`}).join('')}</div>
+  ${miss.length?`<p class="sec">Помилки (${miss.length})</p><ul class="miss">${miss.map(x=>{const q=get(x.it);return `<li><b>${q.num?esc(q.num)+' · ':''}${esc(q.q)}</b>Ти: ${esc(x.pick)} → <em>${esc(q.a[q.c])}</em>${q.e?`<br><span style="color:var(--mute)">${esc(q.e)}</span>`:''}</li>`}).join('')}</ul>`:''}
+  <div class="acts" style="margin-top:24px">${miss.length?'<button class="btn" id="rMiss">Повторити ці помилки</button>':''}<button class="btn ghost" id="rHome">Назад</button></div>`;
+ const items=miss.map(x=>x.it);
+ show('result');
+ if(miss.length)$('rMiss').onclick=()=>start(items,'Робота над помилками');
+ $('rHome').onclick=()=>setTab(tab);run=null;
+}
+
+setLang(ua);setTab(tab);
+// install as app: Claude desktop app, or PWA when hosted on its own site
+(async()=>{try{
+ const d=await window.claude?.use?.('desktop');if(!d)return;
+ if(d.app?.dock){d.app.dock.setIcon('data:image/png;base64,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').catch(()=>{});return}
+ const b=$('inst'),offer=s=>{if(s==='available'||(s==='installed'&&d.install.open)){b.hidden=false;b.textContent=s==='installed'?'Відкрити програму':'Встановити як програму';
+  b.onclick=()=>(s==='installed'?d.install.open():d.install.request()).then(r=>{if(r==='installed')offer('installed')},()=>{})}else b.hidden=true};
+ offer(await d.install.state());
+}catch(e){}})();
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=$('inst');b.hidden=false;b.onclick=()=>{bip.prompt();bip=null;b.hidden=true}});
+fetch('questions.json').then(r=>r.json()).then(d=>{O=d;if(tab==='O'&&!run)offHome()}).catch(()=>{$('oscore').innerHTML='<small>Не вдалося завантажити каталог. Онови сторінку.</small>'});
+}
+</script>
+</body>
+</html>
