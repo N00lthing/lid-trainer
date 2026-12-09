@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <header class="top">
   <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1 data-t>Leben in Deutschland · тренер</h1><span class="sp"></span>
-  <button class="btn ghost" id="inst" hidden>Встановити як програму</button>
+  <button class="btn ghost" id="inst" hidden data-t>Встановити як програму</button>
   <div class="seg" role="group" aria-label="Переклад">
     <button id="lDE" aria-pressed="true">DE</button><button id="lUA" aria-pressed="false">DE+UA</button><button id="lEN" aria-pressed="false">DE+EN</button>
   </div>
@@ -515,12 +515,12 @@ let ua=false;setLang(lang);setTab(tab);
 (async()=>{try{
  const d=await window.claude?.use?.('desktop');if(!d)return;
  if(d.app?.dock){d.app.dock.setIcon('data:image/png;base64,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').catch(()=>{});return}
- const b=$('inst'),offer=s=>{if(s==='available'||(s==='installed'&&d.install.open)){b.hidden=false;b.textContent=L(s==='installed'?'Відкрити програму':'Встановити як програму');
+ const b=$('inst'),offer=s=>{if(s==='available'||(s==='installed'&&d.install.open)){b.hidden=false;b.dataset.t=s==='installed'?'Відкрити програму':'Встановити як програму';b.textContent=L(b.dataset.t);
   b.onclick=()=>(s==='installed'?d.install.open():d.install.request()).then(r=>{if(r==='installed')offer('installed')},()=>{})}else b.hidden=true};
  offer(await d.install.state());
 }catch(e){}})();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=$('inst');b.hidden=false;b.onclick=()=>{bip.prompt();bip=null;b.hidden=true}});
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=$('inst');b.dataset.t='Встановити як програму';b.textContent=L(b.dataset.t);b.hidden=false;b.onclick=()=>{bip.prompt();bip=null;b.hidden=true}});
 fetch('questions.json').then(r=>r.json()).then(d=>{O=d;if(tab==='O'&&!run)offHome()}).catch(()=>{$('oscore').innerHTML=`<small>${L('Не вдалося завантажити каталог. Онови сторінку.')}</small>`});
 }
 </script>
