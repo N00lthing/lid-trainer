@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deutsch B1 · B2 тренер</title>
+<meta name="claude:search" content="A German grammar, vocabulary and exam-language trainer with two levels: B1 (DTZ) and B2 Beruf, each with a grammar part and a words-and-forms part (verb forms, articles, plurals). Multiple-choice tasks by topic with detailed explanations in Ukrainian, English or German: why the answer is right, the grammar rule, examples and why the other options are wrong. Tracks weak topics and mistakes per level.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#151515">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch B1·B2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same visual system as the LiD trainer: white paper / deep ink, Bundes-red accent, gold on the score; Archivo + Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--card:light-dark(#f4f3ef,#1d1d1d);--ink:light-dark(#111111,#f1f0ec);--mute:light-dark(#5b5a55,#a7a59e);--line:light-dark(#dedcd4,#333);--red:light-dark(#d1121b,#ff5a5f);--ok:light-dark(#127a3a,#4cc27a);--gold:light-dark(#f5c400,#e6b800);--blue:light-dark(#1f4fbf,#7aa2ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.flag{display:grid;grid-template-rows:repeat(3,6px);width:30px;border-radius:2px;overflow:hidden;flex:none}
+.flag i:nth-child(1){background:#111}.flag i:nth-child(2){background:#d1121b}.flag i:nth-child(3){background:#f5c400}
+.top h1{font-size:20px;font-weight:800}
+.top .sp{flex:1}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:0 12px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;margin-bottom:26px;border-bottom:1.5px solid var(--line)}
+.tabs button{padding:0 14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end;margin-bottom:26px}
+.hero h2{font-size:clamp(30px,5vw,44px);font-weight:800}
+.hero p{color:var(--mute);margin:10px 0 0}
+.score{background:var(--card);border-radius:16px;padding:18px 20px}
+.score b{display:block;font:800 clamp(40px,7vw,56px)/1 Archivo,sans-serif}
+.score b span{background:linear-gradient(transparent 62%,var(--gold) 62%)}
+.score small{color:var(--mute);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tp{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
+.tp:hover{border-color:var(--line)}
+.tp.weak{border-color:var(--red)}
+.tp h3{font-size:17px;font-weight:700}
+.tp .sub{font-size:13px;color:var(--mute);margin:-4px 0 0}
+.tp .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tp .row2{display:flex;gap:8px;margin-top:2px}
+.tp .row2 button{flex:1;min-height:38px;border-radius:9px;font-size:14px;font-weight:600}
+.tp .go{background:var(--ink);color:var(--bg)}
+.tp .th{border:1.5px solid var(--line)}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.tag{font-size:12px;font-weight:600;color:var(--red);margin:0}
+.sec{font-size:15px;font-weight:700;margin:0 0 12px;font-family:Archivo,sans-serif}
+.reset{margin-top:26px;font-size:14px;color:var(--mute);text-decoration:underline}
+.note{font-size:13px;color:var(--mute);margin:26px 0 0}
+@media(max-width:600px){.hero{grid-template-columns:1fr}}
+
+#theory{display:none}
+.thc{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,34px)}
+.thc h2{font-size:clamp(26px,4vw,34px);font-weight:800;margin:6px 0 14px}
+.thc p{margin:0 0 10px}
+.thc .f{font:600 15px/1.55 Inter,system-ui,sans-serif;background:var(--bg);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap}
+.thc ul{margin:0 0 12px;padding-left:20px}
+.sec2{display:inline-flex;margin:-10px 0 22px}.sec2 button{padding:0 16px}
+.tw{overflow-x:auto;margin:4px 0 12px;background:var(--bg);border-radius:10px}
+.tw table{border-collapse:collapse;width:100%;font-size:15px}
+.tw th{text-align:left;font:600 12px Inter,sans-serif;color:var(--mute);padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tw td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw td:first-child{font-weight:600}
+.tw td:last-child{color:var(--mute);font-size:14px}
+@media(max-width:600px){.tw table{font-size:13px}.tw th,.tw td{padding:6px 7px}}
+.thc b,.ex b{color:var(--red)}
+
+#quiz{display:none}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.qhead .sp{flex:1}
+.prog{height:6px;background:var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.card{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,34px);position:relative}
+.task{font-size:14px;color:var(--mute);margin:0 0 4px}
+.qt{font:700 clamp(21px,3.2vw,27px)/1.25 Archivo,sans-serif;margin:6px 0 4px;padding-right:90px}
+.qt u{text-decoration:none;border-bottom:3px solid var(--red);padding:0 .4em}
+.qu{color:var(--mute);margin:0 0 6px;font-size:15px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt kbd{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:6px;background:var(--card);font:600 13px Inter,sans-serif;color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.opt:disabled{cursor:default}
+.stamp{position:absolute;top:18px;right:20px;font:800 15px Archivo,sans-serif;letter-spacing:.02em;padding:6px 12px;border:3px solid;border-radius:8px;transform:rotate(-8deg);animation:st .25s ease-out}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--red)}
+@keyframes st{from{transform:rotate(-8deg) scale(1.6);opacity:0}}
+.ex{margin-top:16px;display:grid;gap:10px}
+.ex section{padding:12px 16px;border-radius:12px;background:var(--bg);border-left:4px solid var(--ink);font-size:15px}
+.ex h4{margin:0 0 4px;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.ex p{margin:0}
+.ex .why{border-color:var(--ok)}
+.ex .rule{border-color:var(--blue)}
+.ex .rule .f{font:600 14px/1.55 Inter,system-ui,sans-serif;white-space:pre-wrap;margin-top:6px}
+.ex .bsp ul,.ex .wr ul{margin:0;padding-left:18px}
+.ex .wr{border-color:var(--red)}
+.ex .wr li s{color:var(--red);text-decoration:none;font-weight:600}
+.ex .bsp li{font-style:italic}
+.ex .bsp li span{font-style:normal;color:var(--mute)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.hint{font-size:13px;color:var(--mute);margin-top:12px;text-align:right}
+@media(max-width:600px){.hint{display:none}.qt{padding-right:0}.stamp{position:static;display:inline-block;margin-bottom:8px}}
+
+#result{display:none}
+.res h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin-bottom:8px}
+.res .big{font:800 64px/1 Archivo,sans-serif;margin:18px 0}
+.rows{display:grid;gap:8px;margin:20px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:12px;align-items:center;font-size:15px}
+.row span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.miss{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.miss li{background:var(--card);border-radius:12px;padding:12px 16px;font-size:15px}
+.miss b{display:block}
+.miss em{font-style:normal;color:var(--ok);font-weight:600}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 70px 46px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="flag" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1 data-t="h1">Deutsch B1 · B2 · тренер</h1><span class="sp"></span>
+  <button class="btn ghost" id="inst" data-t="inst" hidden>Встановити як програму</button>
+  <div class="seg" role="group" aria-label="Мова · Language · Sprache">
+    <button id="lUA" aria-pressed="true" title="Українська">UA</button><button id="lEN" aria-pressed="false" title="English">EN</button><button id="lDE" aria-pressed="false" title="Nur Deutsch">DE</button>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tb1" aria-selected="true">B1 · DTZ</button>
+  <button role="tab" id="tb2" aria-selected="false">B2 · Beruf</button>
+</nav>
+<div class="seg sec2" role="group" aria-label="Розділ"><button id="sG" aria-pressed="true" data-t="sG">Граматика</button><button id="sV" aria-pressed="false" data-t="sV">Слова й форми</button></div>
+
+<main id="home">
+  <section class="hero">
+    <div><h2 id="hTitle"></h2><p id="hSub"></p></div>
+    <div class="score" id="score"></div>
+  </section>
+  <div class="acts">
+    <button class="btn" id="quick" data-t="quick">Швидкий мікс · 20</button>
+    <button class="btn ghost" id="weakBtn">Повторити помилки</button>
+    <button class="btn ghost" id="allBtn">Усі завдання</button>
+  </div>
+  <p class="sec" data-t="topicsH">Теми — спершу прочитай теорію, потім тренуй</p>
+  <div class="grid" id="topics"></div>
+  <button class="reset" id="reset">Скинути статистику цього рівня</button>
+  <p class="note" data-t="note">Після кожної відповіді: чому правильно, правило, приклади і чому інші варіанти не підходять. Статистика зберігається на цьому пристрої, окремо для B1 і B2.</p>
+</main>
+
+<section id="theory">
+  <div class="qhead"><button class="btn ghost" id="thBack" data-t="back">← Назад</button></div>
+  <div class="thc" id="thc"></div>
+  <div class="nav"><span></span><button class="btn" id="thGo">Тренувати тему →</button></div>
+</section>
+
+<section id="quiz">
+  <div class="qhead"><button class="btn ghost" id="quit" data-t="back">← Назад</button><span class="sp"></span><span id="counter"></span></div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div class="card" id="card"></div>
+  <div class="nav"><button class="btn ghost" id="thInQuiz" data-t="thInQuiz">Теорія теми</button><button class="btn" id="next" disabled>Далі →</button></div>
+  <p class="hint" data-t="hint">Клавіші 1–4 — відповідь, Enter — далі</p>
+</section>
+
+<section id="result" class="res"></section>
+</div>
+
+<script src="data-b1.js"></script>
+<script src="data-b2.js"></script>
+<script src="i18n.js"></script>
+<script src="vocab.js"></script>
+<script src="vocab-b1.js"></script>
+<script src="vocab-b2.js"></script>
+<script>
+// Data: window.LEVELS.b1 / .b2 = {title, sub, topics:{key:{n, sub, th:[blocks]}}, q:[[topic, sentenceDE, sentenceUA, [correct, wrong1, wrong2, wrong3], why, rule, [examples "DE | UA"], [whyWrong1..3], formula?]]}
+// Texts are written in Ukrainian; window.TR.en / .de hold translations keyed by hash(UA text) (i18n.js).
+const L=window.LEVELS;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// **bold** inside text; ___ = gap
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const gap=s=>fmt(s).replace(/_{3,}/g,'<u>&nbsp;?&nbsp;</u>');
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const col=p=>p==null?'var(--line)':p>=.8?'var(--ok)':p>=.55?'var(--gold)':'var(--red)';
+
+// ---------- interface texts ----------
+const UI={
+ua:{html:'uk',title:'Deutsch B1 · B2 тренер',h1:'Deutsch B1 · B2 · тренер',inst:'Встановити як програму',sG:'Граматика',sV:'Слова й форми',
+ quick:'Швидкий мікс · 20',weak:n=>`Повторити помилки (${n})`,all:n=>`Усі завдання · ${n}`,topicsH:'Теми — спершу прочитай теорію, потім тренуй',
+ reset:'Скинути статистику цього рівня',resetC:'Точно скинути? Натисни ще раз',
+ note:'Після кожної відповіді: чому правильно, правило, приклади і чому інші варіанти не підходять. Статистика зберігається на цьому пристрої, окремо для B1 і B2, і спільна для всіх мов.',
+ back:'← Назад',thGo:'Тренувати тему →',thRet:'Повернутися до завдання →',thInQuiz:'Теорія теми',next:'Далі →',res:'Результат →',hint:'Клавіші 1–4 — відповідь, Enter — далі',
+ acc:'Точність',words:'слова',gram:'граматика',seen:(s,n,w)=>`Пройдено ${s} з ${n} · помилок зараз: ${w}`,
+ done:(s,n)=>`${s}/${n} пройдено`,notYet:'ще не почато',weakTag:'Слабке місце',errs:n=>`помилок: ${n}`,th:'Теорія',go:'Тренувати',
+ nQuick:'Швидкий мікс',nWeak:'Робота над помилками',nAll:'Усі завдання',theory:'теорія',allWords:'Усі слова теми',
+ why:a=>`Чому «${a}»`,rule:'Правило',bsp:'Ще приклади',wr:'Чому не інші',
+ r1:'Чудово — так і на іспиті.',r2:'Непогано, але є що підтягнути.',r3:'Є прогалини — перечитай теорію і пояснення нижче.',
+ byTopic:'По темах',miss:n=>`Помилки (${n})`,you:'Ти',rMiss:'Повторити ці помилки'},
+en:{html:'en',title:'German B1 · B2 trainer',h1:'German B1 · B2 · trainer',inst:'Install as an app',sG:'Grammar',sV:'Words & forms',
+ quick:'Quick mix · 20',weak:n=>`Review mistakes (${n})`,all:n=>`All tasks · ${n}`,topicsH:'Topics — read the theory first, then practise',
+ reset:'Reset statistics for this level',resetC:'Really reset? Press again',
+ note:'After every answer: why it is right, the rule, examples and why the other options do not fit. Statistics are stored on this device, separately for B1 and B2, and shared across all languages.',
+ back:'← Back',thGo:'Practise this topic →',thRet:'Back to the task →',thInQuiz:'Topic theory',next:'Next →',res:'Result →',hint:'Keys 1–4 — answer, Enter — next',
+ acc:'Accuracy',words:'words',gram:'grammar',seen:(s,n,w)=>`Done ${s} of ${n} · current mistakes: ${w}`,
+ done:(s,n)=>`${s}/${n} done`,notYet:'not started',weakTag:'Weak spot',errs:n=>`mistakes: ${n}`,th:'Theory',go:'Practise',
+ nQuick:'Quick mix',nWeak:'Mistake review',nAll:'All tasks',theory:'theory',allWords:'All words of the topic',
+ why:a=>`Why «${a}»`,rule:'Rule',bsp:'More examples',wr:'Why not the others',
+ r1:'Excellent — exam-ready.',r2:'Not bad, but there is room to improve.',r3:'There are gaps — reread the theory and the explanations below.',
+ byTopic:'By topic',miss:n=>`Mistakes (${n})`,you:'You',rMiss:'Repeat these mistakes'},
+de:{html:'de',title:'Deutsch B1 · B2 Trainer',h1:'Deutsch B1 · B2 · Trainer',inst:'Als App installieren',sG:'Grammatik',sV:'Wörter & Formen',
+ quick:'Schneller Mix · 20',weak:n=>`Fehler wiederholen (${n})`,all:n=>`Alle Aufgaben · ${n}`,topicsH:'Themen — erst die Theorie lesen, dann üben',
+ reset:'Statistik dieses Niveaus zurücksetzen',resetC:'Wirklich zurücksetzen? Noch einmal drücken',
+ note:'Nach jeder Antwort: warum sie richtig ist, die Regel, Beispiele und warum die anderen Optionen nicht passen. Die Statistik wird auf diesem Gerät gespeichert, getrennt für B1 und B2 und gemeinsam für alle Sprachen.',
+ back:'← Zurück',thGo:'Thema üben →',thRet:'Zurück zur Aufgabe →',thInQuiz:'Theorie zum Thema',next:'Weiter →',res:'Ergebnis →',hint:'Tasten 1–4 — Antwort, Enter — weiter',
+ acc:'Genauigkeit',words:'Wörter',gram:'Grammatik',seen:(s,n,w)=>`Bearbeitet ${s} von ${n} · aktuelle Fehler: ${w}`,
+ done:(s,n)=>`${s}/${n} bearbeitet`,notYet:'noch nicht begonnen',weakTag:'Schwachstelle',errs:n=>`Fehler: ${n}`,th:'Theorie',go:'Üben',
+ nQuick:'Schneller Mix',nWeak:'Fehlertraining',nAll:'Alle Aufgaben',theory:'Theorie',allWords:'Alle Wörter des Themas',
+ why:a=>`Warum «${a}»`,rule:'Regel',bsp:'Weitere Beispiele',wr:'Warum nicht die anderen',
+ r1:'Super — so klappt es auch in der Prüfung.',r2:'Nicht schlecht, aber da geht noch mehr.',r3:'Es gibt Lücken — lies die Theorie und die Erklärungen unten noch einmal.',
+ byTopic:'Nach Themen',miss:n=>`Fehler (${n})`,you:'Du',rMiss:'Diese Fehler wiederholen'}};
+
+let lang=ld('dtLang',null);if(!UI[lang])lang='ua';
+const U=()=>UI[lang];
+// translate one Ukrainian data string into the current language (falls back to the original)
+const T=s=>{if(lang==='ua'||!s||!/[а-яіїєґ]/i.test(s))return s;const r=window.TR&&window.TR[lang][hash(s)];return r??s};
+// localized copy of a grammar level: q[1] (German sentence) and q[3] (options) stay as they are
+function locGram(src){
+ const th=b=>typeof b==='string'?T(b):b.f?{f:T(b.f)}:b.ul?{ul:b.ul.map(T)}:b;
+ const topics={};for(const k in src.topics){const t=src.topics[k];topics[k]={n:T(t.n),sub:T(t.sub),th:(t.th||[]).map(th)}}
+ const q=src.q.map(q=>[q[0],q[1],lang==='de'?'':T(q[2]),q[3],T(q[4]),T(q[5]),(q[6]||[]).map(x=>{const [d,u]=x.split(' | ');return lang==='de'||!u?d:d+' | '+T(u)}),(q[7]||[]).map(T),T(q[8])]);
+ return {title:T(src.title),sub:T(src.sub),topics,q};
+}
+const CACHE={};
+function data(l,s){const c=CACHE[lang]=CACHE[lang]||{};const k=l+s;
+ if(!c[k])c[k]=s==='v'?window.buildVocab(window.VOCAB[l],lang,T):lang==='ua'?L[l]:locGram(L[l]);return c[k]}
+
+let lv=ld('dtLv','b1');if(!L[lv])lv='b1';
+let sec=ld('dtSec','g')==='v'?'v':'g';
+const SK=()=>'dtS_'+lv+(sec==='v'?'v':'');
+const STORE={};['b1','b2','b1v','b2v'].forEach(k=>STORE[k]=ld('dtS_'+k,{}));
+const D=()=>data(lv,sec),Q=()=>D().q,S=()=>STORE[lv+(sec==='v'?'v':'')];
+const key=q=>q[0]+'-'+hash(q[1]);
+const st=q=>S()[key(q)]||{r:0,w:0,last:null};
+const wrongIdx=()=>Q().map((_,i)=>i).filter(i=>st(Q()[i]).last===0);
+const topicIdx=k=>Q().map((q,i)=>q[0]===k?i:-1).filter(i=>i>=0);
+const view=()=>['home','theory','quiz','result'].find(id=>$(id).style.display==='block')||'home';
+
+function applyUI(){
+ const u=U();document.documentElement.lang=u.html;document.title=u.title;
+ document.querySelectorAll('[data-t]').forEach(e=>{const v=u[e.dataset.t];if(typeof v==='string')e.textContent=v});
+ const r=$('reset');r.dataset.c='';r.textContent=u.reset;
+ ['UA','EN','DE'].forEach(x=>$('l'+x).setAttribute('aria-pressed',lang===x.toLowerCase()));
+}
+function setLang(v){if(!UI[v])return;lang=v;sv('dtLang',v);applyUI();
+ const w=view();
+ if(w==='quiz'&&run){if(run.opts){const q=Q()[run.items[run.i]];run.opts=run.opts.map(o=>({t:q[3][o.j],j:o.j}))}renderQ(true)}
+ else if(w==='theory'&&thKey)theory(thKey,thFrom);
+ else if(w==='result'&&run)result();
+ else home();
+}
+$('lUA').onclick=()=>setLang('ua');$('lEN').onclick=()=>setLang('en');$('lDE').onclick=()=>setLang('de');
+
+function show(v){for(const id of ['home','theory','quiz','result'])$(id).style.display=id===v?'block':'none';scrollTo(0,0)}
+function setSec(x){sec=x;sv('dtSec',x);$('sG').setAttribute('aria-pressed',x==='g');$('sV').setAttribute('aria-pressed',x==='v');run=null;show('home');home()}
+$('sG').onclick=()=>setSec('g');$('sV').onclick=()=>setSec('v');
+function setLv(l){lv=l;sv('dtLv',l);$('tb1').setAttribute('aria-selected',l==='b1');$('tb2').setAttribute('aria-selected',l==='b2');run=null;show('home');home()}
+$('tb1').onclick=()=>setLv('b1');$('tb2').onclick=()=>setLv('b2');
+
+function scoreBox(){
+ const u=U();let r=0,w=0,seen=0;Q().forEach(q=>{const s=st(q);r+=s.r;w+=s.w;if(s.last!=null)seen++});
+ const p=r+w?Math.round(r/(r+w)*100):null;
+ return `<small>${u.acc} · ${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small><b><span>${p==null?'—':p+'%'}</span></b><small>${u.seen(seen,Q().length,wrongIdx().length)}</small>`;
+}
+function tile(k){
+ const u=U(),t=D().topics[k],ids=topicIdx(k);let rr=0,ww=0,sn=0,bad=0;
+ ids.forEach(i=>{const s=st(Q()[i]);rr+=s.r;ww+=s.w;if(s.last!=null)sn++;if(s.last===0)bad++});
+ const pp=rr+ww?rr/(rr+ww):null,weak=pp!=null&&pp<.6;
+ return `<div class="tp${weak?' weak':''}"><h3>${esc(t.n)}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}
+  <div class="bar"><i style="width:${pp==null?0:Math.round(pp*100)}%;background:${col(pp)}"></i></div>
+  <div class="meta"><span>${u.done(sn,ids.length)}</span><span>${pp==null?u.notYet:Math.round(pp*100)+'%'}</span></div>
+  ${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}
+  <div class="row2"><button class="th" data-th="${esc(k)}">${u.th}</button><button class="go" data-go="${esc(k)}">${u.go}</button></div></div>`;
+}
+function home(){
+ const u=U();$('hTitle').textContent=D().title;$('hSub').textContent=D().sub;
+ $('score').innerHTML=scoreBox();
+ const wl=wrongIdx().length;$('weakBtn').textContent=u.weak(wl);$('weakBtn').disabled=!wl;
+ $('allBtn').textContent=u.all(Q().length);
+ $('topics').innerHTML=Object.keys(D().topics).map(tile).join('');
+}
+$('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.th)theory(b.dataset.th);else if(b.dataset.go)startTopic(b.dataset.go)};
+const startTopic=k=>start(topicIdx(k),{topic:k});
+$('quick').onclick=()=>start(shuf(Q().map((_,i)=>i)).slice(0,20),'nQuick');
+$('weakBtn').onclick=()=>start(wrongIdx(),'nWeak');
+$('allBtn').onclick=()=>start(Q().map((_,i)=>i),'nAll');
+$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.c){b.dataset.c='1';b.textContent=U().resetC;return}
+ b.dataset.c='';b.textContent=U().reset;STORE[lv+(sec==='v'?'v':'')]={};sv(SK(),{});home()};
+
+// theory: th is an array of blocks: string = paragraph, {f:"formula"}, {ul:[...]}, {tbl:[[head],[row]...]}
+let thKey=null,thFrom='home';
+function theory(k,from='home'){thKey=k;thFrom=from;const u=U(),t=D().topics[k];
+ $('thc').innerHTML=`<p class="tag" style="color:var(--mute)">${lv.toUpperCase()} · ${sec==='v'?u.words:u.gram} · ${u.theory}</p><h2>${esc(t.n)}</h2>`+(t.th||[]).map(b=>typeof b==='string'?`<p>${fmt(b)}</p>`:b.f?`<div class="f">${fmt(b.f)}</div>`:b.ul?`<ul>${b.ul.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:b.tbl?`<p class="sec" style="margin-top:18px">${u.allWords}</p><div class="tw"><table><thead><tr>${b.tbl[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.tbl.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'').join('');
+ $('thGo').textContent=from==='quiz'?u.thRet:u.thGo;
+ show('theory')}
+$('thBack').onclick=()=>{if(thFrom==='quiz'){show('quiz')}else{show('home');home()}};
+$('thGo').onclick=()=>{if(thFrom==='quiz')show('quiz');else startTopic(thKey)};
+$('thInQuiz').onclick=()=>{if(run)theory(Q()[run.items[run.i]][0],'quiz')};
+
+let run=null,done=false;
+// name: a key of UI ('nQuick' …) or {topic:key}, so it follows the language
+const runName=()=>run.name.topic?D().topics[run.name.topic].n:U()[run.name];
+function start(items,name){if(!items.length)return;run={items:shuf(items),i:0,name,res:[]};show('quiz');renderQ()}
+function renderQ(keep){
+ const u=U(),q=Q()[run.items[run.i]];
+ if(!keep){done=false;run.opts=shuf(q[3].map((t,j)=>({t,j})))}
+ $('counter').textContent=`${runName()} · ${run.i+1} / ${run.items.length}`;
+ $('pbar').style.width=(run.i/run.items.length*100)+'%';
+ $('card').innerHTML=`<p class="task">${esc(D().topics[q[0]].n)}</p><p class="qt">${gap(q[1])}</p>${q[2]?`<p class="qu">${esc(q[2])}</p>`:''}
+  <div class="opts">${run.opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
+ if(keep&&done)paint(run.pick);else{$('next').disabled=true;$('next').textContent=u.next}
+}
+function explain(q){
+ const u=U(),[,, ,opts,why,rule,bsp,wr,formula]=q;
+ return `<div class="ex">
+  <section class="why"><h4>${esc(u.why(opts[0]))}</h4><p>${fmt(why)}</p></section>
+  ${rule?`<section class="rule"><h4>${u.rule}</h4><p>${fmt(rule)}</p>${formula?`<div class="f">${fmt(formula)}</div>`:''}</section>`:''}
+  ${bsp&&bsp.length?`<section class="bsp"><h4>${u.bsp}</h4><ul>${bsp.map(x=>{const [de,tr]=x.split(' | ');return `<li>${fmt(de)}${tr?` <span>— ${esc(tr)}</span>`:''}</li>`}).join('')}</ul></section>`:''}
+  ${wr&&wr.some(Boolean)?`<section class="wr"><h4>${u.wr}</h4><ul>${wr.map((w,k)=>w?`<li><s>${esc(opts[k+1])}</s> — ${fmt(w)}</li>`:'').join('')}</ul></section>`:''}
+ </div>`;
+}
+function paint(j){
+ const q=Q()[run.items[run.i]],ok=run.opts[j].j===0;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(run.opts[k].j===0)b.classList.add('ok');else if(k===j)b.classList.add('bad')});
+ $('card').insertAdjacentHTML('afterbegin',`<span class="stamp ${ok?'ok':'bad'}">${ok?'RICHTIG':'FALSCH'}</span>`);
+ $('fb').innerHTML=explain(q);
+ const n=$('next');n.disabled=false;n.textContent=run.i+1<run.items.length?U().next:U().res;
+}
+function answer(j){
+ if(done)return;done=true;run.pick=j;const q=Q()[run.items[run.i]],ok=run.opts[j].j===0;
+ const s=st(q);ok?s.r++:s.w++;s.last=ok?1:0;S()[key(q)]=s;sv(SK(),S());
+ run.res.push({i:run.items[run.i],ok,pickJ:run.opts[j].j});
+ paint(j);$('next').focus({preventScroll:true});
+}
+$('card').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)};
+$('next').onclick=()=>{if(!done||!run)return;run.i++;if(run.i<run.items.length)renderQ();else result()};
+$('quit').onclick=()=>{run=null;show('home');home()};
+document.addEventListener('keydown',e=>{if(!run||$('quiz').style.display!=='block')return;
+ if(/^[1-4]$/.test(e.key)&&!done){const j=+e.key-1;if(run.opts&&run.opts[j])answer(j)}
+ else if(e.key==='Enter'&&done&&document.activeElement!==$('next')){e.preventDefault();$('next').click()}});
+
+function result(){
+ const u=U(),r=run.res,ok=r.filter(x=>x.ok).length,tot=r.length,p=tot?Math.round(ok/tot*100):0;
+ const by={};r.forEach(x=>{const k=D().topics[Q()[x.i][0]].n;(by[k]=by[k]||{o:0,n:0}).n++;if(x.ok)by[k].o++});
+ const miss=r.filter(x=>!x.ok);
+ $('result').innerHTML=`<h2>${p>=85?u.r1:p>=60?u.r2:u.r3}</h2>
+  <p style="color:var(--mute)">${lv.toUpperCase()} · ${esc(runName())}</p><div class="big">${ok} / ${tot} <span style="font-size:24px;color:var(--mute)">${p}%</span></div>
+  <p class="sec">${u.byTopic}</p><div class="rows">${Object.keys(by).sort((a,b)=>by[a].o/by[a].n-by[b].o/by[b].n).map(k=>{const v=by[k].o/by[k].n;
+   return `<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v*100}%;background:${col(v)}"></i></div><span>${by[k].o}/${by[k].n}</span></div>`}).join('')}</div>
+  ${miss.length?`<p class="sec">${u.miss(miss.length)}</p><ul class="miss">${miss.map(x=>{const q=Q()[x.i];return `<li><b>${gap(q[1])}</b>${u.you}: ${esc(q[3][x.pickJ])} → <em>${esc(q[3][0])}</em><br><span style="color:var(--mute)">${fmt(q[4])}</span></li>`}).join('')}</ul>`:''}
+  <div class="acts" style="margin-top:24px">${miss.length?`<button class="btn" id="rMiss">${u.rMiss}</button>`:''}<button class="btn ghost" id="rHome">${u.back}</button></div>`;
+ const items=miss.map(x=>x.i);show('result');
+ if(miss.length)$('rMiss').onclick=()=>start(items,'nWeak');
+ $('rHome').onclick=()=>{run=null;show('home');home()};
+}
+
+applyUI();$('sG').setAttribute('aria-pressed',sec==='g');$('sV').setAttribute('aria-pressed',sec==='v');setLv(lv);
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=$('inst');b.hidden=false;b.onclick=()=>{bip.prompt();bip=null;b.hidden=true}});
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
