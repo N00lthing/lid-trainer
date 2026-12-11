@@ -26,21 +26,38 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .btn{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.35;cursor:default}
-/* motion */
-.btn,.seg button,.tabs button,.tp .row2 button,.opt{transition:transform .12s ease,background-color .15s,border-color .15s,color .15s}
-.btn:active:not(:disabled),.tp .row2 button:active,.opt:active:not(:disabled){transform:scale(.97)}
-.tp{transition:transform .18s ease,box-shadow .18s ease,border-color .15s;animation:rise .32s ease-out both;animation-delay:calc(var(--i,0)*28ms)}
-@media(hover:hover){.tp:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}}
-.bar i{animation:grow .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*28ms + .1s)}
-.enter{animation:rise .26s ease-out both}
-.qin{animation:slide .24s ease-out both}
-.opt.ok{animation:pop .32s ease-out}
-.opt.bad{animation:shake .36s ease-in-out}
-#fb>*{animation:rise .3s ease-out both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@keyframes slide{from{opacity:0;transform:translateX(18px)}}
-@keyframes grow{from{width:0}}
-@keyframes pop{40%{transform:scale(1.03)}}
+/* motion — same set as the LiD trainer */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--shadow:0 1px 2px rgb(0 0 0/.04),0 6px 20px -10px rgb(0 0 0/.18)}
+.btn{transition:transform .15s var(--ease),box-shadow .2s,background .2s,border-color .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--ink) 60%,transparent)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink);box-shadow:none}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.seg button{transition:background .2s,color .2s}.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+.tabs button{position:relative;transition:color .2s}
+.tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:-1.5px;height:3px;border-radius:3px 3px 0 0;background:var(--red);transform:scaleX(0);transition:transform .3s var(--ease)}
+.tabs button[aria-selected=true]::after{transform:scaleX(1)}
+.tabs button:hover{color:var(--ink)}
+.tp{animation:rise .4s var(--ease) both;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.tp:hover{transform:translateY(-2px);border-color:var(--line);box-shadow:var(--shadow)}
+.tp .row2 button{transition:transform .15s var(--ease),border-color .2s,background .2s}
+.tp .th:hover{border-color:var(--ink)}
+.tp .row2 button:active{transform:scale(.97)}
+.bar i{transform-origin:left;animation:grow .7s var(--ease) both .15s}
+.enter{animation:rise .35s var(--ease) both}
+.opt{animation:rise .3s var(--ease) both;transition:transform .15s var(--ease),border-color .15s,background .2s}
+.opt:nth-child(2){animation-delay:.04s}.opt:nth-child(3){animation-delay:.08s}.opt:nth-child(4){animation-delay:.12s}
+.opt:hover:not(:disabled){transform:translateX(3px)}
+.opt kbd{transition:background .2s,color .2s}
+.opt.ok{animation:pop .35s var(--ease)}.opt.ok kbd{background:var(--ok);color:#fff}
+.opt.bad{animation:shake .4s}.opt.bad kbd{background:var(--red);color:#fff}
+.ex section{animation:rise .35s var(--ease) both .1s}
+.ex section:nth-child(2){animation-delay:.16s}.ex section:nth-child(3){animation-delay:.22s}.ex section:nth-child(4){animation-delay:.28s}
+.prog i{transition:width .45s var(--ease)}
+.row,.miss li{animation:rise .35s var(--ease) both}
+.thc>*{animation:rise .35s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{50%{transform:scale(1.015)}}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -53,8 +70,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .seg button{padding:0 12px;font-size:14px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tabs{display:flex;gap:6px;margin-bottom:26px;border-bottom:1.5px solid var(--line)}
-.tabs button{padding:0 14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.tabs button{padding:0 14px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink)}
 
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end;margin-bottom:26px}
 .hero h2{font-size:clamp(30px,5vw,44px);font-weight:800}
@@ -74,7 +91,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .tp{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
-.tp:hover{border-color:var(--line)}
 .tp.weak{border-color:var(--red)}
 .tp .hd{flex:1;display:flex;flex-direction:column;gap:4px}
 .tp h3{font-size:17px;font-weight:700;line-height:1.25}
@@ -91,6 +107,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .reset{margin-top:26px;font-size:14px;color:var(--mute);text-decoration:underline}
 .note{font-size:13px;color:var(--mute);margin:26px 0 0}
 @media(max-width:600px){.hero{grid-template-columns:1fr}}
+@media(min-width:1000px){.wrap{max-width:960px}.hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}}
+@media(min-width:1400px){.wrap{max-width:1120px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){#theory,#quiz,#result{max-width:880px;margin-inline:auto}}
 
 #theory{display:none}
 .thc{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,34px)}
@@ -112,7 +131,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px;color:var(--mute)}
 .qhead .sp{flex:1}
 .prog{height:6px;background:var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),color-mix(in srgb,var(--red) 70%,var(--gold)))}
 .card{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,34px);position:relative}
 .task{font-size:14px;color:var(--mute);margin:0 0 4px}
 .qt{font:700 clamp(21px,3.2vw,27px)/1.25 Archivo,sans-serif;margin:6px 0 4px;padding-right:90px}
@@ -321,7 +340,7 @@ function tile(k,n){
  const u=U(),t=D().topics[k],ids=topicIdx(k);let rr=0,ww=0,sn=0,bad=0;
  ids.forEach(i=>{const s=st(Q()[i]);rr+=s.r;ww+=s.w;if(s.last!=null)sn++;if(s.last===0)bad++});
  const pp=rr+ww?rr/(rr+ww):null,weak=pp!=null&&pp<.6;
- return `<div class="tp${weak?' weak':''}" style="--i:${n}"><div class="hd"><h3>${esc(t.n).replace(/ →/g,'&nbsp;→')}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}</div>
+ return `<div class="tp${weak?' weak':''}" style="animation-delay:${Math.min(n,14)*35}ms"><div class="hd"><h3>${esc(t.n).replace(/ →/g,'&nbsp;→')}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}</div>
   <div class="bar"><i style="width:${pp==null?0:Math.round(pp*100)}%;background:${col(pp)}"></i></div>
   <div class="meta"><span>${u.done(sn,ids.length)}</span><span>${pp==null?u.notYet:Math.round(pp*100)+'%'}</span></div>
   <div class="row2"><button class="th" data-th="${esc(k)}">${u.th}</button><button class="go" data-go="${esc(k)}">${u.go}</button></div></div>`;
@@ -368,8 +387,7 @@ function renderQ(keep){
  $('pbar').style.width=(run.i/run.items.length*100)+'%';
  $('card').innerHTML=`<p class="task">${esc(D().topics[q[0]].n)}</p><p class="qt">${gap(q[1])}</p>${q[2]?`<p class="qu">${esc(q[2])}</p>`:''}
   <div class="opts">${run.opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
- const c=$('card');c.classList.remove('qin');if(!keep){void c.offsetWidth;c.classList.add('qin')}
- if(keep&&done)paint(run.pick);else{$('next').disabled=true;$('next').textContent=u.next}
+  if(keep&&done)paint(run.pick);else{$('next').disabled=true;$('next').textContent=u.next}
 }
 function explain(q){
  const u=U(),[,, ,opts,why,rule,bsp,wr,formula]=q;
@@ -410,7 +428,7 @@ function result(){
    return `<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v*100}%;background:${col(v)}"></i></div><span>${by[k].o}/${by[k].n}</span></div>`}).join('')}</div>
   ${miss.length?`<p class="sec">${u.miss(miss.length)}</p><ul class="miss">${miss.map(x=>{const q=Q()[x.i];return `<li><b>${gap(q[1])}</b>${u.you}: ${esc(q[3][x.pickJ])} → <em>${esc(q[3][0])}</em><br><span style="color:var(--mute)">${fmt(q[4])}</span></li>`}).join('')}</ul>`:''}
   <div class="acts" style="margin-top:24px">${miss.length?`<button class="btn" id="rMiss">${u.rMiss}</button>`:''}<button class="btn ghost" id="rHome">${u.back}</button></div>`;
- const items=miss.map(x=>x.i);show('result');
+ const items=miss.map(x=>x.i);show('result');$('result').querySelectorAll('.rows,.miss').forEach(el=>[...el.children].forEach((c,i)=>c.style.animationDelay=Math.min(i,14)*35+'ms'));
  if(miss.length)$('rMiss').onclick=()=>start(items,'nWeak');
  $('rHome').onclick=()=>{run=null;show('home');home()};
 }
