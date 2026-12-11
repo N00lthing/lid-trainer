@@ -59,11 +59,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end;margin-bottom:26px}
 .hero h2{font-size:clamp(30px,5vw,44px);font-weight:800}
 .hero p{color:var(--mute);margin:10px 0 0}
-.score{background:var(--card);border-radius:16px;padding:18px 20px}
-.score b{display:block;font:800 clamp(40px,7vw,56px)/1 Archivo,sans-serif;margin:10px 0 8px}
-.score b.none{color:var(--mute)}
-.score b span{background:linear-gradient(transparent 62%,var(--gold) 62%)}
-.score small{color:var(--mute);font-size:14px}
+.score{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:16px;padding:16px 18px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--c,var(--red));stroke-linecap:round;stroke-dasharray:100;animation:ringIn 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ringIn{from{stroke-dashoffset:100}}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 24px Archivo,sans-serif}
+.ring b.none{color:var(--mute)}
+.score .lbl{display:grid;gap:2px;min-width:0}
+.score .lbl strong{font:700 15px Inter,sans-serif}
+.score small{color:var(--mute);font-size:13px;line-height:1.45}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .tp{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
@@ -227,7 +234,7 @@ ua:{html:'uk',title:'Deutsch B1 · B2 тренер',h1:'Deutsch B1 · B2 · тр
  reset:'Скинути статистику цього рівня',resetC:'Точно скинути? Натисни ще раз',
  note:'Після кожної відповіді: чому правильно, правило, приклади і чому інші варіанти не підходять. Статистика зберігається на цьому пристрої, окремо для B1 і B2, і спільна для всіх мов.',
  back:'← Назад',thGo:'Тренувати тему →',thRet:'Повернутися до завдання →',thInQuiz:'Теорія теми',next:'Далі →',res:'Результат →',hint:'Клавіші 1–4 — відповідь, Enter — далі',
- acc:'Точність',words:'слова',gram:'граматика',seen:(s,n,w)=>`Пройдено ${s} з ${n} · помилок зараз: ${w}`,
+ acc:'Твоя точність',done2:(s,n)=>`Пройдено ${s} з ${n}`,errNow:w=>`Помилок зараз: ${w}`,words:'слова',gram:'граматика',seen:(s,n,w)=>`Пройдено ${s} з ${n} · помилок зараз: ${w}`,
  done:(s,n)=>`${s}/${n} пройдено`,notYet:'ще не почато',weakTag:'Слабке місце',errs:n=>`помилок: ${n}`,th:'Теорія',go:'Тренувати',
  nQuick:'Швидкий мікс',nWeak:'Робота над помилками',nAll:'Усі завдання',theory:'теорія',allWords:'Усі слова теми',
  why:a=>`Чому «${a}»`,rule:'Правило',bsp:'Ще приклади',wr:'Чому не інші',
@@ -238,7 +245,7 @@ en:{html:'en',title:'German B1 · B2 trainer',h1:'German B1 · B2 · trainer',in
  reset:'Reset statistics for this level',resetC:'Really reset? Press again',
  note:'After every answer: why it is right, the rule, examples and why the other options do not fit. Statistics are stored on this device, separately for B1 and B2, and shared across all languages.',
  back:'← Back',thGo:'Practise this topic →',thRet:'Back to the task →',thInQuiz:'Topic theory',next:'Next →',res:'Result →',hint:'Keys 1–4 — answer, Enter — next',
- acc:'Accuracy',words:'words',gram:'grammar',seen:(s,n,w)=>`Done ${s} of ${n} · current mistakes: ${w}`,
+ acc:'Your accuracy',done2:(s,n)=>`Done ${s} of ${n}`,errNow:w=>`Current mistakes: ${w}`,words:'words',gram:'grammar',seen:(s,n,w)=>`Done ${s} of ${n} · current mistakes: ${w}`,
  done:(s,n)=>`${s}/${n} done`,notYet:'not started',weakTag:'Weak spot',errs:n=>`mistakes: ${n}`,th:'Theory',go:'Practise',
  nQuick:'Quick mix',nWeak:'Mistake review',nAll:'All tasks',theory:'theory',allWords:'All words of the topic',
  why:a=>`Why «${a}»`,rule:'Rule',bsp:'More examples',wr:'Why not the others',
@@ -249,7 +256,7 @@ de:{html:'de',title:'Deutsch B1 · B2 Trainer',h1:'Deutsch B1 · B2 · Trainer',
  reset:'Statistik dieses Niveaus zurücksetzen',resetC:'Wirklich zurücksetzen? Noch einmal drücken',
  note:'Nach jeder Antwort: warum sie richtig ist, die Regel, Beispiele und warum die anderen Optionen nicht passen. Die Statistik wird auf diesem Gerät gespeichert, getrennt für B1 und B2 und gemeinsam für alle Sprachen.',
  back:'← Zurück',thGo:'Thema üben →',thRet:'Zurück zur Aufgabe →',thInQuiz:'Theorie zum Thema',next:'Weiter →',res:'Ergebnis →',hint:'Tasten 1–4 — Antwort, Enter — weiter',
- acc:'Genauigkeit',words:'Wörter',gram:'Grammatik',seen:(s,n,w)=>`Bearbeitet ${s} von ${n} · aktuelle Fehler: ${w}`,
+ acc:'Deine Trefferquote',done2:(s,n)=>`Erledigt ${s} von ${n}`,errNow:w=>`Aktuelle Fehler: ${w}`,words:'Wörter',gram:'Grammatik',seen:(s,n,w)=>`Bearbeitet ${s} von ${n} · aktuelle Fehler: ${w}`,
  done:(s,n)=>`${s}/${n} geübt`,notYet:'noch offen',weakTag:'Schwachstelle',errs:n=>`Fehler: ${n}`,th:'Theorie',go:'Üben',
  nQuick:'Schneller Mix',nWeak:'Fehlertraining',nAll:'Alle Aufgaben',theory:'Theorie',allWords:'Alle Wörter des Themas',
  why:a=>`Warum «${a}»`,rule:'Regel',bsp:'Weitere Beispiele',wr:'Warum nicht die anderen',
@@ -303,10 +310,12 @@ $('sG').onclick=()=>setSec('g');$('sV').onclick=()=>setSec('v');
 function setLv(l){lv=l;sv('dtLv',l);$('tb1').setAttribute('aria-selected',l==='b1');$('tb2').setAttribute('aria-selected',l==='b2');run=null;show('home');home()}
 $('tb1').onclick=()=>setLv('b1');$('tb2').onclick=()=>setLv('b2');
 
+function countUp(el){const to=+el.dataset.to;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to+'%';return}const t0=performance.now(),d=900;const f=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function scoreBox(){
  const u=U();let r=0,w=0,seen=0;Q().forEach(q=>{const s=st(q);r+=s.r;w+=s.w;if(s.last!=null)seen++});
  const p=r+w?Math.round(r/(r+w)*100):null;
- return `<small>${u.acc} · ${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small>${p==null?'<b class="none">–</b>':`<b><span>${p}%</span></b>`}<small>${u.seen(seen,Q().length,wrongIdx().length)}</small>`;
+ const c=p==null?'var(--line)':col(p/100);
+ return `<div class="ring" style="--c:${c}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="50" pathLength="100"/><circle class="val" cx="60" cy="60" r="50" pathLength="100" style="stroke-dashoffset:${100-(p||0)}"/></svg>${p==null?'<b class="none">–</b>':`<b data-to="${p}">0%</b>`}</div><div class="lbl"><strong>${u.acc}</strong><small>${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small><small>${u.done2(seen,Q().length)}</small><small>${u.errNow(wrongIdx().length)}</small></div>`;
 }
 function tile(k,n){
  const u=U(),t=D().topics[k],ids=topicIdx(k);let rr=0,ww=0,sn=0,bad=0;
@@ -319,7 +328,7 @@ function tile(k,n){
 }
 function home(){
  const u=U();$('hTitle').textContent=D().title;$('hSub').textContent=D().sub;
- $('score').innerHTML=scoreBox();
+ $('score').innerHTML=scoreBox();$('score').querySelectorAll('[data-to]').forEach(countUp);
  const wl=wrongIdx().length;$('weakBtn').textContent=u.weak(wl);$('weakBtn').disabled=!wl;
  $('allBtn').textContent=u.all(Q().length);
  $('topics').innerHTML=Object.keys(D().topics).map((k,n)=>tile(k,n)).join('');
