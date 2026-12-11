@@ -44,7 +44,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .hero h2{font-size:clamp(30px,5vw,44px);font-weight:800}
 .hero p{color:var(--mute);margin:10px 0 0}
 .score{background:var(--card);border-radius:16px;padding:18px 20px}
-.score b{display:block;font:800 clamp(40px,7vw,56px)/1 Archivo,sans-serif}
+.score b{display:block;font:800 clamp(40px,7vw,56px)/1 Archivo,sans-serif;margin:10px 0 8px}
+.score b.none{color:var(--mute)}
 .score b span{background:linear-gradient(transparent 62%,var(--gold) 62%)}
 .score small{color:var(--mute);font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px}
@@ -52,9 +53,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .tp{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
 .tp:hover{border-color:var(--line)}
 .tp.weak{border-color:var(--red)}
-.tp h3{font-size:17px;font-weight:700}
-.tp .sub{font-size:13px;color:var(--mute);margin:-4px 0 0}
-.tp .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tp .hd{flex:1;display:flex;flex-direction:column;gap:4px}
+.tp h3{font-size:17px;font-weight:700;line-height:1.25}
+.tp .sub{font-size:13px;color:var(--mute);margin:0}
+.tp .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
 .tp .row2{display:flex;gap:8px;margin-top:2px}
 .tp .row2 button{flex:1;min-height:38px;border-radius:9px;font-size:14px;font-weight:600}
 .tp .go{background:var(--ink);color:var(--bg)}
@@ -232,7 +234,7 @@ de:{html:'de',title:'Deutsch B1 · B2 Trainer',h1:'Deutsch B1 · B2 · Trainer',
  note:'Nach jeder Antwort: warum sie richtig ist, die Regel, Beispiele und warum die anderen Optionen nicht passen. Die Statistik wird auf diesem Gerät gespeichert, getrennt für B1 und B2 und gemeinsam für alle Sprachen.',
  back:'← Zurück',thGo:'Thema üben →',thRet:'Zurück zur Aufgabe →',thInQuiz:'Theorie zum Thema',next:'Weiter →',res:'Ergebnis →',hint:'Tasten 1–4 — Antwort, Enter — weiter',
  acc:'Genauigkeit',words:'Wörter',gram:'Grammatik',seen:(s,n,w)=>`Bearbeitet ${s} von ${n} · aktuelle Fehler: ${w}`,
- done:(s,n)=>`${s}/${n} bearbeitet`,notYet:'noch nicht begonnen',weakTag:'Schwachstelle',errs:n=>`Fehler: ${n}`,th:'Theorie',go:'Üben',
+ done:(s,n)=>`${s}/${n} geübt`,notYet:'noch offen',weakTag:'Schwachstelle',errs:n=>`Fehler: ${n}`,th:'Theorie',go:'Üben',
  nQuick:'Schneller Mix',nWeak:'Fehlertraining',nAll:'Alle Aufgaben',theory:'Theorie',allWords:'Alle Wörter des Themas',
  why:a=>`Warum «${a}»`,rule:'Regel',bsp:'Weitere Beispiele',wr:'Warum nicht die anderen',
  r1:'Super — so klappt es auch in der Prüfung.',r2:'Nicht schlecht, aber da geht noch mehr.',r3:'Es gibt Lücken — lies die Theorie und die Erklärungen unten noch einmal.',
@@ -288,16 +290,15 @@ $('tb1').onclick=()=>setLv('b1');$('tb2').onclick=()=>setLv('b2');
 function scoreBox(){
  const u=U();let r=0,w=0,seen=0;Q().forEach(q=>{const s=st(q);r+=s.r;w+=s.w;if(s.last!=null)seen++});
  const p=r+w?Math.round(r/(r+w)*100):null;
- return `<small>${u.acc} · ${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small><b><span>${p==null?'—':p+'%'}</span></b><small>${u.seen(seen,Q().length,wrongIdx().length)}</small>`;
+ return `<small>${u.acc} · ${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small>${p==null?'<b class="none">–</b>':`<b><span>${p}%</span></b>`}<small>${u.seen(seen,Q().length,wrongIdx().length)}</small>`;
 }
 function tile(k){
  const u=U(),t=D().topics[k],ids=topicIdx(k);let rr=0,ww=0,sn=0,bad=0;
  ids.forEach(i=>{const s=st(Q()[i]);rr+=s.r;ww+=s.w;if(s.last!=null)sn++;if(s.last===0)bad++});
  const pp=rr+ww?rr/(rr+ww):null,weak=pp!=null&&pp<.6;
- return `<div class="tp${weak?' weak':''}"><h3>${esc(t.n)}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}
+ return `<div class="tp${weak?' weak':''}"><div class="hd"><h3>${esc(t.n).replace(/ →/g,'&nbsp;→')}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}</div>
   <div class="bar"><i style="width:${pp==null?0:Math.round(pp*100)}%;background:${col(pp)}"></i></div>
   <div class="meta"><span>${u.done(sn,ids.length)}</span><span>${pp==null?u.notYet:Math.round(pp*100)+'%'}</span></div>
-  ${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}
   <div class="row2"><button class="th" data-th="${esc(k)}">${u.th}</button><button class="go" data-go="${esc(k)}">${u.go}</button></div></div>`;
 }
 function home(){
