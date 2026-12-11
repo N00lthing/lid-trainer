@@ -26,6 +26,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .btn{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.35;cursor:default}
+/* motion */
+.btn,.seg button,.tabs button,.tp .row2 button,.opt{transition:transform .12s ease,background-color .15s,border-color .15s,color .15s}
+.btn:active:not(:disabled),.tp .row2 button:active,.opt:active:not(:disabled){transform:scale(.97)}
+.tp{transition:transform .18s ease,box-shadow .18s ease,border-color .15s;animation:rise .32s ease-out both;animation-delay:calc(var(--i,0)*28ms)}
+@media(hover:hover){.tp:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}}
+.bar i{animation:grow .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*28ms + .1s)}
+.enter{animation:rise .26s ease-out both}
+.qin{animation:slide .24s ease-out both}
+.opt.ok{animation:pop .32s ease-out}
+.opt.bad{animation:shake .36s ease-in-out}
+#fb>*{animation:rise .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}}
+@keyframes grow{from{width:0}}
+@keyframes pop{40%{transform:scale(1.03)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
@@ -281,7 +297,7 @@ function setLang(v){if(!UI[v])return;lang=v;sv('dtLang',v);applyUI();
 }
 $('lUA').onclick=()=>setLang('ua');$('lEN').onclick=()=>setLang('en');$('lDE').onclick=()=>setLang('de');
 
-function show(v){for(const id of ['home','theory','quiz','result'])$(id).style.display=id===v?'block':'none';scrollTo(0,0)}
+function show(v){for(const id of ['home','theory','quiz','result']){const e=$(id);e.style.display=id===v?'block':'none';e.classList.remove('enter')}const e=$(v);void e.offsetWidth;e.classList.add('enter');scrollTo(0,0)}
 function setSec(x){sec=x;sv('dtSec',x);$('sG').setAttribute('aria-pressed',x==='g');$('sV').setAttribute('aria-pressed',x==='v');run=null;show('home');home()}
 $('sG').onclick=()=>setSec('g');$('sV').onclick=()=>setSec('v');
 function setLv(l){lv=l;sv('dtLv',l);$('tb1').setAttribute('aria-selected',l==='b1');$('tb2').setAttribute('aria-selected',l==='b2');run=null;show('home');home()}
@@ -292,11 +308,11 @@ function scoreBox(){
  const p=r+w?Math.round(r/(r+w)*100):null;
  return `<small>${u.acc} · ${lv.toUpperCase()} · ${sec==="v"?u.words:u.gram}</small>${p==null?'<b class="none">–</b>':`<b><span>${p}%</span></b>`}<small>${u.seen(seen,Q().length,wrongIdx().length)}</small>`;
 }
-function tile(k){
+function tile(k,n){
  const u=U(),t=D().topics[k],ids=topicIdx(k);let rr=0,ww=0,sn=0,bad=0;
  ids.forEach(i=>{const s=st(Q()[i]);rr+=s.r;ww+=s.w;if(s.last!=null)sn++;if(s.last===0)bad++});
  const pp=rr+ww?rr/(rr+ww):null,weak=pp!=null&&pp<.6;
- return `<div class="tp${weak?' weak':''}"><div class="hd"><h3>${esc(t.n).replace(/ →/g,'&nbsp;→')}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}</div>
+ return `<div class="tp${weak?' weak':''}" style="--i:${n}"><div class="hd"><h3>${esc(t.n).replace(/ →/g,'&nbsp;→')}</h3>${t.sub?`<p class="sub">${esc(t.sub)}</p>`:''}${weak?`<span class="tag">${u.weakTag}</span>`:bad?`<span class="tag">${u.errs(bad)}</span>`:''}</div>
   <div class="bar"><i style="width:${pp==null?0:Math.round(pp*100)}%;background:${col(pp)}"></i></div>
   <div class="meta"><span>${u.done(sn,ids.length)}</span><span>${pp==null?u.notYet:Math.round(pp*100)+'%'}</span></div>
   <div class="row2"><button class="th" data-th="${esc(k)}">${u.th}</button><button class="go" data-go="${esc(k)}">${u.go}</button></div></div>`;
@@ -306,11 +322,16 @@ function home(){
  $('score').innerHTML=scoreBox();
  const wl=wrongIdx().length;$('weakBtn').textContent=u.weak(wl);$('weakBtn').disabled=!wl;
  $('allBtn').textContent=u.all(Q().length);
- $('topics').innerHTML=Object.keys(D().topics).map(tile).join('');
+ $('topics').innerHTML=Object.keys(D().topics).map((k,n)=>tile(k,n)).join('');
 }
 $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.th)theory(b.dataset.th);else if(b.dataset.go)startTopic(b.dataset.go)};
-const startTopic=k=>start(topicIdx(k),{topic:k});
+const PER=6;
+// grammar: 6 per session — last wrong first, then never seen, then the rest (random within each group)
+function pickTopic(k){const ids=topicIdx(k);if(sec==='v')return ids;
+ const g=[[],[],[]];ids.forEach(i=>{const l=st(Q()[i]).last;g[l===0?0:l==null?1:2].push(i)});
+ return g.flatMap(shuf).slice(0,PER)}
+const startTopic=k=>start(pickTopic(k),{topic:k});
 $('quick').onclick=()=>start(shuf(Q().map((_,i)=>i)).slice(0,20),'nQuick');
 $('weakBtn').onclick=()=>start(wrongIdx(),'nWeak');
 $('allBtn').onclick=()=>start(Q().map((_,i)=>i),'nAll');
@@ -338,6 +359,7 @@ function renderQ(keep){
  $('pbar').style.width=(run.i/run.items.length*100)+'%';
  $('card').innerHTML=`<p class="task">${esc(D().topics[q[0]].n)}</p><p class="qt">${gap(q[1])}</p>${q[2]?`<p class="qu">${esc(q[2])}</p>`:''}
   <div class="opts">${run.opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
+ const c=$('card');c.classList.remove('qin');if(!keep){void c.offsetWidth;c.classList.add('qin')}
  if(keep&&done)paint(run.pick);else{$('next').disabled=true;$('next').textContent=u.next}
 }
 function explain(q){
