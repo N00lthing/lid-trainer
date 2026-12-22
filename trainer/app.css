@@ -19,7 +19,7 @@ b{font-weight:600}small{font-size:14px;color:var(--mute)}.sm{font-size:14px}.mut
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:left;cursor:pointer}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}#main:focus{outline:0}
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.i.on{color:var(--a)}.go{width:20px;height:20px;color:var(--mute)}
-.r{display:flex;align-items:center;gap:10px}.r.wrap{flex-wrap:wrap}.r.start{align-items:flex-start}.sp{flex:1}.grow{flex:1}.r.sp{flex:1}
+.r{display:flex;align-items:center;gap:10px}.r.wrap{flex-wrap:wrap}.r.wrap>.h2.sp{flex:1 0 auto;max-width:100%}.r.start{align-items:flex-start}.sp{flex:1}.grow{flex:1}.r.sp{flex:1}
 .logo{display:block;width:36px;height:36px;border-radius:8px}.logo.hop{animation:hop .4s var(--soft)}
 .badge{display:inline-grid;place-items:center;min-width:36px;height:24px;padding:0 7px;border-radius:6px;background:var(--af);color:var(--ao);font-size:14px;font-weight:600;line-height:1;flex:none}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
@@ -119,4 +119,6 @@ dialog{outline:0;border:0;padding:20px;color:var(--ink);background:var(--bg);ove
  .hero{padding:22px 24px}.sum{max-width:760px}}
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes sheet{from{transform:translateY(100%)}}@keyframes drawer{from{transform:translateX(-100%)}}@keyframes pop{from{opacity:0;transform:scale(.4)}}@keyframes grow{from{width:0}}@keyframes draw{from{stroke-dashoffset:1}}@keyframes wave{to{-webkit-mask-position:40px 0;mask-position:40px 0}}@keyframes shake{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}@keyframes hop{40%{transform:translateY(-6px) rotate(-6deg)}}
+/* narrow windows: the desktop cards go one under another */
+@media(min-width:760px) and (max-width:1119px){.three,.three.d{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
