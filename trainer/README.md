@@ -1,4 +1,4 @@
-# Deutsch-Trainer
+# Integration App
 
 One trainer for three courses: German B1 (DTZ), Leben in Deutschland and German B2 (Beruf).
 Interface and hints in Ukrainian, English and German. Plain HTML, CSS and JavaScript: no framework, no build step.
@@ -18,9 +18,11 @@ Serve the repository with any static server and open `/trainer/`:
 | `js/texts.js` | interface texts: Ukrainian source, then `[English, German]` |
 | `js/core.js` | language, tasks, progress, mistakes, small interface parts |
 | `js/views.js` | all screens except a session |
+| `js/sound.js` | short sounds, made in the browser |
 | `js/session.js` | practice, exam, summary |
 | `js/main.js` | menu, routing, buttons, settings |
 | `data/` | tasks, theory and translations |
+| `data/prep.js` | exam preparation: stages, speaking cases, plan, with sources |
 | `sw.js` | offline mode |
 
 Progress is stored in the browser under `deutsch-trainer-1`. Progress from the two older trainers can be imported once, when all of them live on the same address.

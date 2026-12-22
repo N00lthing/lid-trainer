@@ -122,3 +122,8 @@ dialog{outline:0;border:0;padding:20px;color:var(--ink);background:var(--bg);ove
 /* narrow windows: the desktop cards go one under another */
 @media(min-width:760px) and (max-width:1119px){.three,.three.d{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fold{display:flex;flex-direction:column;gap:12px;padding:2px 0 16px}.fold ul:not(.exs){padding-left:20px}.fold li{margin:6px 0}
+/* small translation under a German topic name */
+.note{display:block;font-weight:400}#tip .note{font-size:13px;opacity:.85}.hero .note{font-size:14px;margin-top:-4px}.btn.fix{flex:none;width:auto;padding-left:16px;padding-right:16px}
+@media(max-width:379px){.seg button{font-size:14px;padding:4px 2px}}
+#sideFact .fact p:first-child>small{display:none}

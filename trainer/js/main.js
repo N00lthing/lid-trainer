@@ -6,9 +6,9 @@ const isDark=()=>P.mode==='dark'||P.mode==='auto'&&matchMedia('(prefers-color-sc
 function theme(){const d=isDark();document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#17191c':'#e2e1dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
 function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${COURSES[k]?`data-c="${k}"`:''} ${v.tab===k?'aria-current="page"':''} aria-label="${l}">${i}<span class="sh">${s}</span><span class="lg">${l}</span>${k==='mistakes'&&n?`<i class="n">${n}</i>`:''}</button>`;
  $('tabs').innerHTML=T1('home',ic('home'),t('Головна'),t('Головна'))+KS.map(c=>T1(c,badge(c),t(COURSES[c].tab),t(COURSES[c].side))).join('')+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'));
- $('extra').innerHTML=[['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('');
+ $('extra').innerHTML=[['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('')+(standalone()?'':`<button data-act="install">${ic('phone')}<span class="lg">${t('Встановити як додаток')}</span></button>`);
  $('sideFact').innerHTML=fact();$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
- $('ttl').textContent=v.title||'Deutsch-Trainer';document.title=(v.title?v.title+' · ':'')+'Deutsch-Trainer';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
+ $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
 let now={};
 function render(keep){now=VIEW[view](arg);const M=$('main');if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
  if(!keep){M.classList.remove('in');void M.offsetWidth;M.classList.add('in');scrollTo(0,0)}
@@ -22,15 +22,16 @@ addEventListener('hashchange',route);
 
 const taps={n:0,t:0};
 let installEvent=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+addEventListener('appinstalled',()=>{P.inst=1;save();toast(t('Додаток встановлено'));if(view!=='session')render(1)});
 const ACT={
- back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Deutsch-Trainer">${LOGO}</button><b class="h2 sp">Deutsch-Trainer</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
-  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c==='b2'?'b2':'b1'}" data-a="ref"`})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Додати на головний екран'),s:t('Працює і без мережі'),act:'data-act="install"'})}
+ back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
+  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c==='b2'?'b2':'b1'}" data-a="ref"`})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
   <div class="card r"><span class="sp"><b>${t('Темна тема')}</b><small>${t('Легше для очей увечері')}</small></span>${switcher('dark',isDark(),t('Темна тема'))}</div><span class="grow"></span>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`,'drawer')},
  shut(){D.close()},dark(){P.mode=isDark()?'light':'dark';save();theme();if(D.open)D.querySelector('[data-act=dark]').setAttribute('aria-checked',isDark())},
  logo(){const n=Date.now();taps.n=n-taps.t<900?taps.n+1:1;taps.t=n;document.querySelectorAll('.lg-b .logo').forEach(e=>{e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop')});if(taps.n>=7){P.logo=1;save();if(D.open)D.close();checkAch()}},
  fact(){P.fact=(P.fact+1)%FACTS.length;save();document.querySelectorAll('.fact').forEach(e=>{e.outerHTML=fact()})},
  achievements(){go('achievements')},
- station(d){const {k,t:x}=d,i=info(k,x),th=theoryLink(k,x),lid=B[k].c==='lid';D.dataset.c=B[k].c;ask(`<div class="r">${badge(B[k].c)}<b class="h2 sp">${esc(nameOf(k,x))}</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>${B[k].topics[x].sub?`<p class="mute sm">${esc(B[k].topics[x].sub)}</p>`:''}<p class="sm">${t('Знаєш {0} з {1}',i.ok,i.n)}${i.bad?' · '+pl(i.bad,'mistake'):''}</p>${bar(i.ok,i.n)}<button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t(i.seen?'Продовжити':'Почати')}</button>${th?`<button class="btn line wide" data-go="${th}">${t(th[0]==='v'?'Усі слова':'Теорія')}</button>`:''}${lid?`<button class="btn line wide" data-go="answers" data-a="${k}/${x}">${t('Питання з відповідями')}</button>`:''}`,'sheet');D.dataset.c=B[k].c},
+ station(d){const {k,t:x}=d,i=info(k,x),th=theoryLink(k,x),lid=B[k].c==='lid';D.dataset.c=B[k].c;ask(`<div class="r">${badge(B[k].c)}<span class="sp"><b class="h2" lang="de">${esc(nameOf(k,x))}</b>${note(trOf(k,x),'mute sm')}</span><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>${B[k].topics[x].sub?`<p class="mute sm">${esc(B[k].topics[x].sub)}</p>`:''}<p class="sm">${t('Знаєш {0} з {1}',i.ok,i.n)}${i.bad?' · '+pl(i.bad,'mistake'):''}</p>${bar(i.ok,i.n)}<button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t(i.seen?'Продовжити':'Почати')}</button>${th?`<button class="btn line wide" data-go="${th}">${t(th[0]==='v'?'Усі слова':'Теорія')}</button>`:''}${lid?`<button class="btn line wide" data-go="answers" data-a="${k}/${x}">${t('Питання з відповідями')}</button>`:''}`,'sheet');D.dataset.c=B[k].c},
  topic(d){if(D.open)D.close();start(pick(d.k,d.t,10),{k:d.k,t:d.t})},
  review(d){if(COURSES[d.f]){start(due(d.f).slice(0,15),{tab:'mistakes'});return}const g=KS.map(c=>due(c)),o=[];for(let i=0;o.length<15&&g.some(x=>x[i]);i++)for(const x of g)if(x[i]&&o.length<15)o.push(x[i]);start(shuf(o),{tab:'mistakes'})},
  reviewTopic(d){start(due().filter(i=>i.k===d.k&&i.t===d.t).slice(0,15),{k:d.k,tab:'mistakes'})},
@@ -46,12 +47,14 @@ const ACT={
  peek(d){const [v,...a]=d.h.split('/'),x=document.createElement('div');x.innerHTML=VIEW[v](a.join('/')).h;x.querySelectorAll('.wide,#end').forEach(e=>e.remove());ask(`${x.innerHTML}<button class="btn dark wide stick" data-act="shut">${t('До завдання')}</button>`,'peek');D.scrollTop=0},
  did(d){if(P.did[d.id])delete P.did[d.id];else P.did[d.id]=Date.now();save();render(1)},
  hintAlways(){P.hint=P.hint?0:1;save();render(1)},
+ sound(d,b){P.sound=P.sound?0:1;save();play('ok');if(view==='session')b.outerHTML=soundBtn();else render(1)},
+ noInstall(){P.inst=1;save();render(1)},
  importOld(){const n=importOld();toast(t('Перенесено: {0}',pl(n,'task')));render(1);checkAch()},skipOld(){P.old=1;save();render(1)},
- async install(){if(installEvent){if(D.open)D.close();installEvent.prompt();installEvent=null;return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);ask(`<h2>${t('Додати на головний екран')}</h2><p>${t('Тренажер відкриватиметься як звичайний застосунок і працюватиме без мережі.')}</p><p>${t(standalone()?'Уже встановлено':ios?'Safari: кнопка «Поділитися» внизу екрана, потім «На початковий екран».':'Меню браузера, потім «Встановити застосунок» або «Додати на головний екран».')}</p><button class="btn dark wide" data-act="shut">${t('Зрозуміло')}</button>`,'sheet')},
- backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='deutsch-trainer-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
+ async install(){if(installEvent){if(D.open)D.close();installEvent.prompt();installEvent=null;return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);ask(`<h2>${t('Встановити як додаток')}</h2><p>${t('Тренажер відкриватиметься як звичайний застосунок і працюватиме без мережі.')}</p><p>${t(standalone()?'Уже встановлено':ios?'Safari: кнопка «Поділитися» внизу екрана, потім «На початковий екран».':'Меню браузера, потім «Встановити застосунок» або «Додати на головний екран».')}</p><button class="btn dark wide" data-act="shut">${t('Зрозуміло')}</button>`,'sheet')},
+ backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='integration-app-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
  restore(){$('file').click()},
  wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')}</p><button class="btn dark wide" data-act="doWipe">${t('Видалити прогрес')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
- doWipe(){const {lang,mode,hint}=P;P={...blank(),lang,mode,hint,old:1};save();D.close();go('home')}};
+ doWipe(){const {lang,mode,hint,sound,inst}=P;P={...blank(),lang,mode,hint,sound,inst,old:1};save();D.close();go('home')}};
 // leaving an unfinished exam loses the attempt, so ask first
 function leave(h){if(run&&run.exam&&!run.over&&run.L.some(q=>q.a!==null))ask(`<h2>${t('Вийти без результату?')}</h2><p>${t('Відповіді цієї спроби не збережуться.')}</p><button class="btn dark wide" data-act="leave" data-h="${esc(h)}">${t('Вийти')}</button><button class="btn line wide" data-act="shut">${t('Продовжити')}</button>`,'sheet');else location.hash=h}
 document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=e.target.closest('button,a,summary,[data-act]');if(!b||b.disabled)return;const d=b.dataset;
@@ -70,7 +73,9 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 let mw=innerWidth;addEventListener('resize',()=>{if(view==='home'&&innerWidth!==mw){mw=innerWidth;drawMap()}});
 addEventListener('offline',()=>toast(t('Немає мережі. Тренажер працює далі'),'cloud'));
 document.querySelectorAll('.lg-b').forEach(e=>e.innerHTML=LOGO);
-if(!LANGS.some(l=>l[0]===P.lang))P.lang='ua';
-const oldLang=read('dtLang',null);if(!started()&&!P.old&&['en','de'].includes(oldLang)&&!localStorage.getItem(KEY))P.lang=oldLang;
+// first visit: the language chosen in the older trainer, otherwise the language of the device
+function deviceLang(){const known={uk:'ua',ru:'ua',de:'de',en:'en'};for(const l of navigator.languages||[navigator.language]){const x=known[String(l).slice(0,2).toLowerCase()];if(x)return x}return 'en'}
+const oldLang=read('dtLang',null),isLang=x=>LANGS.some(l=>l[0]===x);
+if(!localStorage.getItem(KEY))P.lang=isLang(oldLang)?oldLang:deviceLang();else if(!isLang(P.lang))P.lang='ua';
 buildContent();route();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

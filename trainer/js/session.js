@@ -14,18 +14,19 @@ const optText=(o,show)=>`<span class="sp" lang="de">${esc(o.t)}${o.u&&show?`<sma
 
 VIEW.session=()=>{if(!run)return VIEW.home();if(run.over)return {tab:run.tab,c:run.c,h:summary()};
  const q=run.L[run.i],it=q.it,c=B[it.k].c,n=run.L.length,show=!run.exam&&(P.hint||q.hint);
- return {tab:run.tab,c,quiz:1,h:`<div class="qh"><button class="ico" data-act="quit" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(run.exam?run.L.filter(x=>x.a!==null).length:run.i,n,1)}${run.min?`<b id="time">${clock(run.end-Date.now())}</b>`:`<b class="sm">${t('{0} з {1}',run.i+1,n)}</b>`}</div>
+ return {tab:run.tab,c,quiz:1,h:`<div class="qh"><button class="ico" data-act="quit" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(run.exam?run.L.filter(x=>x.a!==null).length:run.i,n,1)}${run.min?`<b id="time">${clock(run.end-Date.now())}</b>`:`<b class="sm">${t('{0} з {1}',run.i+1,n)}</b>`}${soundBtn()}</div>
  <div class="q"><p class="r">${badge(c)}<span class="mute sm">${esc(nameOf(it.k,it.t))}${it.num?', №'+esc(it.num):''}${run.again.has(q)?' · '+t('ще раз'):''}</span></p>
  <h1 class="qs" lang="de">${gapQ(it.de)}</h1>${it.sub?`<p class="mute">${esc(it.sub)}</p>`:''}${it.tr&&!run.exam?`<div id="hint">${show?hintText(it):`<button class="hint" data-act="hint">${ic('bulb')}${t('Підказка')}</button>`}</div>`:''}
  ${it.img?`<img class="pic" src="${esc(it.img)}" alt="${t('Картинка до питання, варіанти Bild 1–4')}">`:''}
  <div class="opts">${q.o.map((o,j)=>`<button class="opt${run.exam&&q.a===j?' sel':''}" data-o="${j}">${optText(o,show)}</button>`).join('')}</div>
  ${run.exam?`<div class="nums" role="group" aria-label="${t('Усі питання')}">${run.L.map((x,j)=>`<button data-j="${j}" class="${x.a!==null?'a ':''}${j===run.i?'c ':''}${x.m?'m':''}">${j+1}</button>`).join('')}</div>`:''}</div>
  ${run.exam?`<div class="foot"><button class="btn line" data-act="flag">${ic('flag')}${t(q.m?'Зняти':'Сумніваюсь')}</button>${run.i<n-1?`<button class="btn line" data-act="submit">${t('Здати')}</button><button class="btn dark sp" data-act="fwd">${t('Далі')}</button>`:`<button class="btn dark sp" data-act="submit">${t('Здати')}</button>`}</div>`:''}`}};
+const soundBtn=()=>`<button class="ico" data-act="sound" aria-pressed="${!!P.sound}" aria-label="${t('Звуки')}">${ic(P.sound?'vol':'mute')}</button>`;
 const hintText=it=>`<p class="hint open">${ic('bulb')}<span>${esc(it.tr)}</span></p>`;
 
 function answer(j){const q=run.L[run.i];if(!q||run.over)return;
  if(run.exam){q.a=j;render(1);return}if(q.a!==null)return;
- q.a=j;const ok=q.o[j].ok,it=q.it,good=it.o.find(o=>o.ok).t;mark(it,ok);if(run.seq){P.pos=(P.pos+1)%LID.o.length;save()}
+ q.a=j;const ok=q.o[j].ok,it=q.it,good=it.o.find(o=>o.ok).t;play(ok?'ok':'bad');mark(it,ok);if(run.seq){P.pos=(P.pos+1)%LID.o.length;save()}
  if(!ok&&!run.again.has(q)&&!run.seq){const r=mk(it);run.again.add(r);run.L.push(r)}
  // change the screen in place, so the colours and the sheet can animate
  document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;const o=q.o[i];b.classList.add(o.ok?'ok':i===j?'bad':'off');b.innerHTML=optText(o,1)+(o.ok?ic('ok'):i===j?ic('x'):'')});
@@ -46,7 +47,7 @@ function finish(){clearInterval(tick);const r=run,base=r.L.slice(0,r.first);r.ov
  if(r.exam){if(!done(r.c+'a'))P.ride=1;for(const q of base)mark(q.it,q.a!==null&&q.o[q.a].ok);P.ex[r.c]={g:r.good,n:base.length,t:Date.now()}}
  // a step counts as completed the first time all its topics are confident
  r.step=null;for(const c of KS)STEPS[c].forEach((s,i)=>{const [a,b]=stepDone(c,i),id=c+'-'+i;if(a===b&&!P.steps[id]){P.steps[id]=Date.now();if(ADVICE[c][i])r.step=c+'/'+i}});
- save();render();setTimeout(checkAch,900)}
+ save();render();play('done');setTimeout(checkAch,900)}
 function summary(){const r=run,n=r.first,af=r.t&&info(r.k,r.t),mn=pl(Math.max(1,Math.round(r.time/6e4)),'min'),p=af?Math.round(af.ok/af.n*100):0,share=r.good/n,nx=r.t&&af.done&&cur(r.k);
  const h=r.min?t(r.good>=17?'Складено, вистачає і для громадянства':r.good>=15?'Складено, для громадянства треба 17':'Поки не складено'):af&&af.done&&!r.before.done?t('Пройдено!'):t(share>=.8?'Чудово!':share>=.5?'Добрий поступ!':'Початок є!');
  const again=r.miss.filter(q=>P.q[q.it.id]?.x);

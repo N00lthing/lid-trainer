@@ -14,6 +14,8 @@ const NAMES={praes:'Präsens',kasus:'Відмінки й артиклі',modal:'
  gg:'Основний закон і права',wahl:'Вибори',org:'Органи влади',fed:'Федералізм і земля',ns:'Час нацизму',ddr:'НДР і обʼєднання',jued:'Єврейське життя',eu:'Європа',all:'Побут і право',bw:'Баден-Вюртемберг',
  plusq:'Plusquamperfekt',neben2:'Підрядні речення B2',gen:'Genitiv',rel2:'Відносні речення B2',zweit:'Zweiteilige Konnektoren',pass2:'Пасив: усі часи',k2v:'Konjunktiv II: Vergangenheit',vprep2:'Дієслова з прийменником B2',nvv:'Nomen-Verb-Verbindungen',passers:'Заміна пасиву',nom:'Номінальний стиль',part:'Дієприкметник як означення',k1:'Konjunktiv I',modsub:'Модальні: припущення',beruf:'Мова на роботі',
  'c-gg':'Основний закон','c-re':'Права і свободи','c-wa':'Вибори','c-de':'Демократія і партії','c-fe':'Федеративний устрій','c-st':'Держава, право, суди','c-hi':'Історія і географія','c-bi':'Освіта, сімʼя, релігія','c-ar':'Робота й соціальна система','c-bw':'Баден-Вюртемберг'};
+// notes for topics whose name is German in every language
+const GLOSS={praes:'Теперішній час',prat:'Минулий час у розповіді',k2:'Умовний спосіб і ввічливість',pass:'Пасивний стан',plusq:'Передминулий час',gen:'Родовий відмінок',zweit:'Двочастинні сполучники',k2v:'Нереальне минуле',nvv:'Сталі сполучення іменника з дієсловом',k1:'Непряма мова'};
 const CATALOG=[{n:'Держава і право',t:['c-gg','c-re','c-wa','c-de','c-fe','c-st']},{n:'Історія й суспільство',t:['c-hi','c-bi','c-ar']},{n:'Твоя земля',t:['c-bw']}];
 const CAT_TOPIC={'Constitution':'c-gg','Rights & Freedoms':'c-re','Assembly & Protests':'c-re','Elections':'c-wa','Democracy & Politics':'c-de','Federal System':'c-fe','Law & Governance':'c-st','History & Geography':'c-hi','Education & Religion':'c-bi','Economy & Employment':'c-ar'};
 // Theory chapters in the same order as the steps. 
@@ -49,9 +51,20 @@ const MUSIC={'b1-0':[['Namika: Lieblingsmensch','Прості слова на щ
  'b2-2':[['Peter Fox: Haus am See','Мрія про дім біля озера, розмовна мова, B2'],['Die Fantastischen Vier: MfG','Реп зі скорочень, як у ділових листах, B2']]};
 
 // Every fact needs a source.
-const FACTS=[['Побут','У Німеччині печуть понад 3000 видів хліба.','З 2014 року хлібна культура є в переліку нематеріальної спадщини країни.'], // brotinstitut.de, Fakten zum Welttag des Brotes 2022
+// facts and tips in turn: [group, title, text, link]
+const FACTS=[
+ ['Побут','У Німеччині печуть понад 3000 видів хліба.','З 2014 року хлібна культура є в переліку нематеріальної спадщини країни.'], // brotinstitut.de, Fakten zum Welttag des Brotes 2022
+ ['Порада','Спершу відповідай сам, а вже потім дивись переклад.','Згадувати важче, ніж читати, але так слова тримаються в памʼяті довше.'], // Dunlosky, Strengthening the Student Toolbox: practice testing
+ ['Мова','Слова на -ung, -heit, -keit і -schaft завжди мають артикль die.','А зменшені на -chen і -lein завжди das: das Mädchen, das Brötchen.'], // suffix rule of German grammar; -ung as a suffix (not der Sprung)
  ['Мова','Літера ß довго не мала офіційної великої форми.','Велику ẞ додали до правил правопису лише у 2017 році.'], // rechtschreibrat.com, press release 2017-06-29
- ['Держава','Конституція Німеччини зветься Grundgesetz, а не Verfassung.','У 1949 році її вважали тимчасовою. Вона діє досі.']]; // bpb.de/39014
+ ['Життя','Захворів увечері, але це не загрожує життю? Дзвони 116117.','Це черговий лікар, коли практики зачинені. Якщо є загроза життю, одразу 112.','https://www.116117.de/'], // 116117.de
+ ['Порада','Краще 10 хвилин щодня, ніж годину раз на тиждень.','Коли повторення розкладені на кілька днів, матеріал запамʼятовується надовше.'], // Dunlosky: distributed practice
+ ['Держава','Конституція Німеччини зветься Grundgesetz, а не Verfassung.','У 1949 році її вважали тимчасовою. Вона діє досі.'], // bpb.de/39014
+ ['Життя','Потяг спізнився на годину? Можна повернути частину грошей.','Від 60 хвилин запізнення повертають 25 % ціни разового квитка, від 120 хвилин 50 %.','https://www.bahn.de/faq/welche-entschaedigung-erhalte-ich-wenn-mein-zug-verspaetet-am-zielbahnhof-ankommt'], // bahn.de
+ ['Порада','Не розумієш речення? Виділи його і відкрий у DeepL.','Розширення для браузера і застосунок для телефона є в налаштуваннях.','#settings'],
+ ['Порада','Не розчув? Скажи: «Könnten Sie das bitte wiederholen?»','Це ввічливо, і співрозмовник зазвичай повторює повільніше.'],
+ ['Порада','Для B2 Beruf є безкоштовний онлайн-курс.','Його зробили народні університети, Volkshochschulen. Потрібна лише реєстрація.','https://www.vhs-lernportal.de/'], // vhs-lernportal.de; grundbildung-wirkt.de says it is free
+];
 
 const PRAISE=['Prima!','Super!','Чудово!','Genau!','Klasse!','Молодець!','Stimmt!','Так тримати!'];
 
