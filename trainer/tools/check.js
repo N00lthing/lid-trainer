@@ -1,0 +1,15 @@
+// node trainer/tools/check.js : every interface text is translated, the lessons have EN and DE, the offline list matches the files.
+const fs=require('fs'),path=require('path'),vm=require('vm');process.chdir(path.join(__dirname,'..'));
+const html=fs.readFileSync('index.html','utf8'),files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);let bad=0;const say=m=>{bad++;console.log('✗ '+m)};
+const box={window:null,console};box.window=box;vm.createContext(box);for(const f of files.filter(f=>f.startsWith('data/')||/texts|content/.test(f)))vm.runInContext(fs.readFileSync(f,'utf8'),box,f);
+const UI=vm.runInContext('UI',box),cy=/[а-яіїєґ]/i,skip=new Set(['Українська',' днів',' поспіль','Лише ']);
+for(const f of files.filter(f=>f.startsWith('js/')&&!f.includes('texts'))){const s=fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').replace(/^const UNITS=.*$/m,'').replace(/([;\]}, ])\/\/ .*$/gm,'$1');
+ for(const m of s.matchAll(/'([^'\n]*)'/g))if(cy.test(m[1])&&!/[<$]/.test(m[1])&&!UI[m[1]]&&!skip.has(m[1]))say(f+': no translation for "'+m[1]+'"')}
+for(const k in UI)if(UI[k].some(x=>!x||cy.test(x)))say('bad translation: '+k);
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+for(const l of ['en','de'])for(const c of ['b1','b2']){let n=0,ex;for(const q of box.LEVELS[c].q)for(const x of [l==='de'?'':q[2],q[4],q[5],q[8],...(q[7]||[])])if(x&&cy.test(x)&&!box.TR[l][hash(x)]){n++;ex=x}if(n)say(`${l} ${c}: ${n} lesson texts without translation, for example: ${ex}`)}
+for(const c in box.TH)for(const x of box.TH[c])JSON.stringify(x,(k,v)=>{if(typeof v==='string'&&cy.test(v)&&k!=='0'&&k!=='1'&&!UI[v])say('theory '+c+'/'+x.id+': '+v);return v});
+if(box.LID.s.some(q=>q.length<8||q.slice(5).some(x=>!x))||box.LID.o.some(o=>!o.qu||!o.qe||!o.e||!o.ee||!o.ed))say('LiD: missing translation');
+const list=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const F=(\[.*?\]);/s)[1]),all=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.posix.join(d,e.name);if(e.isDirectory()){if(e.name!=='tools')walk(p)}else all.push(p)}};walk('.');
+for(const f of all)if(!list.includes(f)&&!['index.html','sw.js','README.md','fonts/OFL.txt'].includes(f))say('not in the offline list: '+f);for(const f of list)if(f!=='./'&&!all.includes(f))say('offline list names a missing file: '+f);
+console.log(bad?bad+' problems':'All good: '+Object.keys(UI).length+' interface texts, '+files.length+' scripts');process.exitCode=bad?1:0;

@@ -1,0 +1,63 @@
+// What the app says around the tasks: route order, short topic names, advice after steps, fun facts.
+// Every Ukrainian string here needs an English and a German version in texts.js (tools/check.js verifies it).
+const COURSES={b1:{badge:'B1',name:'B1 · DTZ',side:'Рівень B1, DTZ',tab:'DTZ',about:'Від простого до складного, чотири кроки.',words:'Слова й форми',exam:'Контрольна B1'},
+ lid:{badge:'LiD',name:'Leben in Deutschland',side:'Leben in Deutschland',tab:'Тест',about:'Тест про устрій, історію й життя в Німеччині.',words:'Каталог BAMF',exam:'Пробний іспит'},
+ b2:{badge:'B2',name:'B2 · Beruf',side:'Рівень B2, Beruf',tab:'Beruf',about:'Німецька для роботи, чотири кроки.',words:'Слова й форми',exam:'Контрольна B2'}};
+const KS=['b1','lid','b2'];
+
+// Route of each course: grammar (or key facts) from simple to complex. "map" is the short label on the route map.
+const STEPS={
+ b1:[{n:'Крок 1. Основа',map:'Крок 1',t:['praes','kasus','modal','perf','prat']},{n:'Крок 2. Будуємо речення',map:'Крок 2',t:['praep','neben','konn','refl']},{n:'Крок 3. Точність',map:'Крок 3',t:['inf','zeit','vprep','adj']},{n:'Крок 4. Складні конструкції',map:'Крок 4',t:['rel','k2','pass']},{n:'Перед іспитом',map:'Іспит',t:['brief']}],
+ lid:[{n:'Держава',map:'Держава',t:['gg','wahl','org','fed']},{n:'Історія',map:'Історія',t:['ns','ddr','jued']},{n:'Життя',map:'Життя',t:['eu','all','bw']}],
+ b2:[{n:'Крок 1. Складніші речення',map:'Крок 1',t:['plusq','neben2','gen','rel2']},{n:'Крок 2. Пасив і форми',map:'Крок 2',t:['zweit','pass2','k2v','vprep2']},{n:'Крок 3. Діловий стиль',map:'Крок 3',t:['nvv','passers','nom','part']},{n:'Крок 4. Тонкощі',map:'Крок 4',t:['k1','modsub']},{n:'Перед іспитом',map:'Іспит',t:['beruf']}]};
+const NAMES={praes:'Präsens',kasus:'Відмінки й артиклі',modal:'Модальні дієслова',perf:'Perfekt: haben чи sein',prat:'Präteritum',praep:'Прийменники',neben:'Підрядні речення',konn:'Сполучники',refl:'Зворотні дієслова',inf:'Інфінітив із zu',zeit:'Часові сполучники',vprep:'Дієслова з прийменником',adj:'Закінчення прикметників',rel:'Відносні речення',k2:'Konjunktiv II',pass:'Passiv',brief:'Лист на іспиті',
+ gg:'Основний закон і права',wahl:'Вибори',org:'Органи влади',fed:'Федералізм і земля',ns:'Час нацизму',ddr:'НДР і обʼєднання',jued:'Єврейське життя',eu:'Європа',all:'Побут і право',bw:'Баден-Вюртемберг',
+ plusq:'Plusquamperfekt',neben2:'Підрядні речення B2',gen:'Genitiv',rel2:'Відносні речення B2',zweit:'Zweiteilige Konnektoren',pass2:'Пасив: усі часи',k2v:'Konjunktiv II: Vergangenheit',vprep2:'Дієслова з прийменником B2',nvv:'Nomen-Verb-Verbindungen',passers:'Заміна пасиву',nom:'Номінальний стиль',part:'Дієприкметник як означення',k1:'Konjunktiv I',modsub:'Модальні: припущення',beruf:'Мова на роботі',
+ 'c-gg':'Основний закон','c-re':'Права і свободи','c-wa':'Вибори','c-de':'Демократія і партії','c-fe':'Федеративний устрій','c-st':'Держава, право, суди','c-hi':'Історія і географія','c-bi':'Освіта, сімʼя, релігія','c-ar':'Робота й соціальна система','c-bw':'Баден-Вюртемберг'};
+const CATALOG=[{n:'Держава і право',t:['c-gg','c-re','c-wa','c-de','c-fe','c-st']},{n:'Історія й суспільство',t:['c-hi','c-bi','c-ar']},{n:'Твоя земля',t:['c-bw']}];
+const CAT_TOPIC={'Constitution':'c-gg','Rights & Freedoms':'c-re','Assembly & Protests':'c-re','Elections':'c-wa','Democracy & Politics':'c-de','Federal System':'c-fe','Law & Governance':'c-st','History & Geography':'c-hi','Education & Religion':'c-bi','Economy & Employment':'c-ar'};
+// Theory chapters in the same order as the steps. 
+const CHAPTERS={b1:[['praes','kasus','modal','perfekt','verbs','praet'],['praep','satz','konn'],['inf','zeit','vprep','adj'],['rel','k2','passiv'],['brief']],
+ lid:[['gg','wahl','org','fed'],['ns','ddr','jued'],['eu','all','bw']],
+ b2:[['verbs','plusq','neben2','gen','rel2'],['zweit','passiv2','k2v','vprep2'],['nvv','passers','nom','part'],['k1','modsub'],['beruf']]};
+const CAT_CHAPTER={'c-gg':'gg','c-re':'gg','c-wa':'wahl','c-de':'wahl','c-fe':'fed','c-st':'org','c-bi':'all','c-ar':'all','c-bw':'bw','c-hi':'ddr'};
+
+// After each step: a small real-life challenge, two things you can already do, and now and then something to watch or listen to.
+// [row title, row icon, challenge, German phrase, can 1, can 2]
+const ADVICE={
+ b1:[['Після кроку 1: кава німецькою','cup','Порадуй себе кавою і замов її впевненою німецькою.','Ich möchte einen Cappuccino, bitte. Zum Mitnehmen.','Розповісти, що було вчора','Попросити про щось і відмовити'],
+  ['Після кроку 2: перший серіал','screen','Запитай дорогу, навіть якщо знаєш, куди йти.','Entschuldigung, wie komme ich zum Bahnhof?','Пояснити причину: weil, deshalb','Сказати, де це і куди йти'],
+  ['Після кроку 3: комплімент німецькою','note','Похвали комусь річ: куртку, велосипед або собаку.','Sie haben aber einen netten Hund!','Докладно описати людину або річ','Розповісти історію по порядку'],
+  ['Після кроку 4: дзвінок без хвилювання','phone','Зателефонуй і запишись на прийом.','Ich hätte gern einen Termin. Wann wäre etwas frei?','Ввічливо просити: könnte, hätte, wäre','Описати річ, коли слово забулось']],
+ lid:[['Після теми: хто тут бургомістр?','flag','Дізнайся, хто керує твоїм містом.','Wer ist hier Bürgermeisterin oder Bürgermeister?','Пояснити, хто обирає Бундестаг','Назвати свої основні права'],
+  ['Після теми: імʼя на бруківці','screen','Знайди у своєму місті Stolperstein і прочитай імʼя.','Hier wohnte …','Розповісти, чому 3 жовтня вихідний','Пояснити, що сталося 9 листопада 1989'],
+  ['Після теми: розмова із сусідами','note','Привітайся із сусідами й запитай, як справи.','Guten Morgen! Wie geht es Ihnen?','Розповісти про свою федеральну землю','Назвати свої права в побуті']],
+ b2:[['Після кроку 1: історія для колеги','note','Розкажи колезі, що сталося ще до роботи.','Bevor ich zur Arbeit kam, hatte ich schon drei Kaffee getrunken.','Розповісти, що сталося раніше за інше','Звʼязати кілька думок в одне речення'],
+  ['Після кроку 2: ідея для команди','screen','Запропонуй на роботі ідею: один плюс, один мінус.','Das kostet zwar Zeit, aber es lohnt sich.','Зважити за і проти: zwar … aber','Описати процес, а не хто його робить'],
+  ['Після кроку 3: лист без перекладача','note','Напиши робочий лист без перекладача.','Könnten Sie mir bitte bis Freitag Bescheid geben?','Читати офіційні листи без паніки','Писати в діловому стилі'],
+  ['Після кроку 4: новина своїми словами','screen','Перекажи комусь новину німецькою.','Der Minister sagt, er habe davon nichts gewusst.','Передати чужі слова: er sagt, er habe …','Висловити припущення: er dürfte …']]};
+// [title, note, YouTube search]. Levels: goethe.de, storylearning.com, olesentuition.co.uk
+const WATCH={'b1-1':[['Nicos Weg','Безкоштовний серіал від DW, рівні A1–B1','DW Nicos Weg'],['Easy German','Розмови з людьми на вулиці, із субтитрами','Easy German']],
+ 'b1-3':[['tagesschau in Einfacher Sprache','Новини простою мовою, у будні, від A2','tagesschau in Einfacher Sprache'],['Der Tatortreiniger','Чорна комедія про прибиральника, B1','Der Tatortreiniger NDR']],
+ 'lid-1':[['logo!','Новини ZDF для дітей, усе пояснюють просто','ZDF logo! Nachrichten'],['Good Bye, Lenin!','Фільм про падіння Муру й одну родину, від B1','Good Bye Lenin Trailer deutsch']],
+ 'b2-1':[['Stromberg','Комедія про офіс страхової компанії, B1–B2','Stromberg Serie'],['Tatort','Детектив, щоразу інше місто, B2','Tatort Trailer ARD']],
+ 'b2-3':[['Dark','Трилер на Netflix, чітка вимова, B2','Dark Netflix Trailer deutsch'],['heute-show','Сатира про новини тижня, ZDF','ZDF heute-show']]};
+const MUSIC={'b1-0':[['Namika: Lieblingsmensch','Прості слова на щодень, A2'],['Helene Fischer: Atemlos','Хіт для танців, чітка вимова, A2']],
+ 'b1-2':[['Andreas Bourani: Auf uns','Тост за друзів і гарні моменти, B1'],['Die Toten Hosen: Tage wie diese','Рок-гімн, приспів легко запамʼятати, B1']],
+ 'lid-2':[['Nicole: Ein bisschen Frieden','Повільна пісня про мир, A2']],
+ 'b2-0':[['Wir sind Helden: Nur ein Wort','Багато Konjunktiv II, співають чітко, B1'],['Nena: 99 Luftballons','Хіт 1983 року про холодну війну, B2']],
+ 'b2-2':[['Peter Fox: Haus am See','Мрія про дім біля озера, розмовна мова, B2'],['Die Fantastischen Vier: MfG','Реп зі скорочень, як у ділових листах, B2']]};
+
+// Every fact needs a source.
+const FACTS=[['Побут','У Німеччині печуть понад 3000 видів хліба.','З 2014 року хлібна культура є в переліку нематеріальної спадщини країни.'], // brotinstitut.de, Fakten zum Welttag des Brotes 2022
+ ['Мова','Літера ß довго не мала офіційної великої форми.','Велику ẞ додали до правил правопису лише у 2017 році.'], // rechtschreibrat.com, press release 2017-06-29
+ ['Держава','Конституція Німеччини зветься Grundgesetz, а не Verfassung.','У 1949 році її вважали тимчасовою. Вона діє досі.']]; // bpb.de/39014
+
+const PRAISE=['Prima!','Super!','Чудово!','Genau!','Klasse!','Молодець!','Stimmt!','Так тримати!'];
+
+// Achievements: [id, name, condition, icon, () => [current, target]]; secret ones show only a hint until earned.
+const ACH=[['Шлях',[['station','Перша станція','Пройди одну тему','flag',()=>[doneAll(),1]],['step','Перший крок','Пройди весь крок 1 у B1','flag',()=>stepDone('b1',0)],['change','Пересадка','Пройди B1 і LiD','repeat',()=>[['b1','lid'].filter(courseDone).length,2]],['end','Кінцева','Пройди всі три розділи','cup2',()=>[KS.filter(courseDone).length,3]]]],
+ ['Стрік',[3,7,30,100].map(n=>['d'+n,n===3?'3 дні':n+' днів',n===3?'Займайся 3 дні поспіль':`Займайся ${n} днів поспіль`,'fire',()=>[Math.max(P.best||0,streak()),n]])],
+ ['Помилки',[['fix','Друга спроба','Виправ 10 помилок','ok',()=>[P.fix||0,10]],['clear','Чиста колія','Виправ усі помилки в черзі','repeat',()=>[P.clear?1:0,1]]]],
+ ['Слова',[['w50','50 слів','Натренуй 50 слів','word',()=>[wordsKnown(),50]],['w250','250 слів','Натренуй 250 слів','word',()=>[wordsKnown(),250]]]],
+ ['Пасхалки',[['night','Нічний експрес','Заняття після 23:00','moon',()=>[P.night?1:0,1]],['ride','Безбілетник','Їдь без квитка','cup2',()=>[P.ride?1:0,1],1],['off','Поза мережею','Немає мережі? Їдь далі','cloud',()=>[P.off?1:0,1],1],['logo','Друг машиніста','Лого любить увагу','ok',()=>[P.logo?1:0,1],1]]]];

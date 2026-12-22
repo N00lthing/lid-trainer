@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deutsch-Trainer</title>
+<meta name="description" content="Deutsch lernen: B1 (DTZ), Leben in Deutschland und B2 Beruf in einem Trainer.">
+<meta name="theme-color" content="#e2e1dc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <p class="brand"><button class="lg-b" data-act="logo" aria-label="Deutsch-Trainer"></button><b>Deutsch-Trainer</b></p>
+    <nav class="tabs" id="tabs"></nav>
+    <nav class="tabs extra" id="extra"></nav>
+    <div class="grow"></div>
+    <div id="sideFact"></div>
+  </aside>
+  <div class="page">
+    <header class="top"><span id="lead"></span><b id="ttl">Deutsch-Trainer</b><button class="ico" id="themeBtn"></button></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dlg" autofocus tabindex="-1"></dialog>
+<div id="toast" role="status"></div>
+<script src="data/i18n.js"></script>
+<script src="data/data-b1.js"></script>
+<script src="data/data-b2.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/vocab-b1.js"></script>
+<script src="data/vocab-b2.js"></script>
+<script src="data/lid.js"></script>
+<script src="data/theory-verbs.js"></script>
+<script src="data/theory-b1a.js"></script>
+<script src="data/theory-b1b.js"></script>
+<script src="data/theory-b2a.js"></script>
+<script src="data/theory-b2b.js"></script>
+<script src="data/theory-lid.js"></script>
+<script src="data/extra-b1.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/content.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
+<script src="js/session.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
