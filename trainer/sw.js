@@ -1,7 +1,7 @@
 // The folder address (start_url of installed copies) may have no page of its own there, so index.html answers for it.
 // Offline copy for the older preview address: its own page and the files of the live site. Network first, like the live sw.js.
 const C='trainer-live-1',LIVE='https://n00lthing.github.io/lid-trainer/';
-const own=['index.html','manifest.webmanifest','icons/icon-192.png'];
+const own=['index.html'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(own);
  const list=JSON.parse((await (await fetch(LIVE+'sw.js',{cache:'no-cache'})).text()).match(/const F=(\[.*?\]);/s)[1]).filter(f=>f!=='./'&&!f.startsWith('deutsch/'));
  await c.addAll(['index.html',...list].map(f=>LIVE+f));await self.skipWaiting()})()));
