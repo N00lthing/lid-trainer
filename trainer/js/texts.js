@@ -490,6 +490,28 @@ const UI={
 "Натисни на розділ, щоб наблизити його й побачити теми.":["Tap a section to zoom in and see its topics.", "Tippe auf einen Bereich, um ihn zu vergrößern und die Themen zu sehen."],
 "Наблизити: {0}":["Zoom in: {0}", "Vergrößern: {0}"],
 "Натисни на тему, щоб почати.":["Tap a topic to start.", "Tippe auf ein Thema, um zu beginnen."],
+// size of the interface
+"Розмір інтерфейсу":["Interface size","Größe der Oberfläche"],
+"Менший":["Smaller","Kleiner"],
+"Авто":["Auto","Automatisch"],
+"Більший":["Larger","Größer"],
+"Найбільший":["Largest","Am größten"],
+"Авто підлаштовується під розмір вікна.":["Auto adapts to the size of the window.","Automatisch passt sich an die Fenstergröße an."],
+
+// repeating
+"Помилка тут: «{0}»":["The mistake is here: “{0}”","Der Fehler ist hier: „{0}“"],
+"Усі теми разом":["All topics together","Alle Themen zusammen"],
+"Завдання з різних тем упереміш. Так легше навчитися розрізняти правила.":["Mixed tasks from different topics. This makes it easier to tell the rules apart.","Gemischte Aufgaben aus verschiedenen Themen. So lernst du, die Regeln zu unterscheiden."],
+"Упереміш: {0}":["Mixed: {0}","Gemischt: {0}"],
+"Тільки помилки: {0}":["Only mistakes: {0}","Nur Fehler: {0}"],
+"Невиправлених помилок тут немає.":["No open mistakes here.","Hier gibt es keine offenen Fehler."],
+"Повторити всю тему: {0}":["Repeat the whole topic: {0}","Ganzes Thema wiederholen: {0}"],
+"Ще не бачені: {0}":["Not seen yet: {0}","Noch nicht gesehen: {0}"],
+"Повторити весь крок":["Repeat the whole step","Ganzen Schritt wiederholen"],
+"Крок упереміш":["Mix of this step","Dieser Schritt gemischt"],
+"Завдання з різних тем":["Tasks from different topics","Aufgaben aus verschiedenen Themen"],
+"Повторити помилки зараз: {0}":["Repeat the mistakes now: {0}","Fehler jetzt wiederholen: {0}"],
+
 // words
 "Знай 100 слів упевнено":["Know 100 words well","Beherrsche 100 Wörter sicher"],
 "Зроби 1000 повторень слів":["Review 1000 word cards","Wiederhole 1000 Wortkarten"],

@@ -241,6 +241,7 @@ kurz:{sub:'SMS, E-Mail, Formular',r:['Знайомим: **Hallo …**, напр�
  ['Formular: ___ 12.04.1990','Формуляр: дата народження','Form: date of birth','Geburtsdatum|Geburtsort|Staatsangehörigkeit|Familienstand',['Дата народження: **Geburtsdatum**.','Date of birth: **Geburtsdatum**.','Der Tag der Geburt: **Geburtsdatum**.'],[['це місце народження.','this is the place of birth.','das ist die Stadt.'],['це громадянство.','this is citizenship.','das ist zum Beispiel: ukrainisch.'],['це сімейний стан.','this is marital status.','das ist zum Beispiel: verheiratet.']],'das Geburtsdatum'],
  ['Hallo Lena, vielen ___ für deine Nachricht!','Привіт, Лено, дуже дякую за твоє повідомлення!','Hi Lena, thank you very much for your message!','Dank|Danke|danken|gedankt',['Після vielen стоїть іменник: vielen **Dank**. Саме danke стоїть окремо.','vielen needs the noun: vielen **Dank**. The word danke stands alone.','Nach vielen steht das Nomen: vielen **Dank**. danke steht allein.'],[['danke кажуть без vielen.','danke is used without vielen.','danke steht ohne vielen.'],'inf',['це Partizip II.','this is the participle.','das ist das Partizip II.']],'Vielen Dank für …']]}
 };
+window.WHY=W;
 const why=r=>(typeof r==='string'?r.split(' '):r).map(x=>typeof x==='string'?W[x]:x);
 window.LEVELS.a1={topics:{},q:[]};
 for(const k in A){const a=A[k];LEVELS.a1.topics[k]={sub:a.sub};for(const [d,u,e,o,w,r,f] of a.q)LEVELS.a1.q.push([k,d,[u,e,d],o.split('|'),w,a.r,a.ex,why(r),f])}}

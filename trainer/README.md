@@ -23,6 +23,7 @@ Serve the repository with any static server and open `/trainer/`:
 | `js/words.js` | words: cards, dictionary, sets, exercises, folders, import and sharing |
 | `js/main.js` | menu, routing, buttons, settings |
 | `data/` | tasks, theory and translations |
+| `data/more.js`, `data/more-*.js` | extra practice tasks for the grammar topics, 12 per topic |
 | `data/logic.js` | how each topic compares with Ukrainian and English |
 | `data/tools.js` | useful apps and sites, with the date they were checked |
 | `data/prep.js` | exam preparation: stages, speaking cases, plan, with sources |
@@ -32,6 +33,10 @@ Serve the repository with any static server and open `/trainer/`:
 | `sw.js` | offline mode |
 
 Progress is stored in the browser under `deutsch-trainer-1`. Progress from the two older trainers can be imported once, when all of them live on the same address.
+
+All sizes in `app.css` are in rem. On windows from 900 px the root size grows with the window (and with the size chosen in the settings), so large screens show the same layout bigger. Because of that, browser zoom has little effect there until about 150 %; the size setting does the same job. The route map is computed in design pixels and enlarged by `unit()`.
+
+A grammar topic is passed with 80 % right answers in at least a dozen tasks and then stays passed (`P.dn`). Its sheet offers the whole topic again, only the mistakes, or tasks not seen yet.
 
 Words are repeated after 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks and 2 months. Progress of a word is `P.w[word]`: `b` step, `d` next time, `n` answers, `k` already known. Own words are in `P.my`, folders in `P.wf`, own pictures and notes in `P.wp`.
 

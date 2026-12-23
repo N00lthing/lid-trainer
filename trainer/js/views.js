@@ -35,13 +35,15 @@ VIEW.home=()=>{
 
 /* ---------- route map: the whole route, or one section up close (address #home/b1). The same line and stations move between both ---------- */
 let mapFrame=0,mapNow='';
+// the map is computed in design pixels; on large screens the root font size enlarges them
+const unit=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)/16,rem=x=>x/16+'rem';
 const mapHint=c=>c?`<div class="r wrap mapbar"><button class="mini r" data-go="home">${ic('back')}${t('Вся карта')}</button><span class="r sp">${badge(c)}<b class="h2 sp">${esc(COURSES[c].name)}</b></span></div><p class="r"><span class="mute sm sp">${t('Натисни на тему, щоб почати.')}</span><button class="mini" data-go="${c}">${t('Відкрити розділ')}</button></p>`:`<p class="mute sm">${t('Натисни на розділ, щоб наблизити його й побачити теми.')}</p>`;
 // where the sections lie on the whole map, as parts of its width and height
 const PLACE={a1:[.03,.33,.5],b1:[.47,.67,.26],lid:[.47,.67,.78],b2:[.8,.97,.5]};
 // a line through points; k marks a corner that is rounded
 const mapPath=a=>a.map((q,i)=>{if(!i)return `M${q.x} ${q.y}`;if(!q.k||!a[i+1])return `L${q.x} ${q.y}`;const at=n=>{const dx=n.x-q.x,dy=n.y-q.y,l=Math.hypot(dx,dy)||1,r=Math.min(16,l/2);return `${q.x+dx/l*r} ${q.y+dy/l*r}`};return `L${at(a[i-1])}Q${q.x} ${q.y} ${at(a[i+1])}`}).join('');
 function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;cancelAnimationFrame(mapFrame);if(!KS.includes(z))z='';
- const w=el.offsetWidth,big=w>=700,H=big?250:214,h1=w*.4,h2=w*.735,c=z||from||'';
+ const S0=unit(),w=el.offsetWidth/S0,big=w>=700,H=big?250:214,h1=w*.4,h2=w*.735,c=z||from||'';
  // whole map: one line and small stops per section
  const pts=k=>{const [x0,x1,y]=PLACE[k],o=B[k+'a'].order;return o.map((x,i)=>({x:w*(x0+(x1-x0)*i/(o.length-1)),y:H*y,t:x}))};
  const upTo=k=>{const n=B[k+'a'].order.indexOf(cur(k+'a'));return n<0?B[k+'a'].order.length-1:n};
@@ -49,19 +51,19 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
  const [ya,yb,yl]=[H*.5,H*.26,H*.78];
  const whole=k=>{const a=pts(k),u=upTo(k);return `<g data-sec="${k}"><path d="M${a[0].x} ${a[0].y}H${a.at(-1).x}" stroke="var(--${k}t)"/>${u?`<path class="dr" pathLength="1" d="M${a[0].x} ${a[0].y}H${a[u].x}" stroke="var(--${k})"/>`:''}${a.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="${i===u?(big?8:5.5):big?3.5:1.6}" ${i===u?`stroke="var(--${k})" stroke-width="${big?5:4}"`:''} fill="var(--up)"/>`).join('')}</g>`};
  const all=link(w*.33,ya,h1,ya,'a1')+link(h1,ya,w*.47,yb,'b1')+link(h1,ya,w*.47,yl,'lid')+link(w*.67,yb,h2,ya,'b1')+link(w*.67,yl,h2,ya,'lid')+link(h2,ya,w*.8,ya,'b2')+KS.map(whole).join('')+[h1,h2].map(x=>`<circle cx="${x}" cy="${ya}" r="${big?11:8}" fill="var(--up)" stroke="var(--ink)" stroke-width="4"/>`).join('');
- const secs=KS.map(k=>{const [x0,x1,y]=PLACE[k],n=B[k+'a'].order.length,bw=Math.max(w*(x1-x0)+(big?40:16),big?190:92),x=Math.min(Math.max(w*(x0+x1)/2-bw/2,0),w-bw);return `<button class="mb" data-c="${k}" data-go="home" data-a="${k}" style="left:${x}px;top:${H*y-48}px;width:${bw}px" aria-label="${esc(t('Наблизити: {0}',COURSES[k].name))}"><span class="r">${badge(k)}${big?`<b class="sm">${esc(COURSES[k].name)}</b>`:''}<small>${done(k+'a')} / ${n}</small></span></button>`}).join('');
+ const secs=KS.map(k=>{const [x0,x1,y]=PLACE[k],n=B[k+'a'].order.length,bw=Math.max(w*(x1-x0)+(big?40:16),big?190:92),x=Math.min(Math.max(w*(x0+x1)/2-bw/2,0),w-bw);return `<button class="mb" data-c="${k}" data-go="home" data-a="${k}" style="left:${rem(x)};top:${rem(H*y-48)};width:${rem(bw)}" aria-label="${esc(t('Наблизити: {0}',COURSES[k].name))}"><span class="r">${badge(k)}${big?`<b class="sm">${esc(COURSES[k].name)}</b>`:''}<small>${done(k+'a')} / ${n}</small></span></button>`}).join('');
  // one section up close: rows of stations, the line turns at the edge like a serpentine
  let S=[],P1=[],h=H,lab='';if(c){const a=pts(c),cols=w<420?3:w<700?4:w<960?5:6,cw=(w-20)/cols,rh=big?122:108,u=upTo(c),start={};let i=0;for(const s of STEPS[c]){start[i]=s.map;i+=s.t.length}
   a.forEach((q,i)=>{const r=Math.floor(i/cols),j=i%cols,X=10+cw*(r%2?cols-1-j:j)+cw/2,Y=40+r*rh;S.push({...q,X,Y,i});P1.push(S.at(-1));
    if(j===cols-1&&a[i+1]){const e=r%2?3:w-3,m={x:(q.x+a[i+1].x)/2,y:q.y,X:e,k:1};P1.push({...m,Y},{...m,Y:Y+rh})}});
   h=40+Math.ceil(a.length/cols)*rh-8;
-  lab=S.map(q=>{const d=info(c+'a',q.t).done;return `<button class="mst${d?' ok':q.i===u?' now':''}" data-act="station" data-k="${c}a" data-t="${q.t}" style="left:${q.X-cw/2+5}px;top:${q.Y-34}px;width:${cw-10}px;animation-delay:${q.i*8}ms"><i>${start[q.i]?t(start[q.i]):''}</i><b lang="de">${esc(nameOf(c+'a',q.t))}</b>${big?note(trOf(c+'a',q.t)):''}</button>`}).join('')}
+  lab=S.map(q=>{const d=info(c+'a',q.t).done;return `<button class="mst${d?' ok':q.i===u?' now':''}" data-act="station" data-k="${c}a" data-t="${q.t}" style="left:${rem(q.X-cw/2+5)};top:${rem(q.Y-34)};width:${rem(cw-10)};animation-delay:${q.i*8}ms"><i>${start[q.i]?t(start[q.i]):''}</i><b lang="de">${esc(nameOf(c+'a',q.t))}</b>${big?note(trOf(c+'a',q.t)):''}</button>`}).join('')}
  el.dataset.c=c;el.classList.toggle('near',!!z);$('mapbar').innerHTML=mapHint(z);
- el.innerHTML=`<svg width="${w}" height="${Math.max(h,H)}" aria-hidden="true"><g id="mAll">${all}</g>${c?`<g id="mOne"><path stroke="var(--${c}t)"/><path stroke="var(--${c})"/>${S.map(q=>`<circle stroke="var(--${c})" fill="var(--${info(c+'a',q.t).done?c+'f':'up'})"/>`).join('')}${S.map((q,i)=>`<text x="${q.X}" y="${q.Y+4.5}" text-anchor="middle" fill="var(--${info(c+'a',q.t).done?c+'o':'ink'})">${i+1}</text>`).join('')}</g>`:''}</svg><div class="msecs">${secs}</div><div class="msts" ${z?'':'hidden'}>${lab}</div>`;
+ el.innerHTML=`<svg width="${w*S0}" height="${Math.max(h,H)*S0}" viewBox="0 0 ${w} ${Math.max(h,H)}" aria-hidden="true"><g id="mAll">${all}</g>${c?`<g id="mOne"><path stroke="var(--${c}t)"/><path stroke="var(--${c})"/>${S.map(q=>`<circle stroke="var(--${c})" fill="var(--${info(c+'a',q.t).done?c+'f':'up'})"/>`).join('')}${S.map((q,i)=>`<text x="${q.X}" y="${q.Y+4.5}" text-anchor="middle" fill="var(--${info(c+'a',q.t).done?c+'o':'ink'})">${i+1}</text>`).join('')}</g>`:''}</svg><div class="msecs">${secs}</div><div class="msts" ${z?'':'hidden'}>${lab}</div>`;
  const A=$('mAll'),O=$('mOne'),sec=el.querySelector('.msecs'),sts=el.querySelector('.msts'),fx=c?w*(PLACE[c][0]+PLACE[c][1])/2:0,fy=c?H*PLACE[c][2]:0,u=c?upTo(c):0;
  // p: 0 is the whole map, 1 is the section up close
- const show=p=>{el.style.height=H+(h-H)*p+'px';const tr=`translate(${(w/2-fx)*p}px,${(h/2-fy)*p*.4}px) scale(${1+p*2.4})`;
-  A.style.transformOrigin=sec.style.transformOrigin=`${fx}px ${fy}px`;A.style.transform=sec.style.transform=tr;A.style.opacity=sec.style.opacity=Math.max(0,1-p*1.9);sec.style.visibility=p>.5?'hidden':'';
+ const show=p=>{el.style.height=rem(H+(h-H)*p);const tr=u=>`translate(${(w/2-fx)*p*u}px,${(h/2-fy)*p*.4*u}px) scale(${1+p*2.4})`;
+  A.style.transformOrigin=`${fx}px ${fy}px`;sec.style.transformOrigin=`${fx*S0}px ${fy*S0}px`;A.style.transform=tr(1);sec.style.transform=tr(S0);A.style.opacity=sec.style.opacity=Math.max(0,1-p*1.9);sec.style.visibility=p>.5?'hidden':'';
   if(!O)return;O.style.opacity=Math.min(1,p*4);const at=q=>({x:q.x+(q.X-q.x)*p,y:q.y+(q.Y-q.y)*p,k:q.k}),L=P1.map(at);
   const [a,b,...x]=O.children,r=x.slice(0,S.length);x.slice(S.length).forEach(n=>n.style.opacity=Math.max(0,p*5-4));a.setAttribute('d',mapPath(L));b.setAttribute('d',mapPath(L.slice(0,P1.indexOf(S[u])+1)));
   r.forEach((n,i)=>{const q=at(S[i]);n.setAttribute('cx',q.x);n.setAttribute('cy',q.y);n.setAttribute('r',(big?3.5:1.6)+((i===u?15:12)-(big?3.5:1.6))*p);n.setAttribute('stroke-width',(i===u?5:2.5)*p)})};
@@ -85,10 +87,11 @@ for(const c of KS)VIEW[c]=a=>{
 const examRow=c=>row({icon:'clock',n:t(COURSES[c].exam),s:P.ex[c]?t('Останній результат: {0} з {1}',P.ex[c].g,P.ex[c].n):t(c==='lid'?'33 питання, 60 хвилин, без перекладу':'20 завдань, пояснення в кінці'),act:`data-act="exam" data-c="${c}"`});
 // exam preparation: list of pages, then a page with one fold-out per stage or case
 const prepList=c=>`<div class="rows">${PREP[c].map(x=>row({icon:x.icon,n:T(x.n),s:T(x.s),act:`data-go="prep" data-a="${c}/${x.id}"`})).join('')}</div><p class="stepn">${t('Перевір себе')}</p>${examRow(c)}`;
+const mixRow=(c,i,k,xs)=>{const n=wrong(k,xs).length;return row({icon:'repeat',n:t(i===''?'Усі теми разом':xs.every(x=>info(k,x).done)?'Повторити весь крок':'Крок упереміш'),s:n?t('Тільки помилки: {0}',n):t('Завдання з різних тем'),act:`data-act="steps" data-c="${c}" data-i="${i}"`})};
 function practice(c){const k=c+'a',now=cur(k);
- return STEPS[c].map((s,i)=>`<p class="stepn">${t(s.n)}</p>${stations(k,s.t,now)}${ADVICE[c][i]?row({icon:ADVICE[c][i][1],n:t(ADVICE[c][i][0]),s:t(adviceNote(c+'-'+i)),act:`data-go="step" data-a="${c}/${i}"`,on:P.steps[c+'-'+i]}):''}`).join('')
+ return STEPS[c].map((s,i)=>`<p class="stepn">${t(s.n)}</p>${stations(k,s.t,now)}${s.t.length>1&&s.t.some(x=>info(k,x).seen)?mixRow(c,i,k,s.t):''}${ADVICE[c][i]?row({icon:ADVICE[c][i][1],n:t(ADVICE[c][i][0]),s:t(adviceNote(c+'-'+i)),act:`data-go="step" data-a="${c}/${i}"`,on:P.steps[c+'-'+i]}):''}`).join('')
  +(c==='lid'?`<p class="stepn">${t('Офіційні питання')}</p>`+row({icon:'book',n:t(COURSES.lid.words),s:t('310 питань з офіційного переліку'),act:'data-go="words" data-a="lid"'}):'')
- +examRow(c)+row({icon:'talk',n:t('Підготовка до іспиту'),s:t(c==='lid'?'Як проходить тест, поради, план':'Етапи, партнер, фрази, план'),act:`data-go="${c}" data-a="prep"`})
+ +(B[k].items.some(i=>P.q[i.id])?mixRow(c,'',k,B[k].order):'')+examRow(c)+row({icon:'talk',n:t('Підготовка до іспиту'),s:t(c==='lid'?'Як проходить тест, поради, план':'Етапи, партнер, фрази, план'),act:`data-go="${c}" data-a="prep"`})
  +(now?`<button class="btn wide" data-act="topic" data-k="${k}" data-t="${now}">${t('Продовжити: {0}',esc(nameOf(k,now).split(':')[0]))}</button>`:'')}
 const chapter=(c,id)=>TH[c].find(x=>x.id===id);
 const chapName=(c,x)=>DE(x.n);
@@ -169,7 +172,7 @@ VIEW.tools=()=>({tab:'home',back:'home',title:t('Корисності'),h:`<sect
  <p class="mute sm">${t('Сервіси перевірено у грудні 2026. Ціни й умови можуть змінитися. Це не реклама.')}</p>`});
 const switcher=(act,on,label)=>`<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" aria-label="${esc(label)}"><i></i></button>`;
 VIEW.settings=()=>({tab:'home',back:'home',title:t('Налаштування'),h:`<h2>${t('Мова інтерфейсу й підказок')}</h2>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}<p class="mute sm">${t('Німецькі завдання й приклади лишаються німецькою.')}</p>
- <h2>${t('Вигляд')}</h2>${seg('data-mode',[['auto',t('Як у системі')],['light',t('Світла')],['dark',t('Темна')]],P.mode,t('Вигляд'))}
+ <h2>${t('Вигляд')}</h2>${seg('data-mode',[['auto',t('Як у системі')],['light',t('Світла')],['dark',t('Темна')]],P.mode,t('Вигляд'))}<div class="d"><div class="part"><p class="stepn">${t('Розмір інтерфейсу')}</p>${seg('data-z',[[.9,t('Менший')],[1,t('Авто')],[1.15,t('Більший')],[1.3,t('Найбільший')]],P.z||1,t('Розмір інтерфейсу'))}<p class="mute sm">${t('Авто підлаштовується під розмір вікна.')}</p></div></div>
  ${P.lang==='de'?'':`<div class="card r"><span class="sp"><b>${t('Одразу показувати переклад')}</b><small>${t('Інакше він захований під «Підказка».')}</small></span>${switcher('hintAlways',P.hint,t('Одразу показувати переклад'))}</div>`}
  <div class="card r"><span class="sp"><b>${t('Звуки')}</b><small>${t('Після відповіді, наприкінці вправи і для досягнень.')}</small></span>${switcher('sound',P.sound,t('Звуки'))}</div>
  <h2>${t('Застосунок')}</h2>${row({icon:'phone',n:t('Встановити як додаток'),s:t(standalone()?'Уже встановлено':'Відкривається без браузера і працює без мережі'),act:'data-act="install"'})}
