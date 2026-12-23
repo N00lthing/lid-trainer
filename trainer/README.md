@@ -1,6 +1,6 @@
 # Integration App
 
-One trainer for three courses: German B1 (DTZ), Leben in Deutschland and German B2 (Beruf).
+One trainer for four courses: German A1–A2, German B1 (DTZ), Leben in Deutschland and German B2 (Beruf).
 Interface and hints in Ukrainian, English and German. Plain HTML, CSS and JavaScript: no framework, no build step.
 
 ## Run

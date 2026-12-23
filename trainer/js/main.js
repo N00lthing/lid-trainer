@@ -15,6 +15,7 @@ function render(keep){now=VIEW[view](arg);const M=$('main');if(now.c)M.dataset.c
  if(view==='home')drawMap();if($('res'))search();if(now.after)now.after()}
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
+ if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
  if(v==='session'&&!run){history.replaceState(null,'','#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}
  const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view){P.c=view;save()}render()}
@@ -25,7 +26,7 @@ let installEvent=null;addEventListener('beforeinstallprompt',e=>{e.preventDefaul
 addEventListener('appinstalled',()=>{P.inst=1;save();toast(t('Додаток встановлено'));if(view!=='session')render(1)});
 const ACT={
  back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
-  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c==='b2'?'b2':'b1'}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
+  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c==='lid'?'b1':P.c}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
   <div class="card r"><span class="sp"><b>${t('Темна тема')}</b><small>${t('Легше для очей увечері')}</small></span>${switcher('dark',isDark(),t('Темна тема'))}</div><span class="grow"></span>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`,'drawer')},
  shut(){D.close()},dark(){P.mode=isDark()?'light':'dark';save();theme();if(D.open)D.querySelector('[data-act=dark]').setAttribute('aria-checked',isDark())},
  logo(){const n=Date.now();taps.n=n-taps.t<900?taps.n+1:1;taps.t=n;document.querySelectorAll('.lg-b .logo').forEach(e=>{e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop')});if(taps.n>=7){P.logo=1;save();if(D.open)D.close();checkAch()}},
@@ -67,7 +68,7 @@ document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=
  else if(b.id==='themeBtn')ACT.dark()});
 document.addEventListener('input',e=>{if(e.target.id==='lq'){lq=e.target.value;search()}});
 document.addEventListener('change',e=>{if(e.target.id!=='file'||!e.target.files[0])return;e.target.files[0].text().then(x=>{const o=JSON.parse(x);if(!o||typeof o.q!=='object'||typeof o.days!=='object')throw 0;P={...blank(),...o};save();buildContent();render();toast(t('Прогрес відновлено'))}).catch(()=>toast(t('Це не схоже на копію прогресу'),'x'))});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.sn')){e.preventDefault();ACT.topic(e.target.dataset);return}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='home'&&arg&&!D.open){go('home');return}
  if(view!=='session'||!run||run.over||D.open)return;const q=run.L[run.i];if(/^[1-4]$/.test(e.key)&&q.o[e.key-1])answer(e.key-1)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 let mw=innerWidth;addEventListener('resize',()=>{if(view==='home'&&innerWidth!==mw){mw=innerWidth;drawMap()}});

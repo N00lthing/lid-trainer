@@ -298,7 +298,7 @@ function plType(n){
  return X.plOther;
 }
 return function nounQs(n,topic,all){
- const out=[],f=`${n.art} ${n.w} — die ${n.pl}`;const bsp=n.ex?[n.ex+(n.exu?' | '+n.exu:'')]:[];
+ const out=[],f=n.art+" "+n.w+(n.pl?" — die "+n.pl:"");const bsp=n.ex?[n.ex+(n.exu?' | '+n.exu:'')]:[];
  const arts=['der','die','das'].filter(a=>a!==n.art);
  out.push([topic,`___ ${n.w}`,X.hArt(n.ua),[n.art,...arts],X.whyArt(n.art,n.w,artHint(n)),X.ruleArt,bsp,arts.map(a=>X.wrArt(a,n.w)),f]);
  if(n.pl){const w=n.w,u=uml(w);
