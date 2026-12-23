@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Integration App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+// Older preview address. Progress is saved per address, so the app stays here, but every file comes from the live site.
+const LIVE='https://n00lthing.github.io/lid-trainer/';
+fetch(LIVE+'index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r;return r.text()}).then(h=>{
+ const own=new URL('manifest.webmanifest',location.href).href;
+ h=h.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="'+LIVE+'">').replace('href="manifest.webmanifest"','href="'+own+'"');
+ document.open();document.write(h);document.close()
+}).catch(()=>{document.body.innerHTML='<p style="font:1.1rem/1.5 system-ui;padding:2rem">Немає з’єднання. No connection. Keine Verbindung.</p><p style="padding:0 2rem"><button onclick="location.reload()">↻</button></p>'});
+</script>
+</head>
+<body></body>
+</html>

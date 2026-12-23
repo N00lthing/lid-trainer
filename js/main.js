@@ -24,7 +24,7 @@ function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,wa
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
- if(v==='session'&&!run){history.replaceState(null,'',location.pathname+'#home');return route()}
+ if(v==='session'&&!run){history.replaceState(null,'',location.origin+location.pathname+'#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
  leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
 addEventListener('hashchange',route);
@@ -107,4 +107,5 @@ const twSize=new ResizeObserver(l=>l.forEach(x=>seeTw(x.target)));
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('.tw'))twSize.observe(n);n.querySelectorAll('.tw').forEach(e=>twSize.observe(e))}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('scroll',e=>{if(e.target.classList?.contains('tw'))seeTw(e.target)},true);
 Object.assign(ACT,WACT);buildContent();moveWords();keepPassed();route();sharedText();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// the older preview page (tools/preview) loads these files from the live site but has its own service worker
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register(document.baseURI.startsWith(location.origin)?'sw.js':new URL('sw.js',location.href)).catch(()=>{});
