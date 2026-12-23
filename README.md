@@ -52,4 +52,10 @@ It finds missing translations, incomplete questions and files missing from the o
 
 ## Older addresses
 
-`deutsch/` and `trainer/` only lead to the site root, where the app lives. The first address belonged to the B1/B2 trainer, whose service worker (`deutsch/sw.js`) now removes itself. The older Leben in Deutschland trainer lived at the root; `sw.js` removes its offline copy (`lid-*`). Both old trainers are kept in the branch `old-trainers`.
+Nobody should have to install the app again, so every older address keeps working and keeps getting updates:
+
+- the site root was the Leben in Deutschland trainer; `sw.js` removes its offline copy (`lid-*`);
+- `deutsch/` was the B1/B2 trainer. The app opens there too, because an installed app must stay at its own address. `deutsch/index.html` is made from `index.html` by `node tools/pages.js`; its old service worker (`deutsch/sw.js`) removes itself;
+- the preview in the branch `new-trainer`, folder `trainer/` (opened through raw.githack.com). `.github/workflows/mirror.yml` copies the app there after every push to `main`. Do not edit or delete that branch.
+
+Both old trainers are kept in the branch `old-trainers`.

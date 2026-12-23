@@ -24,7 +24,7 @@ function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,wa
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
- if(v==='session'&&!run){history.replaceState(null,'','#home');return route()}
+ if(v==='session'&&!run){history.replaceState(null,'',location.pathname+'#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
  leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
 addEventListener('hashchange',route);
