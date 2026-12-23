@@ -11,7 +11,7 @@ for(const l of ['en','de'])for(const c of ['b1','b2']){let n=0,ex;for(const q of
 for(const c in box.TH)for(const x of box.TH[c])JSON.stringify(x,(k,v)=>{if(typeof v==='string'&&cy.test(v)&&k!=='0'&&k!=='1'&&!UI[v])say('theory '+c+'/'+x.id+': '+v);return v});
 const prep=v=>{if(!Array.isArray(v)){if(v&&typeof v==='object')for(const k in v)prep(v[k]);else if(typeof v==='string'&&cy.test(v))say('exam preparation, text without translation: '+v);return}
  if(v[0]==='ex'){for(const e of v[1])if(e.length!==3||cy.test(e[0])||!cy.test(e[1])||!e[2]||cy.test(e[2]))say('exam preparation, phrase: '+e[0]);return}
- if(typeof v[0]==='string'&&cy.test(v[0])){if(v.length!==3||v.slice(1).some(x=>!x||cy.test(x)))say('exam preparation: '+v[0]);return}v.forEach(x=>prep(x))};prep(box.PREP);
+ if(typeof v[0]==='string'&&cy.test(v[0])){if(v.length!==3||v.slice(1).some(x=>!x||cy.test(x)))say('exam preparation: '+v[0]);return}v.forEach(x=>prep(x))};prep(box.PREP);prep(box.TOOLS);
 for(const k in box.LEVELS)for(const x of Object.keys(box.LEVELS[k].topics)){const l=box.logicOf(x);if(!l)say('no language comparison for topic '+x)}for(const x in box.LOGIC){const l=box.LOGIC[x];prep(l.t);prep(['ex',l.ex]);if(!['same','part','diff'].includes(l.v))say('comparison '+x+': unknown kind')}
 if(box.LID.s.some(q=>q.length<8||q.slice(5).some(x=>!x))||box.LID.o.some(o=>!o.qu||!o.qe||!o.e||!o.ee||!o.ed))say('LiD: missing translation');
 const list=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const F=(\[.*?\]);/s)[1]),all=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.posix.join(d,e.name);if(e.isDirectory()){if(e.name!=='tools')walk(p)}else all.push(p)}};walk('.');

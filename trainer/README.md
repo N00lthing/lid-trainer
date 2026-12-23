@@ -23,6 +23,7 @@ Serve the repository with any static server and open `/trainer/`:
 | `js/main.js` | menu, routing, buttons, settings |
 | `data/` | tasks, theory and translations |
 | `data/logic.js` | how each topic compares with Ukrainian and English |
+| `data/tools.js` | useful apps and sites, with the date they were checked |
 | `data/prep.js` | exam preparation: stages, speaking cases, plan, with sources |
 | `sw.js` | offline mode |
 

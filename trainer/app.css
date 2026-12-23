@@ -128,3 +128,4 @@ dialog{outline:0;border:0;padding:20px;color:var(--ink);background:var(--bg);ove
 @media(max-width:379px){.seg button{font-size:14px;padding:4px 2px}}
 #sideFact .fact p:first-child>small{display:none}
 .lgv{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--up);font-size:14px}.lgv::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--ok)}.lgv.part::before{background:var(--lid)}.lgv.diff::before{background:var(--bad)}.exs i{font-style:normal;font-weight:600}.logic hr{width:100%;border:0;border-top:1px solid var(--rule)}
+.note.price{margin-top:4px;font-weight:600}
