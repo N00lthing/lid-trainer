@@ -63,7 +63,7 @@ function leaveWords(to){if(to!=='words/dict')sel=null;if(view==='words'&&arg==='
 // a progress copy comes from a file, so take only what has the expected form
 function cleanCopy(o){const b=blank(),r={...b,...o},obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},num=x=>+x||0,str=(x,n)=>typeof x==='string'?x.slice(0,n):'',ok=/^[\w-]{1,40}$/;
  for(const k in b)if(typeof b[k]==='number')r[k]=num(r[k]);else if(typeof b[k]==='object'&&!Array.isArray(b[k]))r[k]={...obj(r[k])};
- for(const k in r.days)r.days[k]=num(r.days[k]);
+ for(const k in r.days)r.days[k]=num(r.days[k]);for(const k in r.ex){const x=obj(r.ex[k]);r.ex[k]={g:num(x.g),n:num(x.n),t:num(x.t)}}
  if(!LANGS.some(l=>l[0]===r.lang))r.lang='ua';if(!KS.includes(r.c))r.c='a1';
  const arr=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[];
  r.my=arr(r.my).filter(x=>ok.test(x.id)&&/^my_/.test(x.id)&&x.de&&x.ua).map(x=>({id:x.id,de:str(x.de,120),ua:str(x.ua,200),ex:str(x.ex,300),exu:str(x.exu,300),lvl:LEVELS_W.includes(x.lvl)?x.lvl:''}));
@@ -199,7 +199,7 @@ function rate(ok){if(cardsOver()||C.busy)return;const id=C.q[C.i],prev=P.w[id]?{
  if(!ok)C.q.splice(Math.min(C.q.length,C.i+5),0,id);else if(first)C.q.push(id);
  C.busy=1;f.classList.add(ok?'out-r':'out-l');const c=C;setTimeout(()=>{if(C!==c)return;C.busy=0;C.i++;if(cardsOver()){play('done')}if(view==='words')render(1);checkAch()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:190)}
 function undo(){const u=C?.undo.pop();if(!u||C.busy)return;if(u.prev)P.w[u.id]=u.prev;else delete P.w[u.id];C.q=u.q;C.i=u.i;C.ok=u.ok;C.bad=u.bad;P.days[dkey()]=u.day;P.reps=u.reps;save();render(1)}
-function cardsEnd(){const nx=deck().map(id=>P.w[id]).filter(s=>s.d).map(s=>s.d).sort((a,b)=>a-b)[0],more=queue().q.length;
+function cardsEnd(){const nx=deck().filter(inFilter).map(id=>P.w[id]).filter(s=>s.d).map(s=>s.d).sort((a,b)=>a-b)[0],more=queue().q.length;
  return `<div class="sum">${ARRIVE}<h1>${t('Коло пройдено!')}</h1><p class="mute">${t('«Знаю»: {0}, «Ще вчу»: {1}.',C.ok,C.bad)}${nx?' '+t('Наступна картка {0}.',when(Math.max(0,nx-Date.now()))):''}</p></div>
  ${more?`<button class="btn wide" data-act="wStart">${t('Ще коло: {0}',pl(more,'card'))}</button>`:`<button class="btn wide" data-act="wQuick" data-l="">${t('Додати ще 10 слів')}</button>`}${C.undo.length?`<button class="btn line wide" data-act="wUndo">${ic('undo')}${t('Назад')}</button>`:''}<button class="btn line wide" data-go="words" data-a="play">${t('До вправ')}</button><button class="btn line wide" data-go="words" data-a="learn">${t('До карток')}</button>`}
 // drag to the side: right means "I know it", left "still learning"
@@ -225,13 +225,15 @@ WV.pick=id=>{const s=has(SETS,id)&&SETS[id];if(!s)return null;if(K?.s!==id)K={s:
  <p class="mute sm">${t('Знаєш це слово?')}</p><div class="deck"><div class="fc" id="fc" data-act2="wPick"><div class="face back">${backSide(x,w)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Вчити')}</b></div></div><div class="r rate"><button class="btn sp" data-act="wPick" data-v="0">${ic('plus')}${t('Вчити')}</button><button class="btn line sp" data-act="wPick" data-v="1">${ic('ok')}${t('Уже знаю')}</button></div>`,after(){swipe($('fc'));if(opt().say)speak(x.w)}}};
 
 /* ---------- exercises ---------- */
-const pool=(min=0)=>{const d=deck().filter(inFilter);if(d.length>=Math.max(min,8))return d;const l=opt().l||'A1',x=allIds().filter(id=>!d.includes(id)&&W[id].lvl===l);return [...d,...shuf(x).slice(0,30)]};
+// the first level among the shown ones
+const topLvl=()=>LEVELS_W.find((l,i)=>wordsOn([0,0,1,2][i]));
+const pool=(min=0)=>{const d=deck().filter(inFilter);if(d.length>=Math.max(min,8))return d;const l=opt().l||topLvl(),x=allIds().filter(id=>!d.includes(id)&&wordOn(id)&&W[id].lvl===l);return [...d,...shuf(x).slice(0,30)]};
 const playTab=()=>`<p class="mute sm">${t(deck().length>=8?'Вправи беруть слова з твоїх карток.':'Карток поки мало, тож додаємо слова зі словника.')}</p><div class="rows">${[['word','Форми й артиклі','der, die чи das, множина, минулий час','data-act="wForms"'],['ask','Речення з пропуском','Постав слово туди, де йому місце','data-act="wGaps"'],['repeat','Пари','Зʼєднай слово з перекладом','data-go="words" data-a="pairs"'],['vol','Слухати в дорозі','Слово, пауза, переклад. Руки вільні','data-go="words" data-a="listen"'],['grid','Кросворд','Зі слів, які ти вчиш','data-go="words" data-a="cross"'],['book','Читати й збирати слова','Торкнись слова в тексті, щоб узяти його в картки','data-go="words" data-a="read"']].map(([i,n,s,a])=>row({icon:i,n:t(n),s:t(s),act:a})).join('')}</div>`;
 function wTasks(ids,gap){const s=new Set(ids),g=[[],[],[]];for(const i of B.wb.items){if(!s.has(i.wd)||!!i.gap!==gap)continue;const q=P.q[i.id];g[!q?1:q.l?2:0].push(i)}
  // not more than two tasks about one word
  const n={};return shuf(g.flatMap(shuf).filter(i=>(n[i.wd]=(n[i.wd]||0)+1)<=(gap?1:2)).slice(0,10))}
 // words of one's own have no such tasks, so the dictionary helps out
-function poolTasks(gap){const l=wTasks(pool(),gap);if(l.length>=5)return l;const lv=opt().l||'A1',s=new Set(l.map(i=>i.id));return [...l,...wTasks(WL.filter(id=>W[id].lvl===lv),gap).filter(i=>!s.has(i.id))].slice(0,10)}
+function poolTasks(gap){const l=wTasks(pool(),gap);if(l.length>=5)return l;const lv=opt().l||topLvl(),s=new Set(l.map(i=>i.id));return [...l,...wTasks(WL.filter(id=>wordOn(id)&&W[id].lvl===lv),gap).filter(i=>!s.has(i.id))].slice(0,10)}
 // pairs
 let M=null;
 WV.pairs=()=>{if(!M||M.over)newPairs();const c=(l,s)=>l.map(id=>`<button class="opt" data-act="wPair" data-s="${s}" data-w="${esc(id)}" ${M.ok.has(id)?'disabled':''} ${s==='a'?'lang="de"':''}>${s==='a'?wordHtml(W[id]):esc(W[id].ua)}</button>`).join('');return {back:'words/play',title:t('Пари'),h:`<p class="mute">${t('Зʼєднай слово з перекладом')}</p><div class="pairs"><div>${c(M.a,'a')}</div><div>${c(M.b,'b')}</div></div>`}};
@@ -314,7 +316,7 @@ const WACT={
  wLearn(d){const s=P.w[d.w];if(s?.k||s?.b>=LAST)P.w[d.w]={b:2,d:Date.now(),n:s.n};else addWord(d.w);save();toast(t('Додано до карток'));near(d.w);fresh()},
  wKnow(d){P.w[d.w]={...(P.w[d.w]||{b:0}),k:1};save();near(d.w);fresh()},
  wOut(d){if(C&&C.q[C.i]===d.w){D.close();WACT.wCardOut();return}if(C)C.q=C.q.filter((x,i)=>i<C.i||x!==d.w);delete P.w[d.w];save();near(d.w);fresh()},wReset(d){P.w[d.w]={b:0};save();near(d.w);fresh()},
- wQuick(d){let l=d.l;const n=l?20:10,free=x=>WL.filter(id=>W[id].lvl===x&&!P.w[id]);if(!l){const u=deck().filter(id=>!W[id].my).map(id=>W[id].lvl).sort();l=[opt().l||u[u.length>>1]||'A1',...LEVELS_W].find(x=>free(x).length)}if(!l)return go('words','sets');if(opt().f||opt().l&&opt().l!==l)P.wo={...opt(),f:'',l:''};const a=free(l).slice(0,n);a.forEach(addWord);save();toast(t('Додано слів: {0}',a.length));if(view==='words'&&arg==='cards'){C=null;go('words','learn')}else render(1)},
+ wQuick(d){let l=d.l;const n=l?20:10,free=x=>WL.filter(id=>W[id].lvl===x&&!P.w[id]&&wordOn(id));if(!l){const u=deck().filter(id=>!W[id].my&&wordOn(id)).map(id=>W[id].lvl).sort();l=[opt().l||u[u.length>>1]||topLvl(),...LEVELS_W].find(x=>free(x).length)}if(!l)return go('words','sets');if(opt().f||opt().l&&opt().l!==l)P.wo={...opt(),f:'',l:''};const a=free(l).slice(0,n);a.forEach(addWord);save();toast(t('Додано слів: {0}',a.length));if(view==='words'&&arg==='cards'){C=null;go('words','learn')}else render(1)},
  wStart(){K=null;const q=queue().q;if(q.length)startCards(q);else{toast(t('На зараз усе повторено'));go('words','learn')}},wQuit(){C=null;if(TTS)speechSynthesis.cancel();go('words','learn')},
  wFlip(){if($('fc')?.dataset.drag)return;flip()},wYes(){rate(1)},wNo(){rate(0)},wUndo(){undo()},
  wType(){C.type=C.type?0:1;render(1)},wMic(){mic()},wMicOk(){setOpt({mic:1});D.close();mic()},

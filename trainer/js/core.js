@@ -63,7 +63,7 @@ function mark(it,ok){
  else if(ok){if(s.l===0)P.fix++;s.s++;s.l=1;if(s.x){if(s.s<=INT.length)s.d=now+INT[s.s-1]*DAY;else{delete s.x;delete s.d}}}
  else{s.s=0;s.l=0;s.x=1;s.d=now}
  P.q[it.id]=s;if(NOT_W(it.k)&&info(it.k,it.t).done)P.dn[it.k+':'+it.t]=1;P.days[dkey()]=(P.days[dkey()]||0)+1;P.best=Math.max(P.best,streak());
- if(h>=23||h<4)P.night=1;if(!navigator.onLine)P.off=1;if(ok&&s.x&&!due().length)P.clear=1;save()}
+ if(h>=23||h<4)P.night=1;if(!navigator.onLine)P.off=1;if(ok&&s.x&&!Object.keys(P.q).some(id=>ALL[id]&&P.q[id].x&&P.q[id].d<=eod()))P.clear=1;save()}
 function info(k,x){const a=of(k,x);let seen=0,ok=0,bad=0;for(const i of a){const s=P.q[i.id];if(!s)continue;seen++;s.l?ok++:bad++}
  return {n:a.length,seen,ok,bad,done:!!P.dn[k+':'+x]||passed(k,a.length,seen,ok)}}
 // a grammar topic is passed with 80 % right answers in a dozen tasks, the rest is extra practice; once passed it stays passed

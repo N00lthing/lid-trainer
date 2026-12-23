@@ -52,7 +52,7 @@ function finish(){clearInterval(tick);const r=run,base=r.L.slice(0,r.first);r.ov
  save();r.ach=checkAch(1);render();play('done');if(r.ach.length)setTimeout(()=>play('ach'),700)}
 // arriving at a station: the line, the stop with a tick, the next stop
 const ARRIVE=`<div class="arr" aria-hidden="true"><i class="on"></i><i class="nxt"></i><span><svg viewBox="0 0 92 92"><path pathLength="1" d="M26 47l14 14 27-29"/></svg></span></div>`;
-function summary(){const r=run,n=r.first,af=r.t&&info(r.k,r.t),mn=pl(Math.max(1,Math.round(r.time/6e4)),'min'),p=af?Math.min(100,Math.round(af.ok/goal(r.k,af.n)*100)):0,share=r.good/n,nx=r.t&&af.done&&cur(r.k);
+function summary(){const r=run,n=r.first,af=r.t&&info(r.k,r.t),mn=pl(Math.max(1,Math.round(r.time/6e4)),'min'),p=af?Math.min(100,Math.round(af.ok/goal(r.k,af.n)*100)):0,share=r.good/n,nx=r.t&&af.done&&(r.k==='wb'?B.wb.order.find(x=>wordsOn(SETS[x].z)&&!info('wb',x).done):cur(r.k));
  const h=r.min?t(r.good>=17?'Складено, вистачає і для громадянства':r.good>=15?'Складено, для громадянства треба 17':'Поки не складено'):af&&af.done&&!r.before.done?t('Пройдено!'):t(share>=.8?'Чудово!':share>=.5?'Добрий поступ!':'Початок є!');
  const again=r.miss.filter(q=>P.q[q.it.id]?.x);
  const nl=!nx&&!r.step&&!r.exam&&nextLv(),links=[r.miss.length&&!r.exam?`<button class="lk" data-act="again">${t('Повторити помилки зараз: {0}',r.miss.length)}</button>`:'',`<button class="lk" data-act="close">${t(r.ret.startsWith('#home')?'На головну':'Назад')}</button>`];

@@ -5,7 +5,7 @@ const F=["./","app.css","manifest.webmanifest","js/texts.js","js/content.js","js
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('trainer-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
- const key=e.request.mode==='navigate'?'./':e.request,saved=()=>caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
+ const u=new URL(e.request.url),home=new URL('./',self.registration.scope).pathname,page=e.request.mode==='navigate'&&(u.pathname===home||u.pathname===home+'index.html'),key=page?'./':e.request,saved=()=>caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
  const net=fetch(e.request).then(n=>{if(n.ok){const cp=n.clone();caches.open(C).then(c=>c.put(key,cp))}return n});
  const slow=new Promise(r=>setTimeout(r,3000)).then(saved);
  e.respondWith(Promise.race([net,slow.then(r=>r||net)]).catch(()=>saved().then(r=>r||Response.error())))});

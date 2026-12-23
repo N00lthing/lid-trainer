@@ -29,7 +29,7 @@ function chooser(){if(!picked)picked=new Set(P.old?[]:Object.keys(oldProgress())
  return {tab:'home',h:`${oldCard()}<section class="pick"><h1>${t('Що ти зараз вчиш?')}</h1><p class="mute">${t('Можна вибрати кілька. Решту сховаємо, щоб не заважала. Змінити вибір можна будь-коли в налаштуваннях.')}</p>
  <div class="list">${KS.map(c=>`<button class="li" role="checkbox" aria-checked="${picked.has(c)}" data-act="pickLevel" data-c="${c}">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t(COURSES[c].about)}</small></span><span class="tk-b">${ic('ok')}</span></button>`).join('')}</div>
  <button class="btn dark wide" data-act="pickDone" ${picked.size?'':'disabled'}>${t('Готово')}</button><button class="lk" data-act="pickAll">${t('Показати все')}</button></section>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`}}
-VIEW.home=()=>{if(!P.lvd&&!started())return chooser();
+VIEW.home=()=>{if(!P.lvd&&(picked||!started()))return chooser();
  const a=SH(),BK=Object.keys(B).filter(k=>NOT_W(k)&&a.includes(B[k].c)),total=BK.reduce((s,k)=>s+B[k].items.length,0),known=BK.reduce((s,k)=>s+know(k),0),wd=cardsDue(),n=due().length;
  const weak=Object.keys(B).filter(k=>B[k].c==='w'||a.includes(B[k].c)).flatMap(k=>B[k].order.filter(y=>k!=='wb'||wordsOn(SETS[y].z)).map(y=>[k,y,info(k,y).bad])).filter(y=>y[2]).sort((p,q)=>q[2]-p[2]).slice(0,3),by=[...a,'w'].map(k=>[k,due(k).length]).filter(y=>y[1]);
  return {tab:'home',tint:1,tc:curCourse(),h:`${trip()}${oldCard()}
