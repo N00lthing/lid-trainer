@@ -1,7 +1,7 @@
 // Navigation, clicks, theme, installing.
 let view='home',arg='';
 const D=$('dlg');
-function ask(h,cls=''){D.className=cls;D.innerHTML=h;D.dataset.c=run?.c||P.c;if(!D.open)D.showModal()}
+function ask(h,cls=''){const was=D.open?picks(D):[];D.className=cls;D.innerHTML=h;glide(D,was);D.dataset.c=run?.c||P.c;if(!D.open)D.showModal()}
 const isDark=()=>P.mode==='dark'||P.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
 function theme(){const d=isDark();document.documentElement.style.setProperty('--z',P.z||1);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=innerWidth<900?getComputedStyle(document.querySelector('.top')).backgroundColor:d?'#17191c':'#e2e1dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
 function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${COURSES[k]?`data-c="${k}"`:''} ${v.tab===k&&!['tools','achievements','settings'].includes(view)?'aria-current="page"':''}>${i}<span class="sh">${s}</span><span class="lg">${l}</span>${k==='mistakes'&&n?`<i class="n">${n}</i>`:''}</button>`;
@@ -10,16 +10,21 @@ function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${C
  $('extra').innerHTML=[['tools','link','Корисності'],['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('')+(standalone()?'':`<button data-act="install">${ic('phone')}<span class="lg">${t('Встановити як додаток')}</span></button>`);
  $('sideFact').innerHTML=fact();$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
  $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);document.body.classList.toggle('tint',!!v.tint);const h=document.querySelector('.top'),c=v.tc||v.c;if(v.tint&&c)h.dataset.c=c;else delete h.dataset.c;theme()}
-// a view slides in only the first time it is opened, questions never do
-let now={};const met=new Set();
-function render(keep){now=VIEW[view](arg);const M=$('main');if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
- if(!keep){M.classList.remove('in');if(!now.quiz&&!met.has(view)){met.add(view);void M.offsetWidth;M.classList.add('in')}scrollTo(0,0)}
+// a view slides in only the first time it is opened, later it just fades in; questions do neither
+let now={},shown='';const met=new Set();
+// tab switchers: the marker slides from the old choice to the new one, and what the tab shows comes in from that side
+const picks=R=>[...R.querySelectorAll('.seg,.modes')].map(s=>{const l=[...s.children],i=l.findIndex(b=>b.getAttribute('aria-pressed')==='true'),b=l[i];return{s,b,i,n:l.length,x:b?b.offsetLeft:0,w:b?b.offsetWidth:0}});
+function glide(R,was){picks(R).forEach((p,k)=>{const o=was[k];if(!o||!o.b||!p.b||o.n!==p.n||o.i===p.i)return;
+ if(p.s.matches('.seg')){p.b.style.setProperty('--dx',o.x-p.x+'px');p.b.style.setProperty('--sx',o.w/p.w);p.b.classList.add('glide')}
+ if(p.b.dataset.go||p.b.dataset.rm){R.style.setProperty('--from',p.i>o.i?'1rem':'-1rem');R.classList.add('tab')}})}
+function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,was=same?picks(M):[];shown=view;M.classList.remove('in','tab','swap');if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
+ if(!keep){if(!now.quiz&&!met.has(view)){met.add(view);M.classList.add('in')}else if(!same&&!now.quiz)M.classList.add('swap');scrollTo(0,0)}glide(M,was);
  if(!M.querySelector('h1'))M.insertAdjacentHTML('afterbegin',`<h1 class="vh">${esc(now.title||'Integration App')}</h1>`);
  if(view==='home')drawMap();if($('res'))search();if(now.after)now.after()}
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
- if(v==='session'&&!run){history.replaceState(null,'','#home');return route()}
+ if(v==='session'&&!run){history.replaceState(null,'',location.pathname+'#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
  leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
 addEventListener('hashchange',route);
