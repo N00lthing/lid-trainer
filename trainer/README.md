@@ -20,14 +20,20 @@ Serve the repository with any static server and open `/trainer/`:
 | `js/views.js` | all screens except a session |
 | `js/sound.js` | short sounds, made in the browser |
 | `js/session.js` | practice, exam, summary |
+| `js/words.js` | words: cards, dictionary, sets, exercises, folders, import and sharing |
 | `js/main.js` | menu, routing, buttons, settings |
 | `data/` | tasks, theory and translations |
 | `data/logic.js` | how each topic compares with Ukrainian and English |
 | `data/tools.js` | useful apps and sites, with the date they were checked |
 | `data/prep.js` | exam preparation: stages, speaking cases, plan, with sources |
+| `data/words.js`, `data/vocab*.js` | the words, one line each: forms, three languages, an example, pictures |
+| `data/word-meta.js` | level and picture of every word; A1, A2 and B1 follow the word lists of the Goethe-Institut |
+| `data/pics.js` | pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) flat by Microsoft, MIT licence |
 | `sw.js` | offline mode |
 
 Progress is stored in the browser under `deutsch-trainer-1`. Progress from the two older trainers can be imported once, when all of them live on the same address.
+
+Words are repeated after 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks and 2 months. Progress of a word is `P.w[word]`: `b` step, `d` next time, `n` answers, `k` already known. Own words are in `P.my`, folders in `P.wf`, own pictures and notes in `P.wp`.
 
 ## Before a commit
 

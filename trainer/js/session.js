@@ -3,7 +3,7 @@ let run=null,tick=0;
 const mk=it=>({it,o:it.fix?it.o:shuf(it.o),a:null});
 // o: {k branch, t topic, exam, min minutes, seq, tab, ret where to go back}
 function start(items,o){if(!items.length)return;clearInterval(tick);const k=o.k||items[0].k;
- run={L:items.map(mk),i:0,first:items.length,again:new Set(),t0:Date.now(),k,c:B[k].c,tab:B[k].c,ret:location.hash.startsWith('#session')?run?.ret||'#home':location.hash||'#home',...o,k};
+ run={L:items.map(mk),i:0,first:items.length,again:new Set(),t0:Date.now(),k,c:B[k].c,tab:B[k].c==='w'?'words':B[k].c,ret:location.hash.startsWith('#session')?run?.ret||'#home':location.hash||'#home',...o,k};
  run.before=o.t?info(k,o.t):null;
  if(o.min){run.end=Date.now()+o.min*6e4;tick=setInterval(()=>{const l=Math.max(0,run.end-Date.now()),e=$('time');if(e)e.textContent=clock(l);if(!l)finish()},1000)}
  if(location.hash==='#session')render();else location.hash='#session'}
@@ -40,7 +40,7 @@ function sheet(q,good){const it=q.it,p=q.o[q.a],ok=p.ok,sen=it.why.split(/(?<=[.
  return `<section class="fb ${ok?'ok':'bad'}" aria-live="polite"><div class="txt"><h2>${ic(ok?'ok':'x')}${ok?t(PRAISE[run.praise%8]):good.length<22?t('Fast! Треба «{0}»',esc(good)):t('Майже! Правильна відповідь зелена')}</h2>
  ${it.f?`<p class="key">${fmt(it.f)}</p>`:''}${!ok&&p.w?`<p><b lang="de">${esc(p.t)}</b>: ${fmt(p.w)}</p>`:''}<p>${fmt(why)}</p><div class="rule" hidden>${more}</div></div>
  <div class="acts">${more?`<button class="btn line sp" data-act="rule" aria-expanded="false">${t(it.rule?'Правило':'Докладніше')}</button>`:''}<button class="btn dark sp" data-act="next">${t(run.i<run.L.length-1?'Далі':'Підсумок')}</button></div></section>`}
-function theoryLink(k,x){const c=B[k].c;if(k[2]==='b'&&c!=='lid')return 'vocab/'+k+'/'+x;const y=CAT_CHAPTER[x]||x,h=TH[c].find(z=>z.id!=='verbs'&&z.go.includes(y));return h?'theory/'+c+'/'+h.id:''}
+function theoryLink(k,x){const c=B[k].c;if(c==='w')return 'words/set/'+x;const y=CAT_CHAPTER[x]||x,h=TH[c].find(z=>z.id!=='verbs'&&z.go.includes(y));return h?'theory/'+c+'/'+h.id:''}
 
 function finish(){clearInterval(tick);const r=run,base=r.L.slice(0,r.first);r.over=1;r.time=Date.now()-r.t0;
  r.good=base.filter(q=>q.a!==null&&q.o[q.a].ok).length;r.miss=base.filter(q=>q.a===null||!q.o[q.a].ok);

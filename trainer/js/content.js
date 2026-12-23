@@ -1,9 +1,10 @@
 // What the app says around the tasks: route order, short topic names, advice after steps, fun facts.
 // Every Ukrainian string here needs an English and a German version in texts.js (tools/check.js verifies it).
-const COURSES={a1:{badge:'A',name:'A1–A2 · Alltag',side:'Рівень A1–A2',tab:'A1–A2',about:'Перші кроки німецькою, пʼять етапів.',words:'Слова й форми',exam:'Контрольна A1–A2'},
- b1:{badge:'B1',name:'B1 · DTZ',side:'Рівень B1, DTZ',tab:'DTZ',about:'Від простого до складного, чотири кроки.',words:'Слова й форми',exam:'Контрольна B1'},
+const COURSES={a1:{badge:'A',name:'A1–A2 · Alltag',side:'Рівень A1–A2',tab:'A1–A2',about:'Перші кроки німецькою, пʼять етапів.',exam:'Контрольна A1–A2'},
+ b1:{badge:'B1',name:'B1 · DTZ',side:'Рівень B1, DTZ',tab:'DTZ',about:'Від простого до складного, чотири кроки.',exam:'Контрольна B1'},
  lid:{badge:'LiD',name:'Leben in Deutschland',side:'Leben in Deutschland',tab:'Тест',about:'Тест про устрій, історію й життя в Німеччині.',words:'Каталог BAMF',exam:'Пробний іспит'},
- b2:{badge:'B2',name:'B2 · Beruf',side:'Рівень B2, Beruf',tab:'Beruf',about:'Німецька для роботи, чотири кроки.',words:'Слова й форми',exam:'Контрольна B2'}};
+ b2:{badge:'B2',name:'B2 · Beruf',side:'Рівень B2, Beruf',tab:'Beruf',about:'Німецька для роботи, чотири кроки.',exam:'Контрольна B2'},
+ w:{badge:'Wort',name:'Слова',side:'Слова',tab:'Слова'}};
 const KS=['a1','b1','lid','b2'];
 
 // Route of each course: grammar (or key facts) from simple to complex. "map" is the short label on the route map.
@@ -86,5 +87,5 @@ const PRAISE=['Prima!','Super!','Чудово!','Genau!','Klasse!','Молоде
 const ACH=[['Шлях',[['station','Перша станція','Пройди одну тему','flag',()=>[doneAll(),1]],['step','Перший крок','Пройди весь крок 1 у будь-якому розділі','flag',()=>KS.map(c=>stepDone(c,0)).sort((a,b)=>b[0]/b[1]-a[0]/a[1])[0]],['change','Пересадка','Пройди B1 і LiD','repeat',()=>[['b1','lid'].filter(courseDone).length,2]],['end','Кінцева','Пройди всі чотири розділи','cup2',()=>[KS.filter(courseDone).length,4]]]],
  ['Стрік',[3,7,30,100].map(n=>['d'+n,n===3?'3 дні':n+' днів',n===3?'Займайся 3 дні поспіль':`Займайся ${n} днів поспіль`,'fire',()=>[Math.max(P.best||0,streak()),n]])],
  ['Помилки',[['fix','Друга спроба','Виправ 10 помилок','ok',()=>[P.fix||0,10]],['clear','Чиста колія','Виправ усі помилки в черзі','repeat',()=>[P.clear?1:0,1]]]],
- ['Слова',[['w50','50 слів','Натренуй 50 слів','word',()=>[wordsKnown(),50]],['w250','250 слів','Натренуй 250 слів','word',()=>[wordsKnown(),250]]]],
+ ['Слова',[['w50','50 слів','Натренуй 50 слів','word',()=>[wordsKnown(),50]],['w250','250 слів','Натренуй 250 слів','word',()=>[wordsKnown(),250]],['wl100','Кишеньковий словник','Знай 100 слів упевнено','book',()=>[learned(),100]],['r1000','Тисяча карток','Зроби 1000 повторень слів','repeat',()=>[P.reps||0,1000]]]],
  ['Пасхалки',[['night','Нічний експрес','Заняття після 23:00','moon',()=>[P.night?1:0,1]],['ride','Безбілетник','Їдь без квитка','cup2',()=>[P.ride?1:0,1],1],['off','Поза мережею','Немає мережі? Їдь далі','cloud',()=>[P.off?1:0,1],1],['logo','Друг машиніста','Лого любить увагу','ok',()=>[P.logo?1:0,1],1]]]];

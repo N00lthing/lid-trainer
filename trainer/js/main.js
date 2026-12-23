@@ -5,7 +5,8 @@ function ask(h,cls=''){D.className=cls;D.innerHTML=h;D.dataset.c=run?.c||P.c;if(
 const isDark=()=>P.mode==='dark'||P.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
 function theme(){const d=isDark();document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#17191c':'#e2e1dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
 function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${COURSES[k]?`data-c="${k}"`:''} ${v.tab===k?'aria-current="page"':''} aria-label="${l}">${i}<span class="sh">${s}</span><span class="lg">${l}</span>${k==='mistakes'&&n?`<i class="n">${n}</i>`:''}</button>`;
- $('tabs').innerHTML=T1('home',ic('home'),t('Головна'),t('Головна'))+KS.map(c=>T1(c,badge(c),t(COURSES[c].tab),t(COURSES[c].side))).join('')+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'));
+ $('tabs').innerHTML=T1('home',ic('home'),t('Головна'),t('Головна'))+KS.map(c=>T1(c,badge(c),t(COURSES[c].tab),t(COURSES[c].side))).join('')+T1('words',ic('word'),t('Слова'),t('Слова'))+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'));
+;{const b=$('tabs').querySelector('[data-go=words]'),k=cardsDue();b.dataset.c='w';if(k)b.insertAdjacentHTML('beforeend',`<i class="n">${k>99?'99+':k}</i>`)}
  $('extra').innerHTML=[['tools','link','Корисності'],['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('')+(standalone()?'':`<button data-act="install">${ic('phone')}<span class="lg">${t('Встановити як додаток')}</span></button>`);
  $('sideFact').innerHTML=fact();$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
  $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
@@ -18,7 +19,7 @@ function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
  if(v==='session'&&!run){history.replaceState(null,'','#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}
- const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view){P.c=view;save()}render()}
+ leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view){P.c=view;save()}render()}
 addEventListener('hashchange',route);
 
 const taps={n:0,t:0};
@@ -32,9 +33,9 @@ const ACT={
  logo(){const n=Date.now();taps.n=n-taps.t<900?taps.n+1:1;taps.t=n;document.querySelectorAll('.lg-b .logo').forEach(e=>{e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop')});if(taps.n>=7){P.logo=1;save();if(D.open)D.close();checkAch()}},
  fact(){P.fact=(P.fact+1)%FACTS.length;save();document.querySelectorAll('.fact').forEach(e=>{e.outerHTML=fact()})},
  achievements(){go('achievements')},
- station(d){const {k,t:x}=d,i=info(k,x),th=theoryLink(k,x),lid=B[k].c==='lid';D.dataset.c=B[k].c;ask(`<div class="r">${badge(B[k].c)}<span class="sp"><b class="h2" lang="de">${esc(nameOf(k,x))}</b>${note(trOf(k,x),'mute sm')}</span><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>${B[k].topics[x].sub?`<p class="mute sm">${esc(B[k].topics[x].sub)}</p>`:''}<p class="sm">${t('Знаєш {0} з {1}',i.ok,i.n)}${i.bad?' · '+pl(i.bad,'mistake'):''}</p>${bar(i.ok,i.n)}<button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t(i.seen?'Продовжити':'Почати')}</button>${th?`<button class="btn line wide" data-go="${th}">${t(th[0]==='v'?'Усі слова':'Теорія')}</button>`:''}${lid?`<button class="btn line wide" data-go="answers" data-a="${k}/${x}">${t('Питання з відповідями')}</button>`:''}`,'sheet');D.dataset.c=B[k].c},
+ station(d){const {k,t:x}=d,i=info(k,x),th=theoryLink(k,x),lid=B[k].c==='lid';D.dataset.c=B[k].c;ask(`<div class="r">${badge(B[k].c)}<span class="sp"><b class="h2" lang="de">${esc(nameOf(k,x))}</b>${note(trOf(k,x),'mute sm')}</span><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>${B[k].topics[x].sub?`<p class="mute sm">${esc(B[k].topics[x].sub)}</p>`:''}<p class="sm">${t('Знаєш {0} з {1}',i.ok,i.n)}${i.bad?' · '+pl(i.bad,'mistake'):''}</p>${bar(i.ok,i.n)}<button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t(i.seen?'Продовжити':'Почати')}</button>${th?`<button class="btn line wide" data-go="${th}">${t(th[0]==='w'?'Усі слова':'Теорія')}</button>`:''}${lid?`<button class="btn line wide" data-go="answers" data-a="${k}/${x}">${t('Питання з відповідями')}</button>`:''}`,'sheet');D.dataset.c=B[k].c},
  topic(d){if(D.open)D.close();start(pick(d.k,d.t,10),{k:d.k,t:d.t})},
- review(d){if(COURSES[d.f]){start(due(d.f).slice(0,15),{tab:'mistakes'});return}const g=KS.map(c=>due(c)),o=[];for(let i=0;o.length<15&&g.some(x=>x[i]);i++)for(const x of g)if(x[i]&&o.length<15)o.push(x[i]);start(shuf(o),{tab:'mistakes'})},
+ review(d){if(COURSES[d.f]){start(due(d.f).slice(0,15),{tab:'mistakes'});return}const g=[...KS,'w'].map(c=>due(c)),o=[];for(let i=0;o.length<15&&g.some(x=>x[i]);i++)for(const x of g)if(x[i]&&o.length<15)o.push(x[i]);start(shuf(o),{tab:'mistakes'})},
  reviewTopic(d){start(due().filter(i=>i.k===d.k&&i.t===d.t).slice(0,15),{k:d.k,tab:'mistakes'})},
  seq(){start([...LID.o.keys()].slice(0,20).map(i=>ALL['lidb:'+LID.o[(P.pos+i)%LID.o.length].n]),{k:'lidb',seq:1})},
  exam(d){const c=d.c;ask(`<h2>${t(COURSES[c].exam)}</h2><p>${t(c==='lid'?'33 питання: 30 загальних і 3 про Баден-Вюртемберг. 60 хвилин, без перекладу. Для тесту потрібно 15 правильних, для громадянства 17.':'20 завдань з усіх тем граматики упереміш. Пояснення будуть у кінці. Це перевірка тем, а не копія справжнього іспиту.')}</p><button class="btn wide" data-act="goExam" data-c="${c}">${t('Почати')}</button><button class="btn line wide" data-act="shut">${t('Не зараз')}</button>`,'sheet');D.dataset.c=c},
@@ -54,12 +55,13 @@ const ACT={
  async install(){if(installEvent){if(D.open)D.close();installEvent.prompt();installEvent=null;return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);ask(`<h2>${t('Встановити як додаток')}</h2><p>${t('Тренажер відкриватиметься як звичайний застосунок і працюватиме без мережі.')}</p><p>${t(standalone()?'Уже встановлено':ios?'Safari: кнопка «Поділитися» внизу екрана, потім «На початковий екран».':'Меню браузера, потім «Встановити застосунок» або «Додати на головний екран».')}</p><button class="btn dark wide" data-act="shut">${t('Зрозуміло')}</button>`,'sheet')},
  backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='integration-app-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
  restore(){$('file').click()},
- wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')}</p><button class="btn dark wide" data-act="doWipe">${t('Видалити прогрес')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
- doWipe(){const {lang,mode,hint,sound,inst}=P;P={...blank(),lang,mode,hint,sound,inst,old:1};save();D.close();go('home')}};
+ wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')} ${t('Твої слова, папки й фото теж.')}</p><button class="btn dark wide" data-act="doWipe">${t('Видалити прогрес')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
+ doWipe(){const {lang,mode,hint,sound,inst}=P;P={...blank(),lang,mode,hint,sound,inst,old:1,wm:1};save();forget(1);buildContent();D.close();go('home')}};
 // leaving an unfinished exam loses the attempt, so ask first
 function leave(h){if(run&&run.exam&&!run.over&&run.L.some(q=>q.a!==null))ask(`<h2>${t('Вийти без результату?')}</h2><p>${t('Відповіді цієї спроби не збережуться.')}</p><button class="btn dark wide" data-act="leave" data-h="${esc(h)}">${t('Вийти')}</button><button class="btn line wide" data-act="shut">${t('Продовжити')}</button>`,'sheet');else location.hash=h}
 document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=e.target.closest('button,a,summary,[data-act]');if(!b||b.disabled)return;const d=b.dataset;
  if(d.act)ACT[d.act](d,b);
+ else if(d.woDir||d.woN){setOpt(d.woDir?{dir:d.woDir}:{n:+d.woN});optSheet()}
  else if(d.go){if(D.open)D.close();if(view==='session'&&!run?.over)leave('#'+d.go+(d.a?'/'+d.a:''));else go(d.go,d.a)}
  else if(d.o)answer(+d.o);else if(d.j){run.i=+d.j;render(1)}
  else if(d.rm){P.rm=d.rm;save();render(1)}
@@ -67,7 +69,7 @@ document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=
  else if(d.mode){P.mode=d.mode;save();render(1)}
  else if(b.id==='themeBtn')ACT.dark()});
 document.addEventListener('input',e=>{if(e.target.id==='lq'){lq=e.target.value;search()}});
-document.addEventListener('change',e=>{if(e.target.id!=='file'||!e.target.files[0])return;e.target.files[0].text().then(x=>{const o=JSON.parse(x);if(!o||typeof o.q!=='object'||typeof o.days!=='object')throw 0;P={...blank(),...o};save();buildContent();render();toast(t('Прогрес відновлено'))}).catch(()=>toast(t('Це не схоже на копію прогресу'),'x'))});
+document.addEventListener('change',e=>{if(e.target.id!=='file'||!e.target.files[0])return;e.target.files[0].text().then(x=>{const o=JSON.parse(x);if(!o||typeof o.q!=='object'||typeof o.days!=='object')throw 0;P=cleanCopy(o);forget(1);buildContent();moveWords();save();render();toast(t('Прогрес відновлено'))}).catch(()=>toast(t('Це не схоже на копію прогресу'),'x'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='home'&&arg&&!D.open){go('home');return}
  if(view!=='session'||!run||run.over||D.open)return;const q=run.L[run.i];if(/^[1-4]$/.test(e.key)&&q.o[e.key-1])answer(e.key-1)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
@@ -78,5 +80,5 @@ document.querySelectorAll('.lg-b').forEach(e=>e.innerHTML=LOGO);
 function deviceLang(){const known={uk:'ua',ru:'ua',de:'de',en:'en'};for(const l of navigator.languages||[navigator.language]){const x=known[String(l).slice(0,2).toLowerCase()];if(x)return x}return 'en'}
 const oldLang=read('dtLang',null),isLang=x=>LANGS.some(l=>l[0]===x);
 if(!localStorage.getItem(KEY))P.lang=isLang(oldLang)?oldLang:deviceLang();else if(!isLang(P.lang))P.lang='ua';
-buildContent();route();
+Object.assign(ACT,WACT);buildContent();moveWords();route();sharedText();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

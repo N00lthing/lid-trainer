@@ -17,15 +17,16 @@ const mins=n=>pl(Math.max(1,Math.round(n*.5)),'min');
 
 const installCard=()=>P.inst||standalone()?'':`<section class="card m"><p class="r">${ic('phone')}<b class="sp">${t('Встановити як додаток')}</b></p><p class="mute sm">${t('Своя іконка, відкривається без браузера і працює без мережі.')}</p><p class="r"><button class="btn dark sp" data-act="install">${t('Встановити')}</button><button class="btn line fix" data-act="noInstall">${t('Не зараз')}</button></p></section>`;
 VIEW.home=()=>{
- const total=Object.values(B).reduce((a,b)=>a+b.items.length,0),known=Object.keys(B).reduce((a,k)=>a+know(k),0),n=due().length,c=curCourse(),x=cur(c+'a')||B[c+'a'].order[0];
- const weak=Object.keys(B).flatMap(k=>B[k].order.map(y=>[k,y,info(k,y).bad])).filter(y=>y[2]).sort((a,b)=>b[2]-a[2]).slice(0,3),by=KS.map(k=>[k,due(k).length]).filter(y=>y[1]);
+ const BK=Object.keys(B).filter(NOT_W),total=BK.reduce((a,k)=>a+B[k].items.length,0),known=BK.reduce((a,k)=>a+know(k),0),wd=cardsDue(),n=due().length,c=curCourse(),x=cur(c+'a')||B[c+'a'].order[0];
+ const weak=Object.keys(B).flatMap(k=>B[k].order.map(y=>[k,y,info(k,y).bad])).filter(y=>y[2]).sort((a,b)=>b[2]-a[2]).slice(0,3),by=[...KS,'w'].map(k=>[k,due(k).length]).filter(y=>y[1]);
  const old=!P.old&&Object.keys(oldProgress()).length;
  return {tab:'home',h:`${old?`<section class="card"><h3>${t('Знайдено прогрес зі старих тренажерів')}</h3><p class="mute sm">${t('Можна перенести: {0}.',pl(old,'task'))}</p><p class="r"><button class="btn dark" data-act="importOld">${t('Перенести')}</button><button class="btn line" data-act="skipOld">${t('Не треба')}</button></p></section>`:''}
  <section class="hero main m" data-c="${c}"><b class="sm">${t(started()?'Далі за маршрутом':'Перша зупинка')}</b><h1 lang="de">${esc(nameOf(c+'a',x))}</h1>${note(trOf(c+'a',x))}<p class="sm">${t('Попереду {0}, приблизно {1}',pl(left(c+'a',x),word(c+'a')),mins(left(c+'a',x)))}</p><button class="btn light" data-act="topic" data-k="${c}a" data-t="${x}">${t(started()?'Продовжити':'Почати')}</button></section>
  ${installCard()}
  <section class="card route"><p class="tot"><b class="num" data-count="${known}">${known}</b> ${t('з {0} завдань ти вже знаєш',total)}</p>
   <div id="mapbar"></div><div id="map" role="group" aria-label="${t('Карта маршруту')}"></div></section>
- <div class="d three four">${KS.map(k=>{const u=units(k).p,y=cur(k+'a'),L=k==='lid'?['Теорія','Суть','Каталог']:['Теорія','Граматика','Слова'];return `<section class="card cc" data-c="${k}"><p class="r">${badge(k)}<b class="h2">${COURSES[k].name}</b></p>${u.map((z,i)=>`<p class="mr"><span>${t(L[i])}</span>${bar(z[0],z[1])}<b>${z[0]} / ${z[1]}</b></p>`).join('')}<p class="sm">${y?t('Далі: {0}',esc(nameOf(k+'a',y))):t('Маршрут пройдено!')}</p><p class="r end"><button class="btn sp" data-act="topic" data-k="${k}a" data-t="${y||B[k+'a'].order[0]}">${t('Продовжити')}</button><button class="btn line" data-go="${k}">${t('Розділ')}</button></p></section>`}).join('')}</div>
+ ${row({c:'w',n:t('Слова'),s:wd?t('На зараз: {0}',pl(wd,'card')):t('Картки з картинками, словник, вправи'),act:'data-go="words"'})}
+ <div class="d three four">${KS.map(k=>{const u=units(k).p,y=cur(k+'a'),L=k==='lid'?['Теорія','Суть','Каталог']:['Теорія','Граматика'];return `<section class="card cc" data-c="${k}"><p class="r">${badge(k)}<b class="h2">${COURSES[k].name}</b></p>${u.map((z,i)=>`<p class="mr"><span>${t(L[i])}</span>${bar(z[0],z[1])}<b>${z[0]} / ${z[1]}</b></p>`).join('')}<p class="sm">${y?t('Далі: {0}',esc(nameOf(k+'a',y))):t('Маршрут пройдено!')}</p><p class="r end"><button class="btn sp" data-act="topic" data-k="${k}a" data-t="${y||B[k+'a'].order[0]}">${t('Продовжити')}</button><button class="btn line" data-go="${k}">${t('Розділ')}</button></p></section>`}).join('')}</div>
  <div class="m">${row({icon:'repeat',n:n?t('Помилки на повторення: {0}',n):t('Помилок на сьогодні немає'),s:n?by.map(([k,y])=>COURSES[k].badge+': '+y).join(', '):t('Колія вільна, можна їхати далі.'),act:'data-go="mistakes"'})}</div>
  <div class="m">${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}</div>
  <div class="m">${fact()}</div>
@@ -39,7 +40,7 @@ const mapHint=c=>c?`<div class="r wrap mapbar"><button class="mini r" data-go="h
 const PLACE={a1:[.03,.33,.5],b1:[.47,.67,.26],lid:[.47,.67,.78],b2:[.8,.97,.5]};
 // a line through points; k marks a corner that is rounded
 const mapPath=a=>a.map((q,i)=>{if(!i)return `M${q.x} ${q.y}`;if(!q.k||!a[i+1])return `L${q.x} ${q.y}`;const at=n=>{const dx=n.x-q.x,dy=n.y-q.y,l=Math.hypot(dx,dy)||1,r=Math.min(16,l/2);return `${q.x+dx/l*r} ${q.y+dy/l*r}`};return `L${at(a[i-1])}Q${q.x} ${q.y} ${at(a[i+1])}`}).join('');
-function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;cancelAnimationFrame(mapFrame);if(!COURSES[z])z='';
+function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;cancelAnimationFrame(mapFrame);if(!KS.includes(z))z='';
  const w=el.offsetWidth,big=w>=700,H=big?250:214,h1=w*.4,h2=w*.735,c=z||from||'';
  // whole map: one line and small stops per section
  const pts=k=>{const [x0,x1,y]=PLACE[k],o=B[k+'a'].order;return o.map((x,i)=>({x:w*(x0+(x1-x0)*i/(o.length-1)),y:H*y,t:x}))};
@@ -68,12 +69,12 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
  const t0=performance.now(),ms=560;sts.hidden=true;show(z?0:1);
  const step=n=>{const x=Math.min(1,Math.max(0,(n-t0)/ms)),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;show(z?e:1-e);if(x<1)mapFrame=requestAnimationFrame(step);else sts.hidden=!z};mapFrame=requestAnimationFrame(step)}
 // follows the address: from the whole map to a section, back, or from one section to another
-function zoomMap(z){if(!COURSES[z])z='';if(z===mapNow)return;if(z){P.c=z;save()}drawMap(z,z?'':mapNow);document.querySelector('.route').scrollIntoView({block:z?'start':'nearest',behavior:'smooth'});(z?document.querySelector('#mapbar button'):$('map').querySelector(`[data-a="${$('map').dataset.c}"]`))?.focus({preventScroll:true})}
+function zoomMap(z){if(!KS.includes(z))z='';if(z===mapNow)return;if(z){P.c=z;save()}drawMap(z,z?'':mapNow);document.querySelector('.route').scrollIntoView({block:z?'start':'nearest',behavior:'smooth'});(z?document.querySelector('#mapbar button'):$('map').querySelector(`[data-a="${$('map').dataset.c}"]`))?.focus({preventScroll:true})}
 
 /* ---------- course: theory, practice, reference ---------- */
 const PART={};
-const status=(k,x)=>{const i=info(k,x),n=pl(i.n,word(k));return n+(i.bad?' · '+pl(i.bad,'mistake'):i.done?' · '+t('впевнено'):i.seen?' · '+t('знаєш {0}',i.ok):'')};
-const station=(k,x,now)=>{const d=info(k,x).done;return `<li class="st${d?' ok':''}${x===now?' now':''}"><button data-act="station" data-k="${k}" data-t="${x}"><span class="sp"><b lang="de">${esc(nameOf(k,x))}</b><small>${note(trOf(k,x))}${status(k,x)}</small></span>${ic('next','go')}</button></li>`};
+const topicNote=(k,x)=>{const i=info(k,x),n=pl(i.n,word(k));return n+(i.bad?' · '+pl(i.bad,'mistake'):i.done?' · '+t('впевнено'):i.seen?' · '+t('знаєш {0}',i.ok):'')};
+const station=(k,x,now)=>{const d=info(k,x).done;return `<li class="st${d?' ok':''}${x===now?' now':''}"><button data-act="station" data-k="${k}" data-t="${x}"><span class="sp"><b lang="de">${esc(nameOf(k,x))}</b><small>${note(trOf(k,x))}${topicNote(k,x)}</small></span>${ic('next','go')}</button></li>`};
 const stations=(k,list,now)=>`<ul class="line">${list.map(x=>station(k,x,now)).join('')}</ul>`;
 const adviceNote=id=>MUSIC[id]?'Що ти зможеш і що послухати':WATCH[id]?'Що ти зможеш і що подивитися':'Що ти зможеш у житті';
 for(const c of KS)VIEW[c]=a=>{
@@ -84,9 +85,9 @@ for(const c of KS)VIEW[c]=a=>{
 const examRow=c=>row({icon:'clock',n:t(COURSES[c].exam),s:P.ex[c]?t('Останній результат: {0} з {1}',P.ex[c].g,P.ex[c].n):t(c==='lid'?'33 питання, 60 хвилин, без перекладу':'20 завдань, пояснення в кінці'),act:`data-act="exam" data-c="${c}"`});
 // exam preparation: list of pages, then a page with one fold-out per stage or case
 const prepList=c=>`<div class="rows">${PREP[c].map(x=>row({icon:x.icon,n:T(x.n),s:T(x.s),act:`data-go="prep" data-a="${c}/${x.id}"`})).join('')}</div><p class="stepn">${t('Перевір себе')}</p>${examRow(c)}`;
-function practice(c){const k=c+'a',now=cur(k),w=c+'b',W=B[w].order.length;
+function practice(c){const k=c+'a',now=cur(k);
  return STEPS[c].map((s,i)=>`<p class="stepn">${t(s.n)}</p>${stations(k,s.t,now)}${ADVICE[c][i]?row({icon:ADVICE[c][i][1],n:t(ADVICE[c][i][0]),s:t(adviceNote(c+'-'+i)),act:`data-go="step" data-a="${c}/${i}"`,on:P.steps[c+'-'+i]}):''}`).join('')
- +`<p class="stepn">${t(c==='lid'?'Офіційні питання':'Окрема гілка')}</p>`+row({icon:c==='lid'?'book':'word',n:t(COURSES[c].words),s:c==='lid'?t('310 питань з офіційного переліку'):t('Впевнено {0} з {1} тем',done(w),W),act:`data-go="words" data-a="${c}"`})
+ +(c==='lid'?`<p class="stepn">${t('Офіційні питання')}</p>`+row({icon:'book',n:t(COURSES.lid.words),s:t('310 питань з офіційного переліку'),act:'data-go="words" data-a="lid"'}):'')
  +examRow(c)+row({icon:'talk',n:t('Підготовка до іспиту'),s:t(c==='lid'?'Як проходить тест, поради, план':'Етапи, партнер, фрази, план'),act:`data-go="${c}" data-a="prep"`})
  +(now?`<button class="btn wide" data-act="topic" data-k="${k}" data-t="${now}">${t('Продовжити: {0}',esc(nameOf(k,now).split(':')[0]))}</button>`:'')}
 const chapter=(c,id)=>TH[c].find(x=>x.id===id);
@@ -106,17 +107,16 @@ function verbForms(v){const [inf,pr,pe]=[v[0].replace(' (sich)',''),v[2],v[3]],s
  const m=pe.match(/^((?:hat|ist)(?: \/ (?:hat|ist))?)( sich)? (.+)$/),aux=m?m[1].replace('ist','<b>ist</b>')+(m[2]||'')+' ':'';
  const p2=aux+(m?m[3]:pe).split(' / ').map(x=>{let pre='',mid=x,end='';if(sep&&mid.startsWith(sep)){pre=sep;mid=mid.slice(sep.length)}if(mid.startsWith('ge')&&!stem.startsWith('ge')||mid.startsWith('gege')){pre+='ge';mid=mid.slice(2)}if(mid.endsWith('en')&&!mid.endsWith('ien')){end='en';mid=mid.slice(0,-2)}return esc(pre)+diff(stem,mid)+esc(end)}).join(' / ');return [p1,p2]}
 const verbTable=list=>`<div class="tw"><table class="vb"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Perfekt</th></tr></thead><tbody>${list.map(v=>{const [a,b]=verbForms(v),tr=P.lang==='ua'?v[4]:P.lang==='en'?v[5]:'';return `<tr><td>${esc(v[0])}<small>${esc(v[1])}${tr?' · '+esc(tr):''}</small></td><td>${a}</td><td>${b}</td></tr>`}).join('')}</tbody></table></div>`;
-function refData(c){const out=[];CHAPTERS[c].flat().forEach(id=>{const x=chapter(c,id),tb=[];let h='';for(const [k,y] of x.b){if(k==='h')h=T(y);if(k==='tbl')tb.push({c:h,h:y.h.map(T),r:y.r.map(r=>r.map(T))})}if(tb.length)out.push({g:'Граматика',n:DE(x.n),tr:chapNote(x),t:tb,l:c+'/'+id})});
- for(const x of B[c+'b'].order){const y=B[c+'b'].topics[x],b=y.th.find(z=>z.tbl);if(b)out.push({g:'Слова',n:y.n,tr:y.tr,t:[{h:b.tbl[0],r:b.tbl.slice(1)}]})}return out}
+function refData(c){const out=[];CHAPTERS[c].flat().forEach(id=>{const x=chapter(c,id),tb=[];let h='';for(const [k,y] of x.b){if(k==='h')h=T(y);if(k==='tbl')tb.push({c:h,h:y.h.map(T),r:y.r.map(r=>r.map(T))})}if(tb.length)out.push({g:'Граматика',n:DE(x.n),tr:chapNote(x),t:tb,l:c+'/'+id})});return out}
 let lq='';
 const reference=()=>`<label class="find">${ic('find')}<input id="lq" type="search" autocomplete="off" placeholder="${t('Шукати форму або правило')}" aria-label="${t('Шукати форму або правило')}" value="${esc(lq)}"></label><div id="res"></div>`;
 const catRow=i=>`<li><p class="mute sm">№${esc(i.num)}, ${esc(nameOf('lidb',i.t))}</p><p lang="de"><b>${esc(i.de)}</b></p>${i.tr?`<p class="mute sm">${esc(i.tr)}</p>`:''}${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:''}<p class="good" lang="de">${esc(i.o.find(o=>o.ok).t)}</p></li>`;
 function search(){const el=$('res');if(!el)return;const q=lq.trim().toLowerCase(),has=x=>plain(x).toLowerCase().includes(q),no=`<p class="mute">${t('Нічого не знайдено. Спробуй коротше слово або іншу форму.')}</p>`;
- if(view==='words'){if(!q){el.innerHTML='';return}const num=q.replace('№',''),f=B.lidb.items.filter(i=>i.num.toLowerCase()===num||!/^\d+$/.test(num)&&(has(i.de)||has(i.tr)||i.o.some(o=>has(o.t))));el.innerHTML=f.length?`<section class="card"><h3>${t('Знайдено: {0}',f.length)}</h3><ul class="qa">${f.slice(0,20).map(catRow).join('')}</ul></section>`:no;return}
+ if(view==='words'){if(arg!=='lid')return;if(!q){el.innerHTML='';return}const num=q.replace('№',''),f=B.lidb.items.filter(i=>i.num.toLowerCase()===num||!/^\d+$/.test(num)&&(has(i.de)||has(i.tr)||i.o.some(o=>has(o.t))));el.innerHTML=f.length?`<section class="card"><h3>${t('Знайдено: {0}',f.length)}</h3><ul class="qa">${f.slice(0,20).map(catRow).join('')}</ul></section>`:no;return}
  const c=view,A=refData(c),vs=VERBS.filter(v=>(q||lvl(c,v))&&(!q||v.slice(0,6).some(has))),key=`<p class="mute sm">${t('Кольором: зміна в корені. Жирним: Perfekt із sein.')}</p>`;
  if(q){const f=A.map(x=>({...x,t:has(x.n)||has(x.tr)?x.t:x.t.map(y=>({...y,r:y.r.filter(r=>r.some(has))})).filter(y=>y.r.length)})).filter(x=>x.t.length);
   el.innerHTML=(vs.length?`<h2>${t('Неправильні дієслова')}</h2>${verbTable(vs.slice(0,40))}${key}`:'')+f.map(x=>`<h2 lang="de">${esc(x.n)}</h2>${x.t.map(y=>table(y.h,y.r.slice(0,30))).join('')}`).join('')||no;return}
- el.innerHTML=`<h2>${t('Неправильні дієслова')}</h2>${verbTable(vs.slice(0,6))}<details class="more"><summary>${t('Усі дієслова: {0}',vs.length)}</summary>${verbTable(vs.slice(6))}</details>${key}`+['Граматика','Слова'].map(g=>`<h2>${t(g)}</h2><div class="rows">${A.filter(x=>x.g===g).map(x=>`<details class="acc"><summary><span class="sp"><b lang="de">${esc(x.n)}</b><small>${note(x.tr)}${g==='Слова'?pl(x.t[0].r.length,'word'):pl(x.t.length,'table')}</small></span></summary>${x.t.map(y=>(y.c?`<h3>${fmt(y.c)}</h3>`:'')+table(y.h,y.r)).join('')}${x.l?`<button class="btn line" data-go="theory" data-a="${x.l}">${t('Пояснення до таблиць')}</button>`:''}</details>`).join('')}</div>`).join('')}
+ el.innerHTML=`<h2>${t('Неправильні дієслова')}</h2>${verbTable(vs.slice(0,6))}<details class="more"><summary>${t('Усі дієслова: {0}',vs.length)}</summary>${verbTable(vs.slice(6))}</details>${key}`+['Граматика'].map(g=>`<h2>${t(g)}</h2><div class="rows">${A.filter(x=>x.g===g).map(x=>`<details class="acc"><summary><span class="sp"><b lang="de">${esc(x.n)}</b><small>${note(x.tr)}${pl(x.t.length,'table')}</small></span></summary>${x.t.map(y=>(y.c?`<h3>${fmt(y.c)}</h3>`:'')+table(y.h,y.r)).join('')}${x.l?`<button class="btn line" data-go="theory" data-a="${x.l}">${t('Пояснення до таблиць')}</button>`:''}</details>`).join('')}</div>`).join('')+row({c:'w',n:t('Словник'),s:t('Слова з артиклем, множиною й формами'),act:'data-go="words" data-a="dict"'})}
 
 /* ---------- a theory chapter ---------- */
 const exs=a=>`<ul class="exs">${a.map(([d,u])=>`<li><b lang="de">${fmt(d).replace(/<\/?b>/g,'')}</b>${u?`<span>${esc(u)}</span>`:''}</li>`).join('')}</ul>`;
@@ -136,19 +136,17 @@ VIEW.prep=a=>{const [c,id]=a.split('/'),L=PREP[c],x=L&&L.find(y=>y.id===id);if(!
  const nx=L[L.indexOf(x)+1],bl=b=>b.map(([k,y])=>BL[k](y,c)).join('');
  return {tab:c,c,back:c+'/prep',title:t('Підготовка до іспиту'),h:`<article class="art"><h1 lang="${ex?'de':''}">${N(x.n)}</h1><p class="mute">${S(x.n)}${T(x.s)}</p>${x.b.length?`<section class="card">${bl(x.b)}</section>`:''}<div class="rows">${x.i.map(y=>`<details class="acc" name="prep"><summary><span class="sp"><b>${N(y.n)}</b><small>${S(y.n)}${T(y.s)}</small></span></summary><div class="fold">${bl(y.b)}</div></details>`).join('')}</div>${x.l?`<h2>${t('Офіційні матеріали')}</h2><div class="rows">${x.l.map(y=>row({icon:'book',n:T(y[0]),s:T(y[1]),href:y[2]})).join('')}</div>`:''}${nx?`<button class="btn line wide" data-go="prep" data-a="${c}/${nx.id}">${t('Далі: {0}',T(nx.n).split(':')[0])}</button>`:''}</article>`}};
 
-/* ---------- words, catalogue, answers ---------- */
-VIEW.words=c=>{if(!COURSES[c])c='a1';const k=c+'b',b=B[k],now=cur(k);
- return {tab:c,c,back:c+'/practice',title:t(COURSES[c].words),h:`<section class="hero"><h1>${t(COURSES[c].words)}</h1><p class="sm">${t('Впевнено {0} з {1} тем',done(k),b.order.length)}</p></section>${c==='lid'?reference().replaceAll(t('Шукати форму або правило'),t('Шукати питання: слово або номер'))+row({icon:'next',n:t('По порядку з №{0}',esc(LID.o[P.pos%LID.o.length].n)),s:t('20 питань поспіль, як у переліку'),act:'data-act="seq"'}):''}
- ${b.zones.map(z=>`<p class="stepn">${t(z.n)}</p>${stations(k,z.t,now)}`).join('')}${c==='lid'?`<p class="mute sm">${t('300 загальних питань і 10 про Баден-Вюртемберг, редакція BAMF від 07.05.2025.')}</p>`:''}`}};
-VIEW.vocab=a=>{const [k,x]=a.split('/'),y=B[k]?.topics[x];if(!y)return VIEW.words('a1');const c=B[k].c;
- return {tab:c,c,back:'words/'+c,title:t(COURSES[c].words),h:`<article class="art"><h1 lang="de">${esc(y.n)}</h1><p class="mute">${note(y.tr)}${esc(y.sub)}</p>${logicCard([x])}<section class="card">${y.th.map(b=>typeof b==='string'?`<p>${fmt(b)}</p>`:b.f?`<p class="fml">${fmt(b.f)}</p>`:b.ul?`<ul>${b.ul.map(z=>`<li>${fmt(z)}</li>`).join('')}</ul>`:b.tbl?table(b.tbl[0],b.tbl.slice(1)):'').join('')}</section><button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t('Тренувати ці слова')}</button></article>`}};
+/* ---------- catalogue of the official questions, answers ---------- */
+const catalogue=()=>{const c='lid',k='lidb',b=B[k],now=cur(k);
+ return {tab:c,c,back:'lid/practice',title:t(COURSES[c].words),h:`<section class="hero"><h1>${t(COURSES[c].words)}</h1><p class="sm">${t('Впевнено {0} з {1} тем',done(k),b.order.length)}</p></section>${reference().replaceAll(t('Шукати форму або правило'),t('Шукати питання: слово або номер'))}${row({icon:'next',n:t('По порядку з №{0}',esc(LID.o[P.pos%LID.o.length].n)),s:t('20 питань поспіль, як у переліку'),act:'data-act="seq"'})}
+ ${b.zones.map(z=>`<p class="stepn">${t(z.n)}</p>${stations(k,z.t,now)}`).join('')}<p class="mute sm">${t('300 загальних питань і 10 про Баден-Вюртемберг, редакція BAMF від 07.05.2025.')}</p>`}};
 VIEW.answers=a=>{const [k,x]=a.split('/');if(!B[k]?.topics[x])return VIEW.lid();
  return {tab:'lid',c:'lid',back:k==='lidb'?'words/lid':'lid/practice',title:t('Питання з відповідями'),h:`<article class="art"><h1 lang="de">${esc(nameOf(k,x))}</h1>${note(trOf(k,x),'mute')}<section class="card"><ul class="qa">${of(k,x).map(i=>i.num?catRow(i):`<li><p lang="de"><b>${esc(i.de)}</b></p>${i.tr?`<p class="mute sm">${esc(i.tr)}</p>`:''}<p class="good" lang="de">${esc(i.o[0].t)}</p><p class="sm">${esc(i.why)}</p></li>`).join('')}</ul></section><button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t('Тренувати цю тему')}</button></article>`}};
 
 /* ---------- mistakes ---------- */
 VIEW.mistakes=()=>{const m=COURSES[P.rm]?P.rm:'all',f=m==='all'?null:m,d=due(f),n=Math.min(15,d.length),g={};for(const i of d){const x=i.k+'|'+i.t;g[x]=(g[x]||0)+1}
  const later=Object.keys(P.q).filter(id=>P.q[id].x&&ALL[id]&&P.q[id].d>eod()&&(!f||B[ALL[id].k].c===f)).length;
- return {tab:'mistakes',title:t('Помилки'),h:`<div class="modes" role="group" aria-label="${t('Помилки')}">${[...KS.map(c=>[c,t('Лише '+COURSES[c].badge)]),['all',t('Усе разом')]].map(([k,l])=>`<button data-rm="${k}" ${COURSES[k]?`data-c="${k}"`:''} aria-pressed="${m===k}"><b>${due(COURSES[k]?k:null).length}</b><small>${l}</small></button>`).join('')}</div>
+ return {tab:'mistakes',title:t('Помилки'),h:`<div class="modes" role="group" aria-label="${t('Помилки')}">${[...KS.map(c=>[c,t('Лише '+COURSES[c].badge)]),['w',t('Лише слова')],['all',t('Усе разом')]].map(([k,l])=>`<button data-rm="${k}" ${COURSES[k]?`data-c="${k}"`:''} aria-pressed="${m===k}"><b>${due(COURSES[k]?k:null).length}</b><small>${l}</small></button>`).join('')}</div>
  <section class="card" ${f?`data-c="${f}"`:''}><h2>${n?f?t('{0}, лише {1}',pl(n,'task'),COURSES[f].name):t('{0} з усіх розділів упереміш',pl(n,'task')):t('На сьогодні все виправлено')}</h2><p class="mute sm">${t('Помилка повертається через 1, 3 і 7 днів, а потім зникає з черги.')}${later?' '+t('Пізніше повернуться: {0}.',later):''}</p>${n?`<button class="btn ${f?'':'dark'} wide" data-act="review" data-f="${m}">${t('Почати, приблизно {0}',mins(n))}</button>`:''}</section>
  ${d.length?`<h2>${t('Де саме помилки')}</h2><div class="rows">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([x,z])=>{const [k,y]=x.split('|');return row({c:B[k].c,n:esc(nameOf(k,y)),s:note(trOf(k,y))+pl(z,'mistake'),act:`data-act="reviewTopic" data-k="${k}" data-t="${y}"`})}).join('')}</div>`:''}`}};
 
