@@ -1,1 +1,1 @@
-Automatic copy of the branch main (tools/mirror.sh) for people who installed the app from this branch. Do not edit here.
+Older preview address of Integration App. The app itself is in the branch main. Installed copies still open trainer/ here, so do not delete this branch. Source of trainer/index.html and trainer/sw.js: tools/preview in main.
