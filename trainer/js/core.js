@@ -13,7 +13,7 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 
 /* ---------- saved progress ---------- */
 const KEY='deutsch-trainer-1';
-const blank=()=>({v:1,q:{},days:{},read:{},ach:{},steps:{},did:{},ex:{},c:'a1',lang:'ua',mode:'auto',rm:'all',pos:0,fix:0,best:0,fact:0,sound:1,w:{},my:[],wf:[],wp:{},wo:{},reps:0,dn:{}});
+const blank=()=>({v:1,q:{},days:{},read:{},ach:{},steps:{},did:{},ex:{},c:'a1',lang:'ua',mode:'auto',rm:'all',pos:0,fix:0,best:0,fact:0,sound:1,w:{},my:[],wf:[],wp:{},wo:{},reps:0,dn:{},lv:[],lvd:0});
 let P={...blank(),...read(KEY,{})};if(!KS.includes(P.c))P.c='a1';
 let fails=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){if(!fails++)toast(t('Не вдалося зберегти прогрес у цьому браузері'),'x')}};
@@ -49,6 +49,12 @@ function buildContent(){
 const of=(k,x)=>B[k].items.filter(i=>i.t===x);
 const word=k=>B[k].c==='lid'?'question':'task';
 const NOT_W=k=>k!=='wb';
+// the levels a learner has chosen to see (P.lv, empty = all). Hidden ones keep their progress. Words follow their level; with only LiD chosen all words stay.
+const SH=()=>{const a=KS.filter(c=>P.lv.includes(c));return a.length?a:KS};
+const wordsOn=i=>{const a=SH();return a.every(c=>c==='lid')||a.includes(['a1','b1','b2'][i])};
+// all chosen levels are finished: the one to offer next
+const nextLv=()=>{const a=SH();if(a.length===KS.length||!a.every(courseDone))return null;const h=KS.filter(c=>!a.includes(c)&&!courseDone(c));return h.find(c=>KS.indexOf(c)>KS.indexOf(a.at(-1)))||h[0]||null};
+const seenTask=i=>B[i.k].c==='w'?wordsOn(SETS[i.t]?.z):SH().includes(B[i.k].c);
 
 /* ---------- progress of one task: s right in a row, l last answer, x still in the mistakes queue, d due date ---------- */
 function mark(it,ok){
@@ -77,13 +83,13 @@ const courseDone=c=>done(c+'a')===B[c+'a'].order.length;
 const know=k=>B[k].items.filter(i=>P.q[i.id]?.l).length;
 const readN=c=>CHAPTERS[c].flat().filter(x=>P.read[c+'-'+x]).length;
 const units=c=>{const p=[[readN(c),CHAPTERS[c].flat().length],[done(c+'a'),B[c+'a'].order.length]];if(c==='lid')p.push([done('lidb'),B.lidb.order.length]);return {p,a:p.reduce((s,x)=>s+x[0],0),n:p.reduce((s,x)=>s+x[1],0)}};
-const due=(c,end=eod())=>Object.keys(P.q).filter(id=>ALL[id]&&P.q[id].x&&P.q[id].d<=end&&(!c||B[ALL[id].k].c===c)).sort((a,b)=>P.q[a].d-P.q[b].d).map(id=>ALL[id]);
-const started=()=>Object.keys(P.q).length>0;
+const due=(c,end=eod())=>Object.keys(P.q).filter(id=>ALL[id]&&P.q[id].x&&P.q[id].d<=end&&(c?B[ALL[id].k].c===c&&(c!=='w'||seenTask(ALL[id])):seenTask(ALL[id]))).sort((a,b)=>P.q[a].d-P.q[b].d).map(id=>ALL[id]);
+const started=()=>Object.keys(P.q).length+Object.keys(P.w).length>0;
 // Days in a row. One day off within any seven days does not break it; today counts only once something is done.
 function streak(){const on=i=>P.days[dkey(daysAgo(i))]>0;let n=0,gap=-9,i=on(0)?0:1;for(;i<5000;i++){if(on(i))n++;else{if(i-gap<7||!on(i+1))break;gap=i}}return n}
 // Tasks for a session: last answered wrong first, then new ones, then the rest.
 function pick(k,x,n){const g=[[],[],[]];for(const i of of(k,x)){const s=P.q[i.id];g[!s?1:s.l?2:0].push(i)}return g.flatMap(shuf).slice(0,n)}
-function checkAch(){for(const [,list] of ACH)for(const [id,n,,,f] of list){if(P.ach[id])continue;const [a,b]=f();if(a>=b){P.ach[id]=Date.now();save();play('ach');toast(t('Нове досягнення: {0}',T(n)),'cup2',()=>go('achievements'))}}}
+function checkAch(quiet){const got=[];if(!quiet&&busyNow())return got;if(!toastOn&&toasts.length)nextToast();for(const [,list] of ACH)for(const [id,n,,,f] of list){if(P.ach[id])continue;const [a,b]=f();if(a>=b){P.ach[id]=Date.now();save();got.push([id,n]);if(!quiet){play('ach');toast(t('Нове досягнення: {0}',T(n)),'cup2',()=>go('achievements'))}}}return got}
 const achN=()=>Object.keys(P.ach).length,achAll=()=>ACH.reduce((a,x)=>a+x[1].length,0);
 
 /* ---------- progress of the two older trainers (same address, so the same storage) ---------- */
@@ -100,8 +106,12 @@ const badge=c=>`<span class="badge" data-c="${c}">${COURSES[c].badge}</span>`;
 const bar=(a,n,wave)=>`<span class="bar${wave?' wave':''}"><i style="width:${n?Math.max(a?4:0,a/n*100):0}%"></i></span>`;
 // One list row: icon or badge, title, small text, arrow
 const row=(o)=>`<${o.href?`a href="${esc(o.href)}" target="_blank" rel="noopener"`:'button'} class="row" ${o.act||''}>${o.icon?ic(o.icon,o.on?'on':''):o.c?badge(o.c):''}<span class="sp"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:''}</span>${ic('next','go')}</${o.href?'a':'button'}>`;
+// one line of a plain list: icon or badge, title, small text, a number at the end
+const li2=o=>`<button class="li" ${o.act||''}>${o.icon?`<span class="lw">${ic(o.icon)}</span>`:badge(o.c)}<span class="sp"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.x||''}${o.v!==undefined?`<span class="v">${o.v}</span>`:''}${ic('next','go')}</button>`;
 const seg=(attr,opts,on,label)=>`<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v,l])=>`<button ${attr}="${v}" aria-pressed="${String(v)===String(on)}">${l}</button>`).join('')}</div>`;
 const table=(h,r,cls='')=>`<div class="tw"><table class="${cls||(h.length<4?'fit':'')}"><thead><tr>${h.map(x=>`<th>${fmt(T(x))}</th>`).join('')}</tr></thead><tbody>${r.map(y=>`<tr>${y.map(x=>`<td>${fmt(T(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 let toasts=[],toastOn=0;
 function toast(text,icon='ok',act){toasts.push([text,icon,act]);if(!toastOn)nextToast()}
-function nextToast(){const x=toasts.shift(),el=$('toast');if(!x){toastOn=0;return}toastOn=1;el.innerHTML=`<button>${ic(x[1])}<span>${esc(x[0])}</span></button>`;el.firstChild.onclick=()=>{el.className='';x[2]&&x[2]()};el.className='on';setTimeout(()=>{el.className='';setTimeout(nextToast,300)},3200)}
+// Achievement notes wait until the exercise is over
+const busyNow=()=>run&&!run.over||C&&view==='words'&&!cardsOver();
+function nextToast(){const i=toasts.findIndex(x=>x[1]!=='cup2'||!busyNow()),x=i<0?0:toasts.splice(i,1)[0],el=$('toast');if(!x){toastOn=0;return}toastOn=1;el.innerHTML=`<button>${ic(x[1])}<span>${esc(x[0])}</span></button>`;el.firstChild.onclick=()=>{el.className='';x[2]&&x[2]()};el.className=x[1]==='cup2'?'on ach':'on';setTimeout(()=>{el.className='';setTimeout(nextToast,300)},3200)}

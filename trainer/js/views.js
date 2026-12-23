@@ -3,55 +3,68 @@ const VIEW={};
 const nameOf=(k,x)=>B[k].topics[x].n,trOf=(k,x)=>B[k].topics[x].tr;
 const note=(tr,cl='')=>tr?`<span class="note ${cl}">${esc(tr)}</span>`:'';
 const chapNote=x=>noteTo(x.n[2],/[а-яіїєґ]/i.test(x.n[0])||P.lang==='en'?T(x.n):T(x.sub));
-const curCourse=()=>cur(P.c+'a')?P.c:KS.find(c=>cur(c+'a'))||P.c;
+const curCourse=()=>{const a=SH();return a.includes(P.c)&&cur(P.c+'a')?P.c:a.find(c=>cur(c+'a'))||(a.includes(P.c)?P.c:a[0])};
 const fact=()=>{const f=FACTS[(P.fact+Math.floor(daysAgo(0)/DAY))%FACTS.length];return `<section class="card fact"><p class="r"><span class="r sp">${ic('spark')}<b class="sm">${t('Цікаві факти та поради')}</b></span><small>${t(f[0])}</small></p><h3>${t(f[1])}</h3><p class="mute sm">${t(f[2])}</p><p class="r wrap"><button class="mini" data-act="fact">${t('Ще одна')}</button>${f[3]?`<a class="sm" href="${f[3]}" ${f[3][0]==='#'?'':'target="_blank" rel="noopener"'}>${t('Дізнатися більше')}</a>`:''}</p></section>`};
 const streakText=()=>{const n=streak();return n<2?t(P.days[dkey()]?'Перший день є!':'Почни сьогодні'):P.lang==='en'?`${n} days in a row`:P.lang==='de'?`${n} Tage in Folge`:pl(n,'day')+' поспіль'};
 // DeepL blocks calls from a static site, so point to its own extension or phone app
 const deepl=()=>{const u=navigator.userAgent,app=/Android/.test(u)?'android':/iPhone|iPad|iPod/.test(u)?'ios':'';
  return row({icon:'book',href:'https://www.deepl.com/en/'+(app?app+'-app':/Firefox/.test(u)?'firefox-extension':'chrome-extension'),n:t(app?'Застосунок DeepL':'Розширення DeepL'),s:t(app?'Безкоштовний. Скопіюй німецький текст і встав його в DeepL.':'Безкоштовне. Виділи німецький текст і натисни значок DeepL.')})};
 const pill=()=>`<span class="pill">${ic('fire')}${streakText()}</span>`;
-function week(){const loc=LANGS.find(l=>l[0]===P.lang)[2];
- return `<section class="card" data-act="achievements"><p class="r wrap"><b class="h2 sp">${t('Твій тиждень')}</b>${pill()}</p><div class="week">${[6,5,4,3,2,1,0].map(i=>{const n=P.days[dkey(daysAgo(i))]||0;return `<div class="${n?'on':''}${i?'':' td'}"><i>${n||'·'}</i><small>${i?new Date(daysAgo(i)).toLocaleDateString(loc,{weekday:'short'}):t('сьог.')}</small></div>`}).join('')}</div></section>`}
+function week(){const loc=LANGS.find(l=>l[0]===P.lang)[2],d=[6,5,4,3,2,1,0].map(i=>P.days[dkey(daysAgo(i))]||0),m=Math.max(...d,1);
+ return `<section class="blk" data-act="achievements"><p class="r wrap"><b class="h2 sp">${t('Твій тиждень')}</b>${pill()}</p><div class="week">${d.map((n,j)=>`<div${j===6?' class="td"':''}><small>${n||''}</small><i style="height:${n/m*100}%"></i><span>${j<6?new Date(daysAgo(6-j)).toLocaleDateString(loc,{weekday:'short'}):t('сьог.')}</span></div>`).join('')}</div></section>`}
 const left=(k,x)=>{const i=info(k,x);return Math.min(10,i.done?i.n:i.n-i.ok)};
 const mins=n=>pl(Math.max(1,Math.round(n*.5)),'min');
 
-const installCard=()=>P.inst||standalone()?'':`<section class="card m"><p class="r">${ic('phone')}<b class="sp">${t('Встановити як додаток')}</b></p><p class="mute sm">${t('Своя іконка, відкривається без браузера і працює без мережі.')}</p><p class="r"><button class="btn dark sp" data-act="install">${t('Встановити')}</button><button class="btn line fix" data-act="noInstall">${t('Не зараз')}</button></p></section>`;
-VIEW.home=()=>{
- const BK=Object.keys(B).filter(NOT_W),total=BK.reduce((a,k)=>a+B[k].items.length,0),known=BK.reduce((a,k)=>a+know(k),0),wd=cardsDue(),n=due().length,c=curCourse(),x=cur(c+'a')||B[c+'a'].order[0];
- const weak=Object.keys(B).flatMap(k=>B[k].order.map(y=>[k,y,info(k,y).bad])).filter(y=>y[2]).sort((a,b)=>b[2]-a[2]).slice(0,3),by=[...KS,'w'].map(k=>[k,due(k).length]).filter(y=>y[1]);
- const old=!P.old&&Object.keys(oldProgress()).length;
- return {tab:'home',h:`${old?`<section class="card"><h3>${t('Знайдено прогрес зі старих тренажерів')}</h3><p class="mute sm">${t('Можна перенести: {0}.',pl(old,'task'))}</p><p class="r"><button class="btn dark" data-act="importOld">${t('Перенести')}</button><button class="btn line" data-act="skipOld">${t('Не треба')}</button></p></section>`:''}
- <section class="hero main m" data-c="${c}"><b class="sm">${t(started()?'Далі за маршрутом':'Перша зупинка')}</b><h1 lang="de">${esc(nameOf(c+'a',x))}</h1>${note(trOf(c+'a',x))}<p class="sm">${t('Попереду {0}, приблизно {1}',pl(left(c+'a',x),word(c+'a')),mins(left(c+'a',x)))}</p><button class="btn light" data-act="topic" data-k="${c}a" data-t="${x}">${t(started()?'Продовжити':'Почати')}</button></section>
- ${installCard()}
- <section class="card route"><p class="tot"><b class="num" data-count="${known}">${known}</b> ${t('з {0} завдань ти вже знаєш',total)}</p>
-  <div id="mapbar"></div><div id="map" role="group" aria-label="${t('Карта маршруту')}"></div></section>
- ${row({c:'w',n:t('Слова'),s:wd?t('На зараз: {0}',pl(wd,'card')):t('Картки з картинками, словник, вправи'),act:'data-go="words"'})}
- <div class="d three four">${KS.map(k=>{const u=units(k).p,y=cur(k+'a'),L=k==='lid'?['Теорія','Суть','Каталог']:['Теорія','Граматика'];return `<section class="card cc" data-c="${k}"><p class="r">${badge(k)}<b class="h2">${COURSES[k].name}</b></p>${u.map((z,i)=>`<p class="mr"><span>${t(L[i])}</span>${bar(z[0],z[1])}<b>${z[0]} / ${z[1]}</b></p>`).join('')}<p class="sm">${y?t('Далі: {0}',esc(nameOf(k+'a',y))):t('Маршрут пройдено!')}</p><p class="r end"><button class="btn sp" data-act="topic" data-k="${k}a" data-t="${y||B[k+'a'].order[0]}">${t('Продовжити')}</button><button class="btn line" data-go="${k}">${t('Розділ')}</button></p></section>`}).join('')}</div>
- <div class="m">${row({icon:'repeat',n:n?t('Помилки на повторення: {0}',n):t('Помилок на сьогодні немає'),s:n?by.map(([k,y])=>COURSES[k].badge+': '+y).join(', '):t('Колія вільна, можна їхати далі.'),act:'data-go="mistakes"'})}</div>
- <div class="m">${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}</div>
+// the line of the current course: the last topic, the current one and what comes next
+function tripLine(k,x,over){const o=B[k].order,i=o.indexOf(x);
+ return `<div class="ln${i?'':' first'}${over||i===o.length-1?' last':''}" aria-hidden="true">${[-1,0,1,2].map(d=>o[i+d]?`<span class="s${d+1}"><i></i><small lang="${d?'de':''}">${d?esc(nameOf(k,o[i+d])):t(over?'Кінцева':'Ти тут')}</small></span>`:'').join('')}</div>`}
+function trip(){const c=curCourse(),k=c+'a',x=cur(k),nx=nextLv();
+ if(!x){const l=B[k].order.at(-1);return `<section class="trip" data-c="${c}"><span class="k">${COURSES[c].name}</span><h1>${t('Маршрут пройдено!')}</h1><p>${t(nx?'Можна їхати далі: наступний рівень зараз прихований.':'Усі теми позаду. Повторюй помилки й слова, щоб не забути.')}</p>${tripLine(k,l,1)}${nx?`<button class="btn" data-act="showLevel" data-c="${nx}">${t('Показати: {0}',COURSES[nx].name)}</button>`:`<button class="btn" data-go="mistakes">${t('До помилок')}</button>`}</section>`}
+ const tr=trOf(k,x),n=left(k,x);
+ return `<section class="trip" data-c="${c}"><span class="k">${t(started()?'Далі за маршрутом':'Перша зупинка')}, ${COURSES[c].name}</span><h1 lang="de">${esc(nameOf(k,x))}</h1><p>${tr?esc(tr)+'<br>':''}${t('{0}, приблизно {1}',pl(n,word(k)),mins(n))}</p>${tripLine(k,x)}<button class="btn" data-act="topic" data-k="${k}" data-t="${x}">${t(started()?'Продовжити':'Почати')}</button></section>`}
+const oldCard=()=>{const old=!P.old&&Object.keys(oldProgress()).length;return old?`<section class="card"><h3>${t('Знайдено прогрес зі старих тренажерів')}</h3><p class="mute sm">${t('Можна перенести: {0}.',pl(old,'task'))}</p><p class="r"><button class="btn dark" data-act="importOld">${t('Перенести')}</button><button class="btn line" data-act="skipOld">${t('Не треба')}</button></p></section>`:''};
+// first visit: which levels to show
+let picked=null;
+function chooser(){if(!picked)picked=new Set(P.old?[]:Object.keys(oldProgress()).map(id=>B[ALL[id].k].c).filter(c=>KS.includes(c)));
+ return {tab:'home',h:`${oldCard()}<section class="pick"><h1>${t('Що ти зараз вчиш?')}</h1><p class="mute">${t('Можна вибрати кілька. Решту сховаємо, щоб не заважала. Змінити вибір можна будь-коли в налаштуваннях.')}</p>
+ <div class="list">${KS.map(c=>`<button class="li" role="checkbox" aria-checked="${picked.has(c)}" data-act="pickLevel" data-c="${c}">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t(COURSES[c].about)}</small></span><span class="tk-b">${ic('ok')}</span></button>`).join('')}</div>
+ <button class="btn dark wide" data-act="pickDone" ${picked.size?'':'disabled'}>${t('Готово')}</button><button class="lk" data-act="pickAll">${t('Показати все')}</button></section>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`}}
+VIEW.home=()=>{if(!P.lvd&&!started())return chooser();
+ const a=SH(),BK=Object.keys(B).filter(k=>NOT_W(k)&&a.includes(B[k].c)),total=BK.reduce((s,k)=>s+B[k].items.length,0),known=BK.reduce((s,k)=>s+know(k),0),wd=cardsDue(),n=due().length;
+ const weak=Object.keys(B).filter(k=>B[k].c==='w'||a.includes(B[k].c)).flatMap(k=>B[k].order.filter(y=>k!=='wb'||wordsOn(SETS[y].z)).map(y=>[k,y,info(k,y).bad])).filter(y=>y[2]).sort((p,q)=>q[2]-p[2]).slice(0,3),by=[...a,'w'].map(k=>[k,due(k).length]).filter(y=>y[1]);
+ return {tab:'home',tint:1,tc:curCourse(),h:`${trip()}${oldCard()}
+ <div class="list two">${li2({icon:'word',n:t('Слова'),s:t(wd?'Повторити сьогодні':'Картки з картинками, словник, вправи'),v:wd||undefined,act:'data-go="words"'})}${li2({icon:'repeat',n:t(n?'Помилки на повторення':'Помилок на сьогодні немає'),s:n?by.map(([k,y])=>COURSES[k].badge+': '+y).join(', '):t('Колія вільна, можна їхати далі.'),v:n||undefined,act:'data-go="mistakes"'})}</div>
+ <section class="route"><p class="tot"><b class="num">${known}</b> ${t('з {0} завдань ти вже знаєш',total)}</p><div id="mapbar"></div><div id="map" role="group" aria-label="${t('Карта маршруту')}"></div></section>
+ <div class="list d crs">${a.map(k=>{const y=cur(k+'a'),[p,q]=units(k).p[1];return li2({c:k,n:COURSES[k].name,s:y?t('Далі: {0}',esc(nameOf(k+'a',y))):t('Маршрут пройдено!'),x:`<span class="cb" data-c="${k}">${bar(p,q)}</span>`,v:`${p} / ${q}`,act:`data-go="${k}"`})}).join('')}</div>
+ <div class="three b3">${week()}<section class="blk d"><b class="h2">${t('Слабкі місця')}</b>${weak.length?`<div class="list">${weak.map(([k,y,z])=>li2({c:B[k].c,n:esc(nameOf(k,y)),s:note(trOf(k,y))+pl(z,'mistake'),act:`data-act="topic" data-k="${k}" data-t="${y}"`})).join('')}</div>`:`<p class="mute sm">${t('Поки що немає помилок.')}</p>`}</section>
+ <section class="blk d" data-act="achievements"><b class="h2">${t('Досягнення')}</b><p class="mute sm">${t('{0} з {1} отримано',achN(),achAll())}</p><p class="medals">${ACH.flatMap(a=>a[1]).filter(a=>P.ach[a[0]]).slice(-5).map(a=>`<span class="medal got">${ic(a[3])}</span>`).join('')||`<span class="medal">${ic('flag')}</span>`}</p></section></div>
  <div class="m">${fact()}</div>
- <div class="three b3">${week()}<section class="card d"><b class="h2">${t('Слабкі місця')}</b>${weak.length?weak.map(([k,y,z])=>row({c:B[k].c,n:esc(nameOf(k,y)),s:note(trOf(k,y))+pl(z,'mistake'),act:`data-act="topic" data-k="${k}" data-t="${y}"`})).join(''):`<p class="mute sm">${t('Поки що немає помилок.')}</p>`}</section>
- <section class="card d" data-act="achievements"><b class="h2">${t('Досягнення')}</b><p class="mute sm">${t('{0} з {1} отримано',achN(),achAll())}</p><p class="medals">${ACH.flatMap(a=>a[1]).filter(a=>P.ach[a[0]]).slice(-5).map(a=>`<span class="medal got">${ic(a[3])}</span>`).join('')||`<span class="medal">${ic('flag')}</span>`}</p></section></div>`}};
+ <div class="list m">${li2({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${P.inst||standalone()?'':li2({icon:'phone',n:t('Встановити як додаток'),s:t('Своя іконка, відкривається без браузера і працює без мережі.'),act:'data-act="install"'})}</div>`}};
 
 /* ---------- route map: the whole route, or one section up close (address #home/b1). The same line and stations move between both ---------- */
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 let mapFrame=0,mapNow='';
 // the map is computed in design pixels; on large screens the root font size enlarges them
 const unit=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)/16,rem=x=>x/16+'rem';
 const mapHint=c=>c?`<div class="r wrap mapbar"><button class="mini r" data-go="home">${ic('back')}${t('Вся карта')}</button><span class="r sp">${badge(c)}<b class="h2 sp">${esc(COURSES[c].name)}</b></span></div><p class="r"><span class="mute sm sp">${t('Натисни на тему, щоб почати.')}</span><button class="mini" data-go="${c}">${t('Відкрити розділ')}</button></p>`:`<p class="mute sm">${t('Натисни на розділ, щоб наблизити його й побачити теми.')}</p>`;
-// where the sections lie on the whole map, as parts of its width and height
+// where the sections lie on the whole map, as parts of its width and height; B1 and LiD run side by side, the rest in one line
 const PLACE={a1:[.03,.33,.5],b1:[.47,.67,.26],lid:[.47,.67,.78],b2:[.8,.97,.5]};
+function places(){const a=SH(),cols=[['a1'],['b1','lid'],['b2']].map(x=>x.filter(c=>a.includes(c))).filter(x=>x.length),pair=cols.some(x=>x[1]),n=cols.length,P1={};
+ if(a.length===KS.length)return {cols,pair,hubs:[.4,.735],P:PLACE};
+ const X=n===1?pair?[[.26,.74]]:[[.04,.96]]:n===2?[[.04,.4],[.6,.96]]:[[.03,.29],[.37,.63],[.71,.97]],hubs=n===1?pair?[.1,.9]:[]:n===2?[.5]:[.33,.67];
+ cols.forEach((x,i)=>x.forEach((c,j)=>P1[c]=[...X[i],x[1]?[.26,.78][j]:pair?.5:.62]));return {cols,pair,hubs,P:P1}}
 // a line through points; k marks a corner that is rounded
 const mapPath=a=>a.map((q,i)=>{if(!i)return `M${q.x} ${q.y}`;if(!q.k||!a[i+1])return `L${q.x} ${q.y}`;const at=n=>{const dx=n.x-q.x,dy=n.y-q.y,l=Math.hypot(dx,dy)||1,r=Math.min(16,l/2);return `${q.x+dx/l*r} ${q.y+dy/l*r}`};return `L${at(a[i-1])}Q${q.x} ${q.y} ${at(a[i+1])}`}).join('');
-function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;cancelAnimationFrame(mapFrame);if(!KS.includes(z))z='';
- const S0=unit(),w=el.offsetWidth/S0,big=w>=700,H=big?250:214,h1=w*.4,h2=w*.735,c=z||from||'';
+function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;cancelAnimationFrame(mapFrame);if(!SH().includes(z))z='';if(from&&!SH().includes(from))from='';
+ const S0=unit(),w=el.offsetWidth/S0,big=w>=700,G=places(),PL=G.P,KV=SH(),H=G.pair?big?250:214:big?150:128,c=z||from||'';
  // whole map: one line and small stops per section
- const pts=k=>{const [x0,x1,y]=PLACE[k],o=B[k+'a'].order;return o.map((x,i)=>({x:w*(x0+(x1-x0)*i/(o.length-1)),y:H*y,t:x}))};
+ const pts=k=>{const [x0,x1,y]=PL[k],o=B[k+'a'].order;return o.map((x,i)=>({x:w*(x0+(x1-x0)*i/(o.length-1)),y:H*y,t:x}))};
  const upTo=k=>{const n=B[k+'a'].order.indexOf(cur(k+'a'));return n<0?B[k+'a'].order.length-1:n};
  const link=(x0,y0,x1,y1,k)=>{const m=(x0+x1)/2;return `<path d="M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}" stroke="var(--${k}t)"/>`};
- const [ya,yb,yl]=[H*.5,H*.26,H*.78];
  const whole=k=>{const a=pts(k),u=upTo(k);return `<g data-sec="${k}"><path d="M${a[0].x} ${a[0].y}H${a.at(-1).x}" stroke="var(--${k}t)"/>${u?`<path class="dr" pathLength="1" d="M${a[0].x} ${a[0].y}H${a[u].x}" stroke="var(--${k})"/>`:''}${a.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="${i===u?(big?8:5.5):big?3.5:1.6}" ${i===u?`stroke="var(--${k})" stroke-width="${big?5:4}"`:''} fill="var(--up)"/>`).join('')}</g>`};
- const all=link(w*.33,ya,h1,ya,'a1')+link(h1,ya,w*.47,yb,'b1')+link(h1,ya,w*.47,yl,'lid')+link(w*.67,yb,h2,ya,'b1')+link(w*.67,yl,h2,ya,'lid')+link(h2,ya,w*.8,ya,'b2')+KS.map(whole).join('')+[h1,h2].map(x=>`<circle cx="${x}" cy="${ya}" r="${big?11:8}" fill="var(--up)" stroke="var(--ink)" stroke-width="4"/>`).join('');
- const secs=KS.map(k=>{const [x0,x1,y]=PLACE[k],n=B[k+'a'].order.length,bw=Math.max(w*(x1-x0)+(big?40:16),big?190:92),x=Math.min(Math.max(w*(x0+x1)/2-bw/2,0),w-bw);return `<button class="mb" data-c="${k}" data-go="home" data-a="${k}" style="left:${rem(x)};top:${rem(H*y-48)};width:${rem(bw)}" aria-label="${esc(t('Наблизити: {0}',COURSES[k].name))}"><span class="r">${badge(k)}${big?`<b class="sm">${esc(COURSES[k].name)}</b>`:''}<small>${done(k+'a')} / ${n}</small></span></button>`}).join('');
+ const mid=H*(G.pair?.5:.62),joins=G.hubs.map((h,i)=>{const L=G.cols.length===1?i?G.cols[0]:[]:G.cols[i],R=G.cols.length===1?i?[]:G.cols[0]:G.cols[i+1];return L.map(k=>link(w*PL[k][1],H*PL[k][2],w*h,mid,k)).join('')+R.map(k=>link(w*h,mid,w*PL[k][0],H*PL[k][2],k)).join('')}).join('');
+ const all=joins+KV.map(whole).join('')+G.hubs.map(x=>`<circle cx="${w*x}" cy="${mid}" r="${big?11:8}" fill="var(--up)" stroke="var(--ink)" stroke-width="4"/>`).join('');
+ const secs=KV.map(k=>{const [x0,x1,y]=PL[k],low=k==='lid'&&G.pair&&(!big||w<900),n=B[k+'a'].order.length,bw=Math.max(w*(x1-x0)+(big?40:16),big?(k==='lid'?260:190):92),x=Math.min(Math.max(w*(x0+x1)/2-bw/2,0),w-bw);return `<button class="mb${low?' low':''}" data-c="${k}" data-go="home" data-a="${k}" style="left:${rem(x)};top:${rem(H*y-(low?20:48))};width:${rem(bw)}" aria-description="${esc(t('Наблизити: {0}',COURSES[k].name))}"><span class="r">${badge(k)}${big?`<b class="sm">${esc(COURSES[k].name)}</b>`:''}<small>${done(k+'a')} / ${n}</small></span></button>`}).join('');
  // one section up close: rows of stations, the line turns at the edge like a serpentine
  let S=[],P1=[],h=H,lab='';if(c){const a=pts(c),cols=w<420?3:w<700?4:w<960?5:6,cw=(w-20)/cols,rh=big?122:108,u=upTo(c),start={};let i=0;for(const s of STEPS[c]){start[i]=s.map;i+=s.t.length}
   a.forEach((q,i)=>{const r=Math.floor(i/cols),j=i%cols,X=10+cw*(r%2?cols-1-j:j)+cw/2,Y=40+r*rh;S.push({...q,X,Y,i});P1.push(S.at(-1));
@@ -60,7 +73,7 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
   lab=S.map(q=>{const d=info(c+'a',q.t).done;return `<button class="mst${d?' ok':q.i===u?' now':''}" data-act="station" data-k="${c}a" data-t="${q.t}" style="left:${rem(q.X-cw/2+5)};top:${rem(q.Y-34)};width:${rem(cw-10)};animation-delay:${q.i*8}ms"><i>${start[q.i]?t(start[q.i]):''}</i><b lang="de">${esc(nameOf(c+'a',q.t))}</b>${big?note(trOf(c+'a',q.t)):''}</button>`}).join('')}
  el.dataset.c=c;el.classList.toggle('near',!!z);$('mapbar').innerHTML=mapHint(z);
  el.innerHTML=`<svg width="${w*S0}" height="${Math.max(h,H)*S0}" viewBox="0 0 ${w} ${Math.max(h,H)}" aria-hidden="true"><g id="mAll">${all}</g>${c?`<g id="mOne"><path stroke="var(--${c}t)"/><path stroke="var(--${c})"/>${S.map(q=>`<circle stroke="var(--${c})" fill="var(--${info(c+'a',q.t).done?c+'f':'up'})"/>`).join('')}${S.map((q,i)=>`<text x="${q.X}" y="${q.Y+4.5}" text-anchor="middle" fill="var(--${info(c+'a',q.t).done?c+'o':'ink'})">${i+1}</text>`).join('')}</g>`:''}</svg><div class="msecs">${secs}</div><div class="msts" ${z?'':'hidden'}>${lab}</div>`;
- const A=$('mAll'),O=$('mOne'),sec=el.querySelector('.msecs'),sts=el.querySelector('.msts'),fx=c?w*(PLACE[c][0]+PLACE[c][1])/2:0,fy=c?H*PLACE[c][2]:0,u=c?upTo(c):0;
+ const A=$('mAll'),O=$('mOne'),sec=el.querySelector('.msecs'),sts=el.querySelector('.msts'),fx=c?w*(PL[c][0]+PL[c][1])/2:0,fy=c?H*PL[c][2]:0,u=c?upTo(c):0;
  // p: 0 is the whole map, 1 is the section up close
  const show=p=>{el.style.height=rem(H+(h-H)*p);const tr=u=>`translate(${(w/2-fx)*p*u}px,${(h/2-fy)*p*.4*u}px) scale(${1+p*2.4})`;
   A.style.transformOrigin=`${fx}px ${fy}px`;sec.style.transformOrigin=`${fx*S0}px ${fy*S0}px`;A.style.transform=tr(1);sec.style.transform=tr(S0);A.style.opacity=sec.style.opacity=Math.max(0,1-p*1.9);sec.style.visibility=p>.5?'hidden':'';
@@ -68,10 +81,10 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
   const [a,b,...x]=O.children,r=x.slice(0,S.length);x.slice(S.length).forEach(n=>n.style.opacity=Math.max(0,p*5-4));a.setAttribute('d',mapPath(L));b.setAttribute('d',mapPath(L.slice(0,P1.indexOf(S[u])+1)));
   r.forEach((n,i)=>{const q=at(S[i]);n.setAttribute('cx',q.x);n.setAttribute('cy',q.y);n.setAttribute('r',(big?3.5:1.6)+((i===u?15:12)-(big?3.5:1.6))*p);n.setAttribute('stroke-width',(i===u?5:2.5)*p)})};
  const still=from===undefined||matchMedia('(prefers-reduced-motion:reduce)').matches;mapNow=z;if(still){show(z?1:0);return}
- const t0=performance.now(),ms=560;sts.hidden=true;show(z?0:1);
+ const t0=performance.now(),ms=400;sts.hidden=true;show(z?0:1);
  const step=n=>{const x=Math.min(1,Math.max(0,(n-t0)/ms)),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;show(z?e:1-e);if(x<1)mapFrame=requestAnimationFrame(step);else sts.hidden=!z};mapFrame=requestAnimationFrame(step)}
 // follows the address: from the whole map to a section, back, or from one section to another
-function zoomMap(z){if(!KS.includes(z))z='';if(z===mapNow)return;if(z){P.c=z;save()}drawMap(z,z?'':mapNow);document.querySelector('.route').scrollIntoView({block:z?'start':'nearest',behavior:'smooth'});(z?document.querySelector('#mapbar button'):$('map').querySelector(`[data-a="${$('map').dataset.c}"]`))?.focus({preventScroll:true})}
+function zoomMap(z){if(!SH().includes(z))z='';if(z===mapNow)return;if(z){P.c=z;save()}drawMap(z,z?'':mapNow);document.querySelector('.route').scrollIntoView({block:z?'start':'nearest',behavior:smooth()});(z?document.querySelector('#mapbar button'):$('map').querySelector(`[data-a="${$('map').dataset.c}"]`))?.focus({preventScroll:true})}
 
 /* ---------- course: theory, practice, reference ---------- */
 const PART={};
@@ -83,7 +96,7 @@ for(const c of KS)VIEW[c]=a=>{
  const parts=[['theory',t('Теорія')],['practice',t('Практика')]];if(c!=='lid')parts.push(['ref',t('Довідник')]);parts.push(['prep',t('Іспит')]);
  const p=PART[c]=parts.some(x=>x[0]===a)?a:PART[c]||'practice',C=COURSES[c],n=CHAPTERS[c].flat().length;
  const about=p==='theory'?t('Розділів: {0}, прочитано: {1}.',n,readN(c)):p==='ref'?t('Усі таблиці рівня в одному місці.'):p==='prep'?t('Етапи іспиту, поради і готові фрази.'):t(C.about);
- return {tab:c,c,h:`<section class="hero"><h1>${C.name}</h1><p class="sm">${about}</p></section>${seg(`data-go="${c}" data-a`,parts,p,C.name)}<div class="part">${{theory:theoryList,practice,ref:reference,prep:prepList}[p](c)}</div>`}};
+ return {tab:c,c,tint:1,h:`<section class="hero"><h1>${C.name}</h1><p class="sm">${about}</p></section>${SH().includes(c)?'':`<div class="card r wrap"><span class="sp"><b>${t('Цей рівень прихований')}</b><small>${t('У меню й на карті його зараз не видно.')}</small></span><button class="btn line fix" data-act="showLevel" data-c="${c}">${t('Показати')}</button></div>`}${seg(`data-go="${c}" data-a`,parts,p,C.name)}<div class="part">${{theory:theoryList,practice,ref:reference,prep:prepList}[p](c)}</div>`}};
 const examRow=c=>row({icon:'clock',n:t(COURSES[c].exam),s:P.ex[c]?t('Останній результат: {0} з {1}',P.ex[c].g,P.ex[c].n):t(c==='lid'?'33 питання, 60 хвилин, без перекладу':'20 завдань, пояснення в кінці'),act:`data-act="exam" data-c="${c}"`});
 // exam preparation: list of pages, then a page with one fold-out per stage or case
 const prepList=c=>`<div class="rows">${PREP[c].map(x=>row({icon:x.icon,n:T(x.n),s:T(x.s),act:`data-go="prep" data-a="${c}/${x.id}"`})).join('')}</div><p class="stepn">${t('Перевір себе')}</p>${examRow(c)}`;
@@ -141,16 +154,16 @@ VIEW.prep=a=>{const [c,id]=a.split('/'),L=PREP[c],x=L&&L.find(y=>y.id===id);if(!
 
 /* ---------- catalogue of the official questions, answers ---------- */
 const catalogue=()=>{const c='lid',k='lidb',b=B[k],now=cur(k);
- return {tab:c,c,back:'lid/practice',title:t(COURSES[c].words),h:`<section class="hero"><h1>${t(COURSES[c].words)}</h1><p class="sm">${t('Впевнено {0} з {1} тем',done(k),b.order.length)}</p></section>${reference().replaceAll(t('Шукати форму або правило'),t('Шукати питання: слово або номер'))}${row({icon:'next',n:t('По порядку з №{0}',esc(LID.o[P.pos%LID.o.length].n)),s:t('20 питань поспіль, як у переліку'),act:'data-act="seq"'})}
+ return {tab:c,c,back:'lid/practice',tint:1,title:t(COURSES[c].words),h:`<section class="hero"><h1>${t(COURSES[c].words)}</h1><p class="sm">${t('Впевнено {0} з {1} тем',done(k),b.order.length)}</p></section>${reference().replaceAll(t('Шукати форму або правило'),t('Шукати питання: слово або номер'))}${row({icon:'next',n:t('По порядку з №{0}',esc(LID.o[P.pos%LID.o.length].n)),s:t('20 питань поспіль, як у переліку'),act:'data-act="seq"'})}
  ${b.zones.map(z=>`<p class="stepn">${t(z.n)}</p>${stations(k,z.t,now)}`).join('')}<p class="mute sm">${t('300 загальних питань і 10 про Баден-Вюртемберг, редакція BAMF від 07.05.2025.')}</p>`}};
 VIEW.answers=a=>{const [k,x]=a.split('/');if(!B[k]?.topics[x])return VIEW.lid();
  return {tab:'lid',c:'lid',back:k==='lidb'?'words/lid':'lid/practice',title:t('Питання з відповідями'),h:`<article class="art"><h1 lang="de">${esc(nameOf(k,x))}</h1>${note(trOf(k,x),'mute')}<section class="card"><ul class="qa">${of(k,x).map(i=>i.num?catRow(i):`<li><p lang="de"><b>${esc(i.de)}</b></p>${i.tr?`<p class="mute sm">${esc(i.tr)}</p>`:''}<p class="good" lang="de">${esc(i.o[0].t)}</p><p class="sm">${esc(i.why)}</p></li>`).join('')}</ul></section><button class="btn wide" data-act="topic" data-k="${k}" data-t="${x}">${t('Тренувати цю тему')}</button></article>`}};
 
 /* ---------- mistakes ---------- */
-VIEW.mistakes=()=>{const m=COURSES[P.rm]?P.rm:'all',f=m==='all'?null:m,d=due(f),n=Math.min(15,d.length),g={};for(const i of d){const x=i.k+'|'+i.t;g[x]=(g[x]||0)+1}
- const later=Object.keys(P.q).filter(id=>P.q[id].x&&ALL[id]&&P.q[id].d>eod()&&(!f||B[ALL[id].k].c===f)).length;
- return {tab:'mistakes',title:t('Помилки'),h:`<div class="modes" role="group" aria-label="${t('Помилки')}">${[...KS.map(c=>[c,t('Лише '+COURSES[c].badge)]),['w',t('Лише слова')],['all',t('Усе разом')]].map(([k,l])=>`<button data-rm="${k}" ${COURSES[k]?`data-c="${k}"`:''} aria-pressed="${m===k}"><b>${due(COURSES[k]?k:null).length}</b><small>${l}</small></button>`).join('')}</div>
- <section class="card" ${f?`data-c="${f}"`:''}><h2>${n?f?t('{0}, лише {1}',pl(n,'task'),COURSES[f].name):t('{0} з усіх розділів упереміш',pl(n,'task')):t('На сьогодні все виправлено')}</h2><p class="mute sm">${t('Помилка повертається через 1, 3 і 7 днів, а потім зникає з черги.')}${later?' '+t('Пізніше повернуться: {0}.',later):''}</p>${n?`<button class="btn ${f?'':'dark'} wide" data-act="review" data-f="${m}">${t('Почати, приблизно {0}',mins(n))}</button>`:''}</section>
+VIEW.mistakes=()=>{const m=SH().includes(P.rm)||P.rm==='w'?P.rm:'all',f=m==='all'?null:m,d=due(f),n=Math.min(15,d.length),g={};for(const i of d){const x=i.k+'|'+i.t;g[x]=(g[x]||0)+1}
+ const later=Object.keys(P.q).filter(id=>P.q[id].x&&ALL[id]&&P.q[id].d>eod()&&(!f||B[ALL[id].k].c===f)&&seenTask(ALL[id])).length;
+ return {tab:'mistakes',title:t('Помилки'),h:`<section class="act" ${f?`data-c="${f}"`:''}><h1>${n?f?t('{0}, лише {1}',pl(n,'task'),COURSES[f].name):t('{0} з усіх розділів упереміш',pl(n,'task')):t('На сьогодні все виправлено')}</h1><p class="mute">${t('Помилка повертається через 1, 3 і 7 днів, а потім зникає з черги.')}${later?' '+t('Пізніше повернуться: {0}.',later):''}</p>${n?`<button class="btn ${f?'':'dark'} wide" data-act="review" data-f="${m}">${t('Почати, приблизно {0}',mins(n))}</button>`:''}</section>
+ <div class="modes" role="group" aria-label="${t('Помилки')}">${[['all',t('Усе разом')],...SH().map(c=>[c,t('Лише '+COURSES[c].badge)]),['w',t('Лише слова')]].map(([k,l])=>`<button data-rm="${k}" ${COURSES[k]?`data-c="${k}"`:''} aria-pressed="${m===k}"><b>${due(COURSES[k]?k:null).length}</b><small>${l}</small></button>`).join('')}</div>
  ${d.length?`<h2>${t('Де саме помилки')}</h2><div class="rows">${Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([x,z])=>{const [k,y]=x.split('|');return row({c:B[k].c,n:esc(nameOf(k,y)),s:note(trOf(k,y))+pl(z,'mistake'),act:`data-act="reviewTopic" data-k="${k}" data-t="${y}"`})}).join('')}</div>`:''}`}};
 
 /* ---------- step completed ---------- */
@@ -173,6 +186,8 @@ VIEW.tools=()=>({tab:'home',back:'home',title:t('Корисності'),h:`<sect
 const switcher=(act,on,label)=>`<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" aria-label="${esc(label)}"><i></i></button>`;
 VIEW.settings=()=>({tab:'home',back:'home',title:t('Налаштування'),h:`<h2>${t('Мова інтерфейсу й підказок')}</h2>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}<p class="mute sm">${t('Німецькі завдання й приклади лишаються німецькою.')}</p>
  <h2>${t('Вигляд')}</h2>${seg('data-mode',[['auto',t('Як у системі')],['light',t('Світла')],['dark',t('Темна')]],P.mode,t('Вигляд'))}<div class="d"><div class="part"><p class="stepn">${t('Розмір інтерфейсу')}</p>${seg('data-z',[[.9,t('Менший')],[1,t('Авто')],[1.15,t('Більший')],[1.3,t('Найбільший')]],P.z||1,t('Розмір інтерфейсу'))}<p class="mute sm">${t('Авто підлаштовується під розмір вікна.')}</p></div></div>
+ <h2 id="levels">${t('Мої рівні')}</h2><p class="mute sm">${t('Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.')}</p><div class="list">${KS.map(c=>`<div class="li">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t('Пройдено тем: {0} з {1}',done(c+'a'),B[c+'a'].order.length)}</small></span><button class="sw" role="switch" data-c="${c}" aria-checked="${SH().includes(c)}" data-act="level" aria-label="${esc(COURSES[c].name)}"><i></i></button></div>`).join('')}</div>
+ <h2>${t('Навчання')}</h2>
  ${P.lang==='de'?'':`<div class="card r"><span class="sp"><b>${t('Одразу показувати переклад')}</b><small>${t('Інакше він захований під «Підказка».')}</small></span>${switcher('hintAlways',P.hint,t('Одразу показувати переклад'))}</div>`}
  <div class="card r"><span class="sp"><b>${t('Звуки')}</b><small>${t('Після відповіді, наприкінці вправи і для досягнень.')}</small></span>${switcher('sound',P.sound,t('Звуки'))}</div>
  <h2>${t('Застосунок')}</h2>${row({icon:'phone',n:t('Встановити як додаток'),s:t(standalone()?'Уже встановлено':'Відкривається без браузера і працює без мережі'),act:'data-act="install"'})}

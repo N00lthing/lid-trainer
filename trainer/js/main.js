@@ -3,23 +3,25 @@ let view='home',arg='';
 const D=$('dlg');
 function ask(h,cls=''){D.className=cls;D.innerHTML=h;D.dataset.c=run?.c||P.c;if(!D.open)D.showModal()}
 const isDark=()=>P.mode==='dark'||P.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
-function theme(){const d=isDark();document.documentElement.style.setProperty('--z',P.z||1);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#17191c':'#e2e1dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
-function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${COURSES[k]?`data-c="${k}"`:''} ${v.tab===k?'aria-current="page"':''} aria-label="${l}">${i}<span class="sh">${s}</span><span class="lg">${l}</span>${k==='mistakes'&&n?`<i class="n">${n}</i>`:''}</button>`;
- $('tabs').innerHTML=T1('home',ic('home'),t('Головна'),t('Головна'))+KS.map(c=>T1(c,badge(c),t(COURSES[c].tab),t(COURSES[c].side))).join('')+T1('words',ic('word'),t('Слова'),t('Слова'))+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'));
+function theme(){const d=isDark();document.documentElement.style.setProperty('--z',P.z||1);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=innerWidth<900?getComputedStyle(document.querySelector('.top')).backgroundColor:d?'#17191c':'#e2e1dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
+function shell(v){const n=due().length,T1=(k,i,s,l)=>`<button data-go="${k}" ${COURSES[k]?`data-c="${k}"`:''} ${v.tab===k&&!['tools','achievements','settings'].includes(view)?'aria-current="page"':''}>${i}<span class="sh">${s}</span><span class="lg">${l}</span>${k==='mistakes'&&n?`<i class="n">${n}</i>`:''}</button>`;
+ $('tabs').innerHTML=T1('home',ic('home'),t('Головна'),t('Головна'))+SH().map(c=>T1(c,badge(c),t(COURSES[c].tab),t(COURSES[c].side))).join('')+T1('words',ic('word'),t('Слова'),t('Слова'))+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'));$('tabs').style.setProperty('--n',SH().length+3);$('tabs').setAttribute('aria-label',t('Розділи'));$('extra').setAttribute('aria-label',t('Ще'));
 ;{const b=$('tabs').querySelector('[data-go=words]'),k=cardsDue();b.dataset.c='w';if(k)b.insertAdjacentHTML('beforeend',`<i class="n">${k>99?'99+':k}</i>`)}
  $('extra').innerHTML=[['tools','link','Корисності'],['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('')+(standalone()?'':`<button data-act="install">${ic('phone')}<span class="lg">${t('Встановити як додаток')}</span></button>`);
  $('sideFact').innerHTML=fact();$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
- $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
-let now={};
-function render(keep){now=VIEW[view](arg);const M=$('main');if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
- if(!keep){M.classList.remove('in');void M.offsetWidth;M.classList.add('in');scrollTo(0,0)}
+ $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);document.body.classList.toggle('tint',!!v.tint);const h=document.querySelector('.top'),c=v.tc||v.c;if(v.tint&&c)h.dataset.c=c;else delete h.dataset.c;theme()}
+// a view slides in only the first time it is opened, questions never do
+let now={};const met=new Set();
+function render(keep){now=VIEW[view](arg);const M=$('main');if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
+ if(!keep){M.classList.remove('in');if(!now.quiz&&!met.has(view)){met.add(view);void M.offsetWidth;M.classList.add('in')}scrollTo(0,0)}
+ if(!M.querySelector('h1'))M.insertAdjacentHTML('afterbegin',`<h1 class="vh">${esc(now.title||'Integration App')}</h1>`);
  if(view==='home')drawMap();if($('res'))search();if(now.after)now.after()}
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
  if(v==='session'&&!run){history.replaceState(null,'','#home');return route()}
- if(v!=='session'&&run){clearInterval(tick);run=null}
- leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view){P.c=view;save()}render()}
+ if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
+ leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
 addEventListener('hashchange',route);
 
 const stepTopics=(c,i)=>i===''?B[c+'a'].order:STEPS[c][i].t;
@@ -31,7 +33,7 @@ let installEvent=null;addEventListener('beforeinstallprompt',e=>{e.preventDefaul
 addEventListener('appinstalled',()=>{P.inst=1;save();toast(t('Додаток встановлено'));if(view!=='session')render(1)});
 const ACT={
  back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
-  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c==='lid'?'b1':P.c}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
+  ${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c!=='lid'&&SH().includes(P.c)?P.c:SH().find(c=>c!=='lid')||'b1'}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
   <div class="card r"><span class="sp"><b>${t('Темна тема')}</b><small>${t('Легше для очей увечері')}</small></span>${switcher('dark',isDark(),t('Темна тема'))}</div><span class="grow"></span>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`,'drawer')},
  shut(){D.close()},dark(){P.mode=isDark()?'light':'dark';save();theme();if(D.open)D.querySelector('[data-act=dark]').setAttribute('aria-checked',isDark())},
  logo(){const n=Date.now();taps.n=n-taps.t<900?taps.n+1:1;taps.t=n;document.querySelectorAll('.lg-b .logo').forEach(e=>{e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop')});if(taps.n>=7){P.logo=1;save();if(D.open)D.close();checkAch()}},
@@ -45,13 +47,13 @@ const ACT={
  wrong(d){if(D.open)D.close();const xs=d.t.split(',');start(shuf(wrong(d.k,xs)).slice(0,20),{k:d.k,...(xs.length===1?{t:xs[0]}:{})})},
  again(){start(shuf(run.miss.map(q=>q.it)),{k:run.k,t:run.t,tab:run.tab,ret:run.ret})},
  topic(d){if(D.open)D.close();start(pick(d.k,d.t,10),{k:d.k,t:d.t})},
- review(d){if(COURSES[d.f]){start(due(d.f).slice(0,15),{tab:'mistakes'});return}const g=[...KS,'w'].map(c=>due(c)),o=[];for(let i=0;o.length<15&&g.some(x=>x[i]);i++)for(const x of g)if(x[i]&&o.length<15)o.push(x[i]);start(shuf(o),{tab:'mistakes'})},
+ review(d){if(COURSES[d.f]){start(due(d.f).slice(0,15),{tab:'mistakes'});return}const g=[...SH(),'w'].map(c=>due(c)),o=[];for(let i=0;o.length<15&&g.some(x=>x[i]);i++)for(const x of g)if(x[i]&&o.length<15)o.push(x[i]);start(shuf(o),{tab:'mistakes'})},
  reviewTopic(d){start(due().filter(i=>i.k===d.k&&i.t===d.t).slice(0,15),{k:d.k,tab:'mistakes'})},
  seq(){start([...LID.o.keys()].slice(0,20).map(i=>ALL['lidb:'+LID.o[(P.pos+i)%LID.o.length].n]),{k:'lidb',seq:1})},
  exam(d){const c=d.c;ask(`<h2>${t(COURSES[c].exam)}</h2><p>${t(c==='lid'?'33 питання: 30 загальних і 3 про Баден-Вюртемберг. 60 хвилин, без перекладу. Для тесту потрібно 15 правильних, для громадянства 17.':'20 завдань з усіх тем граматики упереміш. Пояснення будуть у кінці. Це перевірка тем, а не копія справжнього іспиту.')}</p><button class="btn wide" data-act="goExam" data-c="${c}">${t('Почати')}</button><button class="btn line wide" data-act="shut">${t('Не зараз')}</button>`,'sheet');D.dataset.c=c},
  goExam(d){D.close();const c=d.c;if(c==='lid'){const g=B.lidb.items;start([...shuf(g.filter(i=>i.t!=='c-bw')).slice(0,30),...shuf(g.filter(i=>i.t==='c-bw')).slice(0,3)],{k:'lidb',exam:1,min:60})}else start(shuf(B[c+'a'].items).slice(0,20),{k:c+'a',exam:1})},
  hint(){const q=run.L[run.i];q.hint=1;$('hint').innerHTML=hintText(q.it);document.querySelectorAll('.opt').forEach((b,i)=>b.innerHTML=optText(q.o[i],1))},
- rule(d,b){const r=document.querySelector('.fb .rule'),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o);document.querySelector('.fb').classList.toggle('open',o);if(o)r.scrollIntoView({block:'nearest',behavior:'smooth'})},
+ rule(d,b){const r=document.querySelector('.fb .rule'),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o);document.querySelector('.fb').classList.toggle('open',o);if(o)r.scrollIntoView({block:'nearest',behavior:smooth()})},
  next(){if(run.i<run.L.length-1){run.i++;render()}else finish()},fwd(){run.i++;render()},flag(){const q=run.L[run.i];q.m=!q.m;render(1)},
  submit(){const l=run.L.filter(q=>q.a===null).length;ask(`<h2>${t('Здати роботу?')}</h2><p>${l?t('Без відповіді: {0}. Вони зарахуються як помилки.',l):t('На всі питання є відповідь.')}</p><button class="btn wide" data-act="doSubmit">${t('Здати')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},doSubmit(){D.close();finish()},
  quit(){leave(run.ret)},close(){location.hash=run.ret},leave(d){D.close();location.hash=d.h},
@@ -60,7 +62,10 @@ const ACT={
  did(d){if(P.did[d.id])delete P.did[d.id];else P.did[d.id]=Date.now();save();render(1)},
  hintAlways(){P.hint=P.hint?0:1;save();render(1)},
  sound(d,b){P.sound=P.sound?0:1;save();play('ok');if(view==='session')b.outerHTML=soundBtn();else render(1)},
- noInstall(){P.inst=1;save();render(1)},
+ pickLevel(d,b){picked.has(d.c)?picked.delete(d.c):picked.add(d.c);b.setAttribute('aria-checked',picked.has(d.c));document.querySelector('[data-act=pickDone]').disabled=!picked.size},
+ pickDone(){P.lv=picked.size===KS.length?[]:KS.filter(c=>picked.has(c));P.lvd=1;P.c=SH()[0];picked=null;save();render()},pickAll(){P.lv=[];P.lvd=1;picked=null;save();render()},
+ level(d){const a=SH(),n=a.includes(d.c)?a.filter(c=>c!==d.c):KS.filter(c=>a.includes(c)||c===d.c);if(!n.length){toast(t('Хоча б один рівень має лишатися'),'x');return}P.lv=n.length===KS.length?[]:n;P.lvd=1;if(!n.includes(P.c))P.c=n[0];save();render(1);document.querySelector(`.sw[data-c=${d.c}]`)?.focus({preventScroll:true})},
+ showLevel(d){const a=SH();P.lv=KS.filter(c=>a.includes(c)||c===d.c);if(P.lv.length===KS.length)P.lv=[];P.lvd=1;P.c=d.c;save();if(run)go(d.c);else render();toast(t('Рівень показано: {0}',COURSES[d.c].name))},
  importOld(){const n=importOld();toast(t('Перенесено: {0}',pl(n,'task')));render(1);checkAch()},skipOld(){P.old=1;save();render(1)},
  async install(){if(installEvent){if(D.open)D.close();installEvent.prompt();installEvent=null;return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);ask(`<h2>${t('Встановити як додаток')}</h2><p>${t('Тренажер відкриватиметься як звичайний застосунок і працюватиме без мережі.')}</p><p>${t(standalone()?'Уже встановлено':ios?'Safari: кнопка «Поділитися» внизу екрана, потім «На початковий екран».':'Меню браузера, потім «Встановити застосунок» або «Додати на головний екран».')}</p><button class="btn dark wide" data-act="shut">${t('Зрозуміло')}</button>`,'sheet')},
  backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='integration-app-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
@@ -91,5 +96,10 @@ document.querySelectorAll('.lg-b').forEach(e=>e.innerHTML=LOGO);
 function deviceLang(){const known={uk:'ua',ru:'ua',de:'de',en:'en'};for(const l of navigator.languages||[navigator.language]){const x=known[String(l).slice(0,2).toLowerCase()];if(x)return x}return 'en'}
 const oldLang=read('dtLang',null),isLang=x=>LANGS.some(l=>l[0]===x);
 if(!localStorage.getItem(KEY))P.lang=isLang(oldLang)?oldLang:deviceLang();else if(!isLang(P.lang))P.lang='ua';
+// wide tables: a fade at the edge while there is more to see, and scrolling by keyboard
+const seeTw=e=>{const more=e.scrollWidth>e.clientWidth+1;e.classList.toggle('scr',more);e.classList.toggle('end',e.scrollLeft+e.clientWidth>=e.scrollWidth-2);if(more){e.tabIndex=0;e.setAttribute('role','region');e.setAttribute('aria-label',t('Таблиця, можна гортати вбік'))}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const twSize=new ResizeObserver(l=>l.forEach(x=>seeTw(x.target)));
+new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('.tw'))twSize.observe(n);n.querySelectorAll('.tw').forEach(e=>twSize.observe(e))}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('scroll',e=>{if(e.target.classList?.contains('tw'))seeTw(e.target)},true);
 Object.assign(ACT,WACT);buildContent();moveWords();keepPassed();route();sharedText();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
