@@ -1,5 +1,6 @@
 // Builds the "Words & forms" section from raw word lists (vocab-b1.js, vocab-b2.js).
 // Verb line:  "inf(·sep)|er Präsens|er Präteritum|Partizip II|h/s|UA|Beispiel DE|Beispiel UA"
+// q[9] is the word itself. "other" lines: "word|UA|Beispiel DE|Beispiel UA".
 // Noun line:  "der Wort|die Plural|UA|Beispiel DE|Beispiel UA"
 // buildVocab(raw, lang, T): lang = 'ua' | 'en' | 'de'; T translates a Ukrainian data string into lang.
 // Output has the same shape as the grammar sections: {title, sub, topics, q:[[topic, de, hint, opts, why, rule, bsp, wr, formula]]}
@@ -228,7 +229,7 @@ const ipre=v=>v.insep&&!/ieren$/.test(v.core)?(INSEP.filter(p=>v.core.startsWith
 const root=(v,f)=>{const p=ipre(v);return p&&f.startsWith(p)?f.slice(p.length):f};
 const pattern=v=>`${vowelOf(root(v,v.core))} – ${vowelOf(root(v,v.ptCore))} – ${vowelOf(root(v,v.p2Core).replace(/^ge/,''))}`;
 const forms=v=>`${v.inf} — er ${v.pr} — er ${v.pt} — er ${v.aux==='s'?'ist':'hat'} ${v.p2}`;
-const MOVE=/^(fahren|gehen|kommen|fliegen|laufen|springen|schwimmen|reisen|rennen|steigen)$/,EXC=/^(sein|bleiben|werden|geschehen|passieren|gelingen|misslingen)$/;
+const MOVE=/^(fahren|gehen|kommen|fliegen|laufen|springen|schwimmen|reisen|rennen|steigen|reiten|fliehen|fließen|kriechen)$/,EXC=/^(sein|bleiben|werden|geschehen|passieren|gelingen|misslingen)$/;
 
 function makeVerb(X){
 const auxRule=v=>v.aux==='s'
@@ -298,7 +299,7 @@ function plType(n){
  return X.plOther;
 }
 return function nounQs(n,topic,all){
- const out=[],f=`${n.art} ${n.w} — die ${n.pl}`;const bsp=n.ex?[n.ex+(n.exu?' | '+n.exu:'')]:[];
+ const out=[],f=n.art+" "+n.w+(n.pl?" — die "+n.pl:"");const bsp=n.ex?[n.ex+(n.exu?' | '+n.exu:'')]:[];
  const arts=['der','die','das'].filter(a=>a!==n.art);
  out.push([topic,`___ ${n.w}`,X.hArt(n.ua),[n.art,...arts],X.whyArt(n.art,n.w,artHint(n)),X.ruleArt,bsp,arts.map(a=>X.wrArt(a,n.w)),f]);
  if(n.pl){const w=n.w,u=uml(w);
@@ -312,16 +313,18 @@ return function nounQs(n,topic,all){
 window.buildVocab=function(raw,lang,T){
  lang=TX[lang]?lang:'ua';const X=TX[lang],tr=T||(s=>s),de=lang==='de';
  const verbQs=makeVerb(X),nounQs=makeNoun(X);
+ // adjectives, adverbs and other words: only the meaning
+ const otherQs=(n,topic,all)=>{const o=pick(all.filter(x=>x.kind==='x'&&x.uaRaw!==n.uaRaw),3);return [[topic,`Was bedeutet **${n.w}**?`,'',[n.ua,...o.map(x=>x.ua)],X.mean(n.w,n.ua,n.ex,n.exu),'',n.ex?[n.ex+(n.exu?' | '+n.exu:'')]:[],o.map(x=>X.wrMean(x.w)),'']]};
  seed=1;
  const topics={},q=[],all=[],items={};
- for(const k in raw.topics){const t=raw.topics[k];items[k]=(t.verbs||[]).map(l=>parseVerb(l,tr,de)).concat((t.nouns||[]).map(l=>parseNoun(l,tr,de)));all.push(...items[k])}
+ for(const k in raw.topics){const t=raw.topics[k];items[k]=(t.verbs||[]).map(l=>parseVerb(l,tr,de)).concat((t.nouns||[]).map(l=>parseNoun(l,tr,de)),(t.other||[]).map(l=>{const [w,ua,ex,exu]=l.split('|');return {kind:'x',w,uaRaw:ua,ua:tr(ua),ex,exu:de?'':tr(exu)}}));all.push(...items[k])}
  for(const k in raw.topics){
   const t=raw.topics[k],it=items[k];
   const tbl=t.verbs?[X.tblV,...it.map(v=>[v.inf,v.pr,v.pt,(v.aux==='s'?'ist ':'hat ')+v.p2,v.ua])]
                    :[X.tblN,...it.map(n=>[n.art+' '+n.w,n.pl?'die '+n.pl:'—',n.ua])];
   const th=(t.th||[]).map(b=>typeof b==='string'?tr(b):b.f?{f:tr(b.f)}:b.ul?{ul:b.ul.map(tr)}:b);
   topics[k]={n:tr(t.n),sub:tr(t.sub),th:[...th,{tbl}]};
-  it.forEach(x=>q.push(...(x.kind==='v'?verbQs(x,k,all):nounQs(x,k,all))));
+  it.forEach(x=>q.push(...(x.kind==='v'?verbQs(x,k,all):x.kind==='n'?nounQs(x,k,all):otherQs(x,k,all)).map(z=>{z[9]=x.kind==='v'?x.inf:x.kind==='n'?x.art+' '+x.w:x.w;return z})));
  }
  return {title:tr(raw.title),sub:tr(raw.sub),topics,q};
 };
