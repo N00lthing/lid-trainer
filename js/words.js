@@ -33,7 +33,10 @@ function buildWords(add){
  for(const c of P.my)W[c.id]={kind:'m',w:c.de,ua:c.ua,ex:c.ex||'',exu:c.exu||'',lvl:c.lvl||'',my:1,id:c.id};
  // meme packs: folders that come with the app, their words are copies with progress of their own
  PACKS=Object.entries(window.MEMES).map(([k,m])=>({id:k,n:t(m.n),w:m.w.map(([w,...m3])=>{const id=k+'_'+w,x=window.MEME_WORDS[w],me=[m3[0],de?'':m3[1+L]];
-  W[id]=x?{...x,w,ua:x.tr[L],exu:de?'':x.et[L]}:{...W[w]};Object.assign(W[id],{id,set:'',me});return id})}));
+  W[id]=x?{...x,w,ua:x.tr[L],exu:de?'':x.et[L]}:{...W[w]};Object.assign(W[id],{id,set:'',me,pack:k});return id})}));
+ for(const w in window.MEME_LINES)if(W[w]&&CLIPS[w]?.[3]){const m=window.MEME_LINES[w];W[w].me=[m[0],de?'':m[1+L]]}
+ // for a while there was also a pack mm: its progress goes to the ordinary words
+ for(const id in P.w)if(id.startsWith('mm_')){const w=id.slice(3);if(W[w]&&!P.w[w])P.w[w]=P.w[id];delete P.w[id]}if(P.wo?.f==='mm')P.wo.f='';
  P.wf=P.wf.filter(f=>!['memes','memesua'].includes(f.id));
  gapTasks(items);
  add('wb','w',topics,zones,items);
@@ -77,7 +80,7 @@ function cleanCopy(o){const b=blank(),r={...b,...o},obj=x=>x&&typeof x==='object
  const q=r.wo;r.wo={};for(const [k,l] of [['dir',['mix','from','to']],['n',[5,10,20]],['l',LEVELS_W],['ear',[0,1]],['say',[0,1]],['all',[0,1]],['mic',[1]],['f',r.wf.map(f=>f.id)]])if(l.includes(q[k]))r.wo[k]=q[k];
  r.rt=str(r.rt,2e4);r.lv=Array.isArray(o.lv)?KS.filter(c=>o.lv.includes(c)):[];r.lvd=1;return r}
 // cards of hidden levels wait until the level is shown again; own words and folders are always there
-const wordOn=id=>!W[id]?.me&&(!!W[id]?.my||wordsOn(SETS[W[id]?.set]?.z));
+const wordOn=id=>!W[id]?.pack&&(!!W[id]?.my||wordsOn(SETS[W[id]?.set]?.z));
 const folder=id=>PACKS.find(f=>f.id===id)||P.wf.find(f=>f.id===id);
 const inFilter=id=>{const o=opt();return (o.f||wordOn(id))&&(!o.f||(folder(o.f)?.w||[]).includes(id))&&(!o.l||W[id].lvl===o.l)};
 // what to show now: words that are due, then new ones
@@ -125,7 +128,7 @@ const WV={};
 VIEW.words=a=>{const [p,...r]=a.split('/'),x=r.join('/');if(p==='lid')return catalogue();
  if(WV[p]){const v=WV[p](x);if(v)return {tab:'words',c:'w',title:t('Слова'),...v}}
  if(WTABS.some(y=>y[0]===p))wtab=p;
- const n=Object.keys(W).filter(id=>!W[id].me).length;
+ const n=Object.keys(W).filter(id=>!W[id].pack).length;
  return {tab:'words',c:'w',h:`<section class="hero"><h1>${t('Слова')}</h1><p class="sm">${t('{0} у словнику, {1} ти вже знаєш.',pl(n,'word'),learned())}</p></section>${seg('data-go="words" data-a',WTABS.map(([k,l])=>[k,t(l)]),wtab,t('Слова'))}<div class="part">${{learn:learnTab,sets:setsTab,dict:dictTab,play:playTab}[wtab]()}</div>`,after(){if(wtab==='dict')dictList()}}};
 function learnTab(){const {d,n,q}=queue(),D0=deck(),c={learn:0,known:0,done:0};for(const id in P.w)if(W[id]){const s=status(id);c[s==='new'?'learn':s]++}
  if(!Object.keys(P.w).some(id=>W[id]))return `<section class="card"><h2>${t('Збери перші картки')}</h2><p class="mute">${t('Обери свій рівень: візьмемо 20 слів. Або сам переглянь добірки й відбери тільки незнайоме.')}</p><div class="quick">${LEVELS_W.filter((l,i)=>wordsOn([0,0,1,2][i])).map(l=>`<button class="btn" data-act="wQuick" data-l="${l}">${l}</button>`).join('')}</div><button class="btn line wide" data-go="words" data-a="sets">${t('Переглянути добірки')}</button></section>${how()}`;

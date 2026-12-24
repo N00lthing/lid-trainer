@@ -31,7 +31,6 @@ const UI={
 "Цей рівень прихований":["This level is hidden","Dieses Niveau ist ausgeblendet"],
 "У меню й на карті його зараз не видно.":["It is not in the menu or on the map right now.","Es ist gerade weder im Menü noch auf der Karte zu sehen."],
 "Показати":["Show","Einblenden"],
-"Меми":["Memes","Memes"],
 "Українські меми":["Ukrainian memes","Ukrainische Memes"],
 "Мої рівні":["My levels","Meine Niveaus"],
 "Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.":["A hidden level disappears from the menu, map, words and mistakes. Your progress stays.","Ein ausgeblendetes Niveau verschwindet aus Menü, Karte, Wörtern und Fehlern. Dein Fortschritt bleibt."],

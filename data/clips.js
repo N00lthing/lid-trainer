@@ -9,6 +9,8 @@ window.CLIPS={
 "essen":["essen","Bil Hinton",36577169],
 "tanzen":["tanzen","Tima Miroshnichenko",6021926],
 "fangen":["fangen","KoolShooters",7678723],
+// a free meme: David Brandt, "It ain't much, but it's honest work". Photo: Dianne Johnson, USDA, public domain (commons.wikimedia.org/wiki/File:Ohio_farmer_David_Brandt.jpg)
+"ehrlich":["ehrlich","Dianne Johnson, USDA",0,1.502],
 "rennen":["rennen","Brixiv",9898282],
 "mu_entschärfen":["u-patron-4","",0,1.779],
 "mu_das Kriegsschiff":["u-ship-1","",0,1.829],
