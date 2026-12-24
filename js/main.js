@@ -3,7 +3,10 @@ let view='home',arg='';
 const D=$('dlg');
 function ask(h,cls=''){const was=D.open?picks(D):[];D.className=cls;D.innerHTML=h;glide(D,was);D.dataset.c=run?.c||P.c;if(!D.open)D.showModal()}
 const isDark=()=>P.mode==='dark'||P.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
-function theme(){const d=isDark();document.documentElement.style.setProperty('--z',P.z||1);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#132b3a':'#c3d6dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
+// Android paints the strip under an installed app in the manifest's theme_color, which cannot depend on the theme. So the app
+// links the manifest of the chosen theme (same id, still the same app); on "auto" there is no colour and the phone's own theme decides.
+const MAN=document.querySelector('link[rel=manifest]'),MAN0=MAN?.getAttribute('href');
+function theme(){const d=isDark(),mf=MAN0&&(['light','dark'].includes(P.mode)?MAN0.replace('manifest.',`manifest-${P.mode}.`):MAN0);if(mf&&MAN.getAttribute('href')!==mf)MAN.setAttribute('href',mf);document.documentElement.style.setProperty('--z',P.z||1);document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#132b3a':'#c3d6dc';$('themeBtn').innerHTML=ic(d?'sun':'moon');$('themeBtn').setAttribute('aria-label',t(d?'Світла тема':'Темна тема'))}
 // the level the menu shows right now
 const levelNow=()=>{const L=SH();return COURSES[view]&&view!=='w'?view:L.includes(P.c)?P.c:L[0]};
 function shell(v){const n=due().length,k=cardsDue(),L=SH(),pc=levelNow(),up={theory:'theory',prep:'prep',step:'practice',answers:'theory'}[view],part=up||(COURSES[view]?PART[view]:''),at=up?pc:view;
