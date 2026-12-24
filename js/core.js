@@ -13,7 +13,7 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 
 /* ---------- saved progress ---------- */
 const KEY='deutsch-trainer-1';
-const blank=()=>({v:1,q:{},days:{},read:{},ach:{},steps:{},did:{},ex:{},c:'a1',lang:'ua',mode:'auto',rm:'all',pos:0,fix:0,best:0,fact:0,sound:1,w:{},my:[],wf:[],wp:{},wo:{},reps:0,dn:{},lv:[],lvd:0,gd:0});
+const blank=()=>({v:1,q:{},days:{},read:{},ach:{},steps:{},did:{},ex:{},c:'a1',lang:'ua',mode:'auto',rm:'all',pos:0,fix:0,best:0,fact:0,sound:1,w:{},my:[],wf:[],wp:{},wo:{},wc:{},reps:0,dn:{},lv:[],lvd:0,gd:0});
 let P={...blank(),...read(KEY,{})};if(!KS.includes(P.c))P.c='a1';
 let fails=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){if(!fails++)toast(t('Не вдалося зберегти прогрес у цьому браузері'),'x')}};

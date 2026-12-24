@@ -5,7 +5,7 @@ const WAIT=[9e4,18e5,432e5,2*DAY,14*DAY,60*DAY],LAST=WAIT.length;
 const LEVELS_W=['A1','A2','B1','B2'];
 const ZONES_W=[{id:'a',n:'Слова A1–A2',l:['A1','A2']},{id:'b1',n:'Слова B1',l:['B1']},{id:'b2',n:'Слова B2, робота',l:['B2']}];
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-let W={},SETS={},WL=[],HASHES={},PACKS=[];
+let W={},SETS={},WL=[],HASHES={},PACKS=[],CORE=[];
 
 /* ---------- content ---------- */
 const META={},PIC0={};for(const l in window.WORD_META)for(const x of window.WORD_META[l].split(';')){const [w,p]=x.split('=');META[w]=l;if(p)PIC0[w]=p}
@@ -35,6 +35,8 @@ function buildWords(add){
  PACKS=Object.entries(window.MEMES).map(([k,m])=>({id:k,n:t(m.n),w:m.w.map(([w,...m3])=>{const id=k+'_'+w,x=window.MEME_WORDS[w],me=[m3[0],de?'':m3[1+L]];
   W[id]=x?{...x,w,ua:x.tr[L],exu:de?'':x.et[L]}:{...W[w]};Object.assign(W[id],{id,set:'',me,pack:k});return id})}));
  for(const w in window.MEME_LINES)if(W[w]&&CLIPS[w]?.[3]){const m=window.MEME_LINES[w];W[w].me=[m[0],de?'':m[1+L]]}
+ // the main words of each level as a folder; the level of the words does not depend on the levels of the courses
+ CORE=LEVELS_W.map(l=>({id:'core_'+l,lvl:l,n:t('Основні слова {0}',l),w:WL.filter(id=>W[id].lvl===l)}));
  // for a while there was also a pack mm: its progress goes to the ordinary words
  for(const id in P.w)if(id.startsWith('mm_')){const w=id.slice(3);if(W[w]&&!P.w[w])P.w[w]=P.w[id];delete P.w[id]}if(P.wo?.f==='mm')P.wo.f='';
  P.wf=P.wf.filter(f=>!['memes','memesua'].includes(f.id));
@@ -77,11 +79,13 @@ function cleanCopy(o){const b=blank(),r={...b,...o},obj=x=>x&&typeof x==='object
  r.wf=arr(r.wf).filter(x=>ok.test(x.id)).map(x=>({id:x.id,n:str(x.n,60),w:Array.isArray(x.w)?x.w.filter(y=>typeof y==='string'):[]}));
  for(const k in r.w){const x=obj(r.w[k]);r.w[k]={b:Math.max(0,Math.min(LAST,num(x.b)|0)),...(x.d?{d:num(x.d)}:{}),...(x.n?{n:num(x.n)}:{}),...(x.k?{k:1}:{})}}
  for(const k in r.wp){const x=obj(r.wp[k]),p=str(x.p,2e5),n=str(x.n,200);r.wp[k]={...(p&&(isPhoto(p)||/^[a-z0-9 -]+$/.test(p))?{p}:{}),...(n?{n}:{})}}
- const q=r.wo;r.wo={};for(const [k,l] of [['dir',['mix','from','to']],['n',[5,10,20]],['l',LEVELS_W],['ear',[0,1]],['say',[0,1]],['all',[0,1]],['mic',[1]],['f',r.wf.map(f=>f.id)]])if(l.includes(q[k]))r.wo[k]=q[k];
+ const q=r.wo;r.wo={};for(const [k,l] of [['dir',['mix','from','to']],['n',[5,10,20]],['l',LEVELS_W],['ear',[0,1]],['say',[0,1]],['all',[0,1]],['mic',[1]],['f',[...r.wf,...CORE,...PACKS].map(f=>f.id)]])if(l.includes(q[k]))r.wo[k]=q[k];
+ r.wc=Object.fromEntries(LEVELS_W.filter(l=>obj(o.wc)[l]).map(l=>[l,1]));
  r.rt=str(r.rt,2e4);r.lv=Array.isArray(o.lv)?KS.filter(c=>o.lv.includes(c)):[];r.lvd=1;return r}
-// cards of hidden levels wait until the level is shown again; own words and folders are always there
-const wordOn=id=>!W[id]?.pack&&(!!W[id]?.my||wordsOn(SETS[W[id]?.set]?.z));
-const folder=id=>PACKS.find(f=>f.id===id)||P.wf.find(f=>f.id===id);
+// cards of hidden levels wait until the level is shown again; own words, folders and levels taken as a whole (P.wc) are always there
+const wordOn=id=>!W[id]?.pack&&(!!W[id]?.my||!!P.wc[W[id]?.lvl]||wordsOn(SETS[W[id]?.set]?.z));
+const coreOf=id=>CORE.find(f=>f.id===id);
+const folder=id=>coreOf(id)||PACKS.find(f=>f.id===id)||P.wf.find(f=>f.id===id);
 const inFilter=id=>{const o=opt();return (o.f||wordOn(id))&&(!o.f||(folder(o.f)?.w||[]).includes(id))&&(!o.l||W[id].lvl===o.l)};
 // what to show now: words that are due, then new ones
 function queue(){const o=opt(),now=Date.now(),ids=deck().filter(inFilter),d=ids.filter(id=>P.w[id].d&&P.w[id].d<=now).sort((a,b)=>P.w[a].d-P.w[b].d),n=ids.filter(id=>!P.w[id].d);
@@ -116,7 +120,7 @@ const wordHtml=w=>{const m=w.w.match(/^(der|die|das) (.+)$/);return m?`<span cla
 let sel=null;
 const wRow=id=>{const w=W[id],s=status(id),on=sel&&sel.has(id);return `<li class="wr${on?' on':''}"><button class="wr-m" data-act="${sel?'pickRow':'word'}" data-w="${esc(id)}" ${sel?`aria-pressed="${!!on}"`:''}>${pic(id,'s')}<span class="sp"><b lang="de">${wordHtml(w)}</b><small>${esc(w.ua)}</small></span>${s?`<small class="wst ${s}">${t(STAT[s])}</small>`:''}${lv(w)}</button>${sel?'':`<button class="ico" data-act="wToggle" data-w="${esc(id)}" aria-pressed="${!!s}" aria-label="${t(s?'Прибрати з карток':'Вчити це слово')}">${ic(s?'ok':'plus')}</button>`}</li>`};
 const wList=l=>`<ul class="wl">${l.map(wRow).join('')}</ul>`;
-const folderSel=o=>`<select id="${o.id}">${o.none?`<option value="">${o.none}</option>`:''}${[...o.all?PACKS:[],...P.wf].map(f=>`<option value="${esc(f.id)}" ${f.id===o.v?'selected':''}>${esc(f.n)}</option>`).join('')}</select>`;
+const folderSel=o=>`<select id="${o.id}">${o.none?`<option value="">${o.none}</option>`:''}${[...o.all?[...CORE,...PACKS]:[],...P.wf].map(f=>`<option value="${esc(f.id)}" ${f.id===o.v?'selected':''}>${esc(f.n)}</option>`).join('')}</select>`;
 const field=(id,l,v='',de)=>`<label class="fld"><small>${l}</small><input id="${id}" value="${esc(v)}" autocomplete="off" ${de?'lang="de" autocapitalize="off" spellcheck="false"':''}></label>`;
 const topX=l=>`<div class="r"><b class="h2 sp">${l}</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>`;
 const sheetW=(h,cl='sheet')=>{ask(h,cl);D.dataset.c='w'};
@@ -141,13 +145,22 @@ function learnTab(){const {d,n,q}=queue(),D0=deck(),c={learn:0,known:0,done:0};f
  ${row({icon:'plus',n:t('Додати своє слово'),s:t('З перекладом, прикладом і картинкою'),act:'data-act="wNew"'})}${how()}`}
 const how=()=>`<details class="acc"><summary><span class="sp"><b>${t('Як це працює')}</b></span></summary><div class="fold"><ul><li>${t('Перевернув картку, чесно оцінив: свайп праворуч «Знаю», ліворуч «Ще вчу».')}</li><li>${t('Знаєш: слово повернеться за 90 секунд, 30 хвилин, 12 годин, 2 дні, 2 тижні, 2 місяці.')}</li><li>${t('Не знаєш: картка відходить на два кроки назад і повернеться ще сьогодні.')}</li><li>${t('Слово питаємо в обидва боки, а інколи лише на слух.')}</li><li>${t('Рівні A1, A2, B1 взято зі списків слів Goethe-Institut. Інші слова мають рівень своєї добірки.')}</li></ul></div></details>`;
 const setPart=l=>{const n=l.filter(id=>['known','done'].includes(status(id))).length;return [n,l.length]};
-const setsTab=()=>`<div class="rows">${PACKS.map(f=>row({icon:'folder',n:esc(f.n),s:pl(f.w.length,'word'),act:`data-go="words" data-a="folder/${f.id}"`})).join('')}</div><p class="stepn">${t('Мої папки')}</p><div class="rows">${P.wf.map(f=>row({icon:'folder',n:esc(f.n),s:pl(f.w.filter(id=>W[id]).length,'word'),act:`data-go="words" data-a="folder/${esc(f.id)}"`})).join('')}${row({icon:'plus',n:t('Нова папка'),s:t('Збери слова до теми, уроку чи іспиту'),act:'data-act="wFolder"'})}</div>
- ${ZONES_W.map((z,i)=>!wordsOn(i)?'':`<p class="stepn">${t(z.n)}</p><div class="sets">${B.wb.zones[i].t.map(id=>{const s=SETS[id],[a,b]=setPart(s.w);return `<button class="set" data-go="words" data-a="set/${id}">${pic(s.w[0],'mid')}<b lang="de">${esc(s.n)}</b>${note(s.tr)}<span class="grow"></span>${bar(a,b)}<small>${a} / ${b}</small></button>`}).join('')}</div>`).join('')}`;
+const setCard=(f,go,h,tr)=>{const [a,b]=setPart(f.w);return `<button class="set" data-go="words" data-a="${go}">${h}${tr}<span class="grow"></span>${bar(a,b)}<small>${a} / ${b}</small></button>`};
+const setsTab=()=>`<p class="stepn">${t('Основні слова за рівнями')}</p><p class="mute sm">${t('Рівень слів може бути іншим, ніж рівень курсу. Обери той, який зараз твій.')}</p><div class="sets core">${CORE.map(f=>{const n=f.w.filter(id=>P.w[id]).length;return setCard(f,'folder/'+f.id,`<span class="r">${ic('folder')}<span class="sp"></span>${lv(f)}</span><b>${esc(f.n)}</b>`,`<small class="note">${n===f.w.length?t('Усі в картках'):n?t('У картках: {0}',n):pl(f.w.length,'word')}</small>`)}).join('')}</div>
+ <div class="rows">${PACKS.map(f=>row({icon:'folder',n:esc(f.n),s:pl(f.w.length,'word'),act:`data-go="words" data-a="folder/${f.id}"`})).join('')}</div><p class="stepn">${t('Мої папки')}</p><div class="rows">${P.wf.map(f=>row({icon:'folder',n:esc(f.n),s:pl(f.w.filter(id=>W[id]).length,'word'),act:`data-go="words" data-a="folder/${esc(f.id)}"`})).join('')}${row({icon:'plus',n:t('Нова папка'),s:t('Збери слова до теми, уроку чи іспиту'),act:'data-act="wFolder"'})}</div>
+ ${ZONES_W.map((z,i)=>!wordsOn(i)?'':`<p class="stepn">${t(z.n)}</p><div class="sets">${B.wb.zones[i].t.map(id=>{const s=SETS[id];return setCard(s,'set/'+id,`${pic(s.w[0],'mid')}<b lang="de">${esc(s.n)}</b>`,note(s.tr))}).join('')}</div>`).join('')}`;
 WV.set=id=>{const s=has(SETS,id)&&SETS[id];if(!s)return null;const y=B.wb.topics[id],[a,b]=setPart(s.w),fresh=s.w.filter(x=>!P.w[x]).length;
  const th=y.th.filter(z=>!z.tbl);
  return {back:'words/sets',h:`<article class="art"><h1 lang="de">${esc(s.n)}</h1><p class="mute">${note(s.tr)}${esc(y.sub)}</p><section class="card"><p class="r"><b class="sp">${t('Знаєш {0} з {1}',a,b)}</b></p>${bar(a,b)}${fresh?`<button class="btn wide" data-go="words" data-a="pick/${id}">${t('Відібрати незнайомі: {0}',fresh)}</button><button class="btn line wide" data-act="wAddSet" data-s="${id}">${t('Додати всі до карток')}</button>`:''}<button class="btn line wide" data-act="wForms" data-s="${id}">${t('Вправи з цими словами')}</button></section>
  ${logicCard([id])}${th.length?`<section class="card">${th.map(z=>typeof z==='string'?`<p>${fmt(z)}</p>`:z.f?`<p class="fml">${fmt(z.f)}</p>`:z.ul?`<ul>${z.ul.map(q=>`<li>${fmt(q)}</li>`).join('')}</ul>`:'').join('')}</section>`:''}${wList(s.w)}</article>`}};
-WV.folder=id=>{const f=folder(id),own=P.wf.includes(f);if(!f)return null;const l=f.w.filter(x=>W[x]);
+// a level folder: everything goes to the cards with one button, the list is split by theme
+function coreView(f){const [a,b]=setPart(f.w),fresh=f.w.filter(x=>!P.w[x]).length,out=f.w.filter(x=>P.w[x]&&!P.w[x].n&&!P.w[x].k).length,by={};for(const x of f.w)(by[W[x].set]??=[]).push(x);
+ // large themes first, themes with only a few words of this level together at the end
+ const ks=Object.keys(by).sort((x,y)=>by[y].length-by[x].length),big=ks.filter(s=>by[s].length>3),rest=ks.filter(s=>by[s].length<4).flatMap(s=>by[s]),part=(h,l)=>`<details class="acc"><summary><span class="sp">${h}</span><small class="mute">${l.length}</small></summary><div class="fold">${wList(l)}</div></details>`;
+ return {back:'words/sets',h:`<article class="art"><h1>${esc(f.n)}</h1><p class="mute">${t('Обери рівень за своїм словниковим запасом, а не за курсом. Нові слова приходитимуть порціями, по {0} за раз.',opt().n)}</p><section class="card"><p class="r"><b class="sp">${t('Знаєш {0} з {1}',a,b)}</b>${lv(f)}</p>${bar(a,b)}
+ ${fresh?`<button class="btn wide" data-act="wAddCore" data-f="${f.id}">${ic('plus')}${t('Додати всі до карток: {0}',fresh)}</button><button class="btn line wide" data-go="words" data-a="pick/${f.id}">${t('Відібрати незнайомі: {0}',fresh)}</button>`:`<button class="btn wide" data-act="wLearnF" data-f="${f.id}">${t('Вчити цю папку')}</button>`}${out?`<button class="btn line wide" data-act="wDropCore" data-f="${f.id}">${t('Прибрати ще не початі: {0}',out)}</button>`:''}</section>
+ ${big.map(s=>part(`<b lang="de">${esc(SETS[s].n)}</b>${note(SETS[s].tr)}`,by[s])).join('')}${rest.length?part(`<b>${t('Інші слова')}</b>`,rest):''}</article>`}}
+WV.folder=id=>{const f=folder(id),own=P.wf.includes(f);if(!f)return null;if(f.lvl)return coreView(f);const l=f.w.filter(x=>W[x]);
  return {back:'words/sets',h:`<article class="art"><h1>${esc(f.n)}</h1><p class="mute">${pl(l.length,'word')}</p>${l.length?`<div class="r wrap"><button class="btn sp" data-act="wLearnF" data-f="${id}">${t('Вчити цю папку')}</button>${own?`<button class="btn line" data-act="wShare" data-f="${id}">${t('Поділитися')}</button>`:''}</div>${wList(l)}`:`<section class="card"><p>${t('Папка порожня. Відкрий слово у словнику й познач цю папку.')}</p><button class="btn wide" data-go="words" data-a="dict">${t('До словника')}</button></section>`}${own?`<div class="r wrap"><button class="mini" data-act="wFolder" data-f="${id}">${t('Перейменувати')}</button><button class="mini" data-act="wFolderDel" data-f="${id}">${t('Видалити папку')}</button></div>`:''}</article>`}};
 
 /* ---------- dictionary ---------- */
@@ -251,9 +264,9 @@ function mic(){if(!P.wo?.mic){sheetW(`${topX(t('Перевірка вимови'
 
 /* ---------- choosing words from a set ---------- */
 let K=null;
-WV.pick=id=>{const s=has(SETS,id)&&SETS[id];if(!s)return null;if(K?.s!==id)K={s:id,q:s.w.filter(x=>!P.w[x]),i:0,a:0};const w=K.q[K.i];
- if(!w)return {back:'words/set/'+id,h:`<section class="card"><h2>${t('Добірку переглянуто')}</h2><p>${t('До карток додано: {0}.',K.a)}</p>${K.a?`<button class="btn wide" data-act="wStart">${t('Почати вчити')}</button>`:''}<button class="btn line wide" data-go="words" data-a="sets">${t('До добірок')}</button></section>`};
- const x=W[w];return {quiz:1,h:`<div class="qh"><button class="ico" data-go="words" data-a="set/${id}" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(K.i,K.q.length)}<b class="sm">${t('{0} з {1}',K.i+1,K.q.length)}</b></div>
+WV.pick=id=>{const s=has(SETS,id)?SETS[id]:coreOf(id),at=(s?.lvl&&s.id?'folder/':'set/')+id;if(!s)return null;if(K?.s!==id)K={s:id,q:s.w.filter(x=>!P.w[x]),i:0,a:0};const w=K.q[K.i];
+ if(!w)return {back:'words/'+at,h:`<section class="card"><h2>${t('Добірку переглянуто')}</h2><p>${t('До карток додано: {0}.',K.a)}</p>${K.a?`<button class="btn wide" data-act="wStart">${t('Почати вчити')}</button>`:''}<button class="btn line wide" data-go="words" data-a="sets">${t('До добірок')}</button></section>`};
+ const x=W[w];return {quiz:1,h:`<div class="qh"><button class="ico" data-go="words" data-a="${at}" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(K.i,K.q.length)}<b class="sm">${t('{0} з {1}',K.i+1,K.q.length)}</b></div>
  <p class="mute sm">${t('Знаєш це слово?')}</p><div class="deck">${nextCard(K.q[K.i+1]?`<div class="face back">${backSide(W[K.q[K.i+1]],K.q[K.i+1])}</div>`:'')}<div class="fc" id="fc" data-act2="wPick"><div class="face back">${backSide(x,w)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Вчити')}</b></div></div><div class="r rate"><button class="btn sp" data-act="wPick" data-v="0">${ic('plus')}${t('Вчити')}</button><button class="btn line sp" data-act="wPick" data-v="1">${ic('ok')}${t('Уже знаю')}</button></div>`,after(){swipe($('fc'));if(opt().say)speak(x.w)}}};
 
 /* ---------- exercises ---------- */
@@ -367,11 +380,13 @@ const WACT={
  wInF(d,b){const f=P.wf.find(x=>x.id===d.f);f.w=f.w.includes(d.w)?f.w.filter(x=>x!==d.w):[...f.w,d.w];save();b.setAttribute('aria-pressed',f.w.includes(d.w));fresh()},
  wFolder(d){newFolder(d.f)},wFolderSave(d){const n=$('fn').value.trim().slice(0,60);if(!n)return;let f=P.wf.find(x=>x.id===d.f);if(f)f.n=n;else{f={id:newId('f'),n,w:folderAdd||[]};P.wf.push(f)}folderAdd=null;sel=null;save();D.close();render(1)},
  wFolderDel(d){sheetW(`<h2>${t('Видалити папку?')}</h2><p>${t('Слова й прогрес залишаться, зникне лише папка.')}</p><button class="btn dark wide" data-act="wFolderDelOk" data-f="${esc(d.f)}">${t('Видалити')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`)},wFolderDelOk(d){P.wf=P.wf.filter(f=>f.id!==d.f);if(opt().f===d.f)P.wo.f='';save();D.close();go('words','sets')},
- wLearnF(d){folder(d.f).w.forEach(id=>{if(W[id]&&!P.w[id])addWord(id)});setOpt({f:d.f});const q=queue().q;if(q.length)startCards(q);else{toast(t('На зараз усе повторено'));go('words','learn')}},
+ wLearnF(d){const c0=coreOf(d.f);if(c0)P.wc[c0.lvl]=1;folder(d.f).w.forEach(id=>{if(W[id]&&!P.w[id])addWord(id)});setOpt({f:d.f});const q=queue().q;if(q.length)startCards(q);else{toast(t('На зараз усе повторено'));go('words','learn')}},
  wShare(d){shareFolder(P.wf.find(f=>f.id===d.f))},wCopy(){const e=$('shl');e.select();navigator.clipboard?.writeText(e.value).then(()=>toast(t('Скопійовано')),()=>document.execCommand('copy'))},
  wGot(){const o=got;if(!o)return;const ids=[...o.w,...o.m.map(([de,ua,ex,exu,lvl])=>P.my.find(m=>norm(m.de)===norm(de))?.id||putMy({de,ua,ex,exu,lvl}))];o.w.forEach(id=>{if(!P.w[id])addWord(id)});const f={id:newId('f'),n:o.n||t('Нова папка'),w:[...new Set(ids)]};P.wf.push(f);got=null;save();go('words','folder/'+f.id)},
+ wAddCore(d){const f=coreOf(d.f),l=f.w.filter(id=>!P.w[id]);l.forEach(addWord);P.wc[f.lvl]=1;save();toast(t('Додано слів: {0}',l.length));render(1)},
+ wDropCore(d){const f=coreOf(d.f),l=f.w.filter(id=>P.w[id]&&!P.w[id].n&&!P.w[id].k);l.forEach(id=>delete P.w[id]);if(!f.w.some(id=>P.w[id]))delete P.wc[f.lvl];save();toast(t('Прибрано слів: {0}',l.length));render(1)},
  wAddSet(d){const l=SETS[d.s].w.filter(id=>!P.w[id]);l.forEach(addWord);save();toast(t('Додано слів: {0}',l.length));render(1)},
- wPick(d){const id=K.q[K.i];flyOff($('fc'),+d.v?1:-1,d.vx);if(+d.v)P.w[id]={b:0,k:1};else{addWord(id);K.a++}save();K.i++;render(1);checkAch()},
+ wPick(d){const id=K.q[K.i];flyOff($('fc'),+d.v?1:-1,d.vx);if(+d.v)P.w[id]={b:0,k:1};else{addWord(id);K.a++;const f=coreOf(K.s);if(f)P.wc[f.lvl]=1}save();K.i++;render(1);checkAch()},
  wForms(d){start(d.s?wTasks(SETS[d.s].w,false):poolTasks(false),{k:'wb'})},wGaps(){start(poolTasks(true),{k:'wb'})},
  wPair(d,b){pair(d,b)},wPairs(){newPairs();render(1)},wPlay(){if(H.on){hStop();render(1)}else hGo()},wSkip(){const on=H.on;hStop();H.i=(H.i+1)%H.l.length;on?hGo():render(1)},
  wCross(){X=newCross();render(1)},wClue(d){X.s=+d.k;render(1);$('cwi')?.focus()},wUml(d){const e=$('cwi');e.value+=d.c1;e.focus()},wTell(){crossTry(1)},
