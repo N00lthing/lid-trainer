@@ -101,7 +101,9 @@ const lv=w=>w.lvl?`<i class="lv" data-l="${esc(w.lvl[0]==='A'?'a1':w.lvl.toLower
 const svgPic=n=>has(window.PICS,n)?`<svg viewBox="0 0 32 32" aria-hidden="true">${window.PICS[n]}</svg>`:'';
 const isPhoto=p=>/^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/.test(p||'');
 const picOf=id=>P.wp[id]?.p??W[id]?.pic??'';
-function pic(id,cl=''){const p=picOf(id);return isPhoto(p)?`<span class="wp ${cl}"><img src="${p}" alt=""></span>`:`<span class="wp ${cl}">${String(p).split(' ').slice(0,2).map(svgPic).join('')||ic('word')}</span>`}
+// a short funny clip in place of the drawing, only on large cards, unless the learner chose an own picture or wants less motion
+const clipOf=id=>window.CLIPS?.[id]&&!P.wp[id]?.p&&!matchMedia('(prefers-reduced-motion:reduce)').matches?CLIPS[id]:null;
+function pic(id,cl=''){const c=cl==='l'&&clipOf(id);if(c)return `<span class="wp l clip"><img src="clips/${c[0]}.webp" alt="" data-w="${esc(id)}"></span>`;const p=picOf(id);return isPhoto(p)?`<span class="wp ${cl}"><img src="${p}" alt=""></span>`:`<span class="wp ${cl}">${String(p).split(' ').slice(0,2).map(svgPic).join('')||ic('word')}</span>`}
 const wordHtml=w=>{const m=w.w.match(/^(der|die|das) (.+)$/);return m?`<span class="art-${m[1]}">${m[1]}</span> ${esc(m[2])}`:esc(w.w)};
 let sel=null;
 const wRow=id=>{const w=W[id],s=status(id),on=sel&&sel.has(id);return `<li class="wr${on?' on':''}"><button class="wr-m" data-act="${sel?'pickRow':'word'}" data-w="${esc(id)}" ${sel?`aria-pressed="${!!on}"`:''}>${pic(id,'s')}<span class="sp"><b lang="de">${wordHtml(w)}</b><small>${esc(w.ua)}</small></span>${s?`<small class="wst ${s}">${t(STAT[s])}</small>`:''}${lv(w)}</button>${sel?'':`<button class="ico" data-act="wToggle" data-w="${esc(id)}" aria-pressed="${!!s}" aria-label="${t(s?'Прибрати з карток':'Вчити це слово')}">${ic(s?'ok':'plus')}</button>`}</li>`};

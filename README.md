@@ -30,6 +30,7 @@ Serve the repository with any static server and open `/`:
 | `data/words.js`, `data/vocab*.js` | the words, one line each: forms, three languages, an example, pictures |
 | `data/word-meta.js` | level and picture of every word; A1, A2 and B1 follow the word lists of the Goethe-Institut |
 | `data/pics.js` | pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) flat by Microsoft, MIT licence |
+| `data/clips.js`, `clips/` | short clips for word cards, from free [Pexels](https://www.pexels.com/license/) videos; the list names every author. They load when a card shows them and stay for offline use |
 | `sw.js` | offline mode |
 
 Progress is stored in the browser under `deutsch-trainer-1`. Progress from the two older trainers can be imported once, when all of them live on the same address.

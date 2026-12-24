@@ -32,6 +32,8 @@ function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split
  if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
  leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
 addEventListener('hashchange',route);
+// a clip that cannot load (first time without network) gives way to the usual drawing
+addEventListener('error',e=>{const c=e.target.closest?.('.clip');if(c&&window.CLIPS){const id=e.target.dataset.w,k=CLIPS[id];delete CLIPS[id];c.outerHTML=pic(id,'l');CLIPS[id]=k}},true);
 
 const stepTopics=(c,i)=>i===''?B[c+'a'].order:STEPS[c][i].t;
 // a passed topic: go through all of it again, only through the mistakes, or take tasks not seen yet
