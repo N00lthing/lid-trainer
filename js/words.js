@@ -186,30 +186,52 @@ function dirOf(id){const o=opt(),b=P.w[id]?.b||0;if(C.type)return 'to';if(o.dir!
 function startCards(q){C={q:[...q],i:0,n:q.length,undo:[],ok:0,bad:0,open:0,type:C?.type||0,ret:location.hash||'#words'};if(!q.length){C=null;return}if(location.hash==='#words/cards')render();else go('words','cards')}
 WV.cards=()=>{if(!C){return null}if(cardsOver())return {quiz:0,back:'words/learn',h:cardsEnd()};const id=C.q[C.i],w=W[id];C.dir=dirOf(id);C.open=0;C.typed=null;
  return {quiz:1,h:`<div class="qh"><button class="ico" data-act="wQuit" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(C.i,C.q.length)}<b class="sm">${t('{0} з {1}',C.i+1,C.q.length)}</b><button class="ico" data-act="wOpts" aria-label="${t('Налаштування карток')}">${ic('set')}</button></div>
- <div class="deck"><div class="fc" id="fc" data-w="${esc(id)}"><button class="face front" data-act="wFlip"><span class="r">${lv(w)}<small class="sp">${t(P.w[id]?.d||P.w[id]?.k?'Повторення':'Нове слово')}</small></span>${front(w,id)}<small class="mute">${t('Торкнись, щоб перевернути')}</small></button><div class="face back" hidden>${backSide(w,id)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Ще вчу')}</b></div></div>
+ <div class="deck">${nextCard(C.q[C.i+1]&&W[C.q[C.i+1]]?frontFace(C.q[C.i+1],dirOf(C.q[C.i+1])):'')}<div class="fc" id="fc" data-w="${esc(id)}">${frontFace(id,C.dir)}<div class="face back" hidden>${backSide(w,id)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Ще вчу')}</b></div></div>
  ${C.type?`<form class="r typ" id="typ"><input id="tin" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t('Напиши німецькою')}" aria-label="${t('Напиши німецькою')}"><button class="btn">${t('Перевірити')}</button></form>`:''}
  <p id="heard" class="sm" role="status"></p>
  <div class="r rate"><button class="btn no sp" data-act="wNo">${ic('x')}${t('Ще вчу')}</button><button class="btn yes sp" data-act="wYes">${ic('ok')}${t('Знаю')}</button></div>
  <div class="tools"><button data-act="wUndo" ${C.undo.length?'':'disabled'}>${ic('undo')}<small>${t('Назад')}</small></button><button data-act="wType" aria-pressed="${!!C.type}">${ic('key')}<small>${t('Писати')}</small></button>${SR?`<button data-act="wMic">${ic('mic')}<small>${t('Вимовити')}</small></button>`:''}<button data-act="word" data-w="${esc(id)}">${ic('book')}<small>${t('Про слово')}</small></button><button data-act="wCardOut">${ic('close')}<small>${t('Прибрати')}</small></button></div>`,
- after(){swipe($('fc'));if(C.type&&!matchMedia('(pointer:coarse)').matches)$('tin').focus();const o=opt();if(C.dir==='ear'||C.dir==='from'&&o.say)speak(w.w)}}};
-const front=(w,id)=>C.dir==='ear'?`<span class="big ear">${ic('vol')}</span><span class="mute">${t('Послухай і згадай значення')}</span>`:C.dir==='to'?`${pic(id,'l')}<b class="big">${esc(w.ua)}</b>`:`<b class="big" lang="de">${wordHtml(w)}</b>`;
+ after(){swipe($('fc'));for(const k of [id,C.q[C.i+1]]){const c=clipOf(k);if(c)new Image().src=`clips/${c[0]}.webp`}if(C.type&&!matchMedia('(pointer:coarse)').matches)$('tin').focus();const o=opt();if(C.dir==='ear'||C.dir==='from'&&o.say)speak(w.w)}}};
+const frontFace=(id,dir)=>{const w=W[id];return `<button class="face front" data-act="wFlip"><span class="r">${lv(w)}<small class="sp">${t(P.w[id]?.d||P.w[id]?.k?'Повторення':'Нове слово')}</small></span>${front(w,id,dir)}<small class="mute">${t('Торкнись, щоб перевернути')}</small></button>`};
+const front=(w,id,dir)=>dir==='ear'?`<span class="big ear">${ic('vol')}</span><span class="mute">${t('Послухай і згадай значення')}</span>`:dir==='to'?`${pic(id,'l')}<b class="big">${esc(w.ua)}</b>`:`<b class="big" lang="de">${wordHtml(w)}</b>`;
 const backSide=(w,id)=>`${pic(id,'l')}<div class="fcard"><div class="r">${lv(w)}<span class="sp"></span>${sayBtn(id)}</div><b class="big" lang="de">${wordHtml(w)}</b><p>${esc(w.ua)}</p>${formLine(w)?`<p class="sm forms" lang="de">${esc(formLine(w))}</p>`:''}${w.ex?`<div class="exb"><b lang="de">${esc(w.ex)}</b>${w.exu?`<small>${esc(w.exu)}</small>`:''}</div>`:''}${P.wp[id]?.n?`<p class="sm asc">${ic('bulb')}<span>${esc(P.wp[id].n)}</span></p>`:''}</div>`;
 function flip(){const f=$('fc');if(!f)return;C.open=!C.open;f.classList.remove('turn');void f.offsetWidth;f.classList.add('turn');f.querySelector('.front').hidden=!!C.open;f.querySelector('.back').hidden=!C.open;if(C.open&&opt().say&&C.dir!=='ear')speak(W[C.q[C.i]].w)}
-function rate(ok){if(cardsOver()||C.busy)return;const id=C.q[C.i],prev=P.w[id]?{...P.w[id]}:null,f=$('fc');C.undo.push({i:C.i,id,prev,q:[...C.q],ok:C.ok,bad:C.bad,day:P.days[dkey()]||0,reps:P.reps||0});if(C.undo.length>20)C.undo.shift();
+// v: speed of a swipe; buttons and keys wait a moment, so that a double tap does not grade the next card unseen
+function rate(ok,v){if(cardsOver()||C.busy&&v===undefined)return;const id=C.q[C.i],prev=P.w[id]?{...P.w[id]}:null,f=$('fc');C.undo.push({i:C.i,id,prev,q:[...C.q],ok:C.ok,bad:C.bad,day:P.days[dkey()]||0,reps:P.reps||0,out:ok?1:-1});if(C.undo.length>20)C.undo.shift();
  const first=!prev?.d&&!prev?.k;grade(id,ok);ok?C.ok++:C.bad++;play(ok?'ok':'bad');
  // a wrong card comes back after a few others, a new one once more at the end
  if(!ok)C.q.splice(Math.min(C.q.length,C.i+5),0,id);else if(first)C.q.push(id);
- C.busy=1;f.classList.add(ok?'out-r':'out-l');const c=C;setTimeout(()=>{if(C!==c)return;C.busy=0;C.i++;if(cardsOver()){play('done')}if(view==='words')render(1);checkAch()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:190)}
-function undo(){const u=C?.undo.pop();if(!u||C.busy)return;if(u.prev)P.w[u.id]=u.prev;else delete P.w[u.id];C.q=u.q;C.i=u.i;C.ok=u.ok;C.bad=u.bad;P.days[dkey()]=u.day;P.reps=u.reps;save();render(1)}
+ flyOff(f,ok?1:-1,v);const c=C;C.busy=1;setTimeout(()=>c.busy=0,240);C.i++;if(cardsOver())play('done');render(1);checkAch()}
+function undo(){if(!C||C.busy)return;const u=C.undo.pop();if(!u)return;rise=[0,u.out||0];if(u.prev)P.w[u.id]=u.prev;else delete P.w[u.id];C.q=u.q;C.i=u.i;C.ok=u.ok;C.bad=u.bad;P.days[dkey()]=u.day;P.reps=u.reps;save();render(1)}
 function cardsEnd(){const nx=deck().filter(inFilter).map(id=>P.w[id]).filter(s=>s.d).map(s=>s.d).sort((a,b)=>a-b)[0],more=queue().q.length;
  return `<div class="sum">${ARRIVE}<h1>${t('Коло пройдено!')}</h1><p class="mute">${t('«Знаю»: {0}, «Ще вчу»: {1}.',C.ok,C.bad)}${nx?' '+t('Наступна картка {0}.',when(Math.max(0,nx-Date.now()))):''}</p></div>
  ${more?`<button class="btn wide" data-act="wStart">${t('Ще коло: {0}',pl(more,'card'))}</button>`:`<button class="btn wide" data-act="wQuick" data-l="">${t('Додати ще 10 слів')}</button>`}${C.undo.length?`<button class="btn line wide" data-act="wUndo">${ic('undo')}${t('Назад')}</button>`:''}<button class="btn line wide" data-go="words" data-a="play">${t('До вправ')}</button><button class="btn line wide" data-go="words" data-a="learn">${t('До карток')}</button>`}
-// drag to the side: right means "I know it", left "still learning"
-function swipe(el){if(!el)return;let x0=null,y0=0,dx=0,on=0,t0=0;
- el.addEventListener('pointerdown',e=>{if(e.target.closest('.say-b'))return;x0=e.clientX;y0=e.clientY;dx=0;on=0;t0=e.timeStamp});
- el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(!on&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0)){on=1;el.setPointerCapture(e.pointerId)}if(!on)return;el.style.transition='none';el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;el.style.setProperty('--y',Math.max(0,Math.min(1,dx/90)));el.style.setProperty('--n',Math.max(0,Math.min(1,-dx/90)))});
- const end=e=>{if(x0===null)return;const far=Math.abs(dx)>90||Math.abs(dx)>30&&Math.abs(dx)/Math.max(1,e.timeStamp-t0)>.35;x0=null;if(!on)return;el.style.transition='';el.dataset.drag=1;setTimeout(()=>delete el.dataset.drag,60);if(far&&el.dataset.act2)ACT[el.dataset.act2]({v:dx>0?1:0});else if(far)rate(dx>0);else{el.style.transform='';el.style.setProperty('--y',0);el.style.setProperty('--n',0)}};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{dx=0;end(e)})}
+// Drag to the side: right means "I know it", left "still learning". Under the finger the card follows it exactly.
+// When released it either flies on with the speed of the finger, or a spring brings it back; both can be caught again.
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nextCard=id=>id?`<div class="fc under" aria-hidden="true" inert>${id}</div>`:'';
+let rise=null;
+function swipe(el){if(!el)return;const under=el.parentElement.querySelector('.under'),yes=el.querySelector('.stamp.yes'),no=el.querySelector('.stamp.no'),W0=el.offsetWidth;
+ let id=null,on=0,sx=0,sy=0,x=0,y=0,vx=0,tilt=1,log=[],raf=0;
+ const put=()=>{const p=Math.min(1,Math.abs(x)/(W0*.45));el.style.transform=x||y?`translate3d(${x}px,${y}px,0) rotate(${Math.max(-14,Math.min(14,x/24))*tilt}deg)`:'';
+  yes.style.opacity=Math.max(0,Math.min(1,(x-12)/70));no.style.opacity=Math.max(0,Math.min(1,(-x-12)/70));if(under){under.style.opacity=Math.min(1,p*2.5);under.style.transform=`scale(${.92+.08*p})`}el.p=p};
+ const still=()=>{cancelAnimationFrame(raf);raf=0};
+ const back=()=>{if(calm()){x=y=0;put();return}let vy=0,t0=performance.now();const step=t=>{let d=Math.min(.032,(t-t0)/1e3);t0=t;for(;d>0;d-=.004){const h=Math.min(d,.004);vx+=(-340*x-27*vx)*h;x+=vx*h;vy+=(-340*y-32*vy)*h;y+=vy*h}
+   if(Math.abs(x)<.4&&Math.abs(vx)<8&&Math.abs(y)<.4){x=y=0;put();raf=0;return}put();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ // the new card grows out of the place where it was waiting under the old one
+ if(rise&&!calm()){const [p,side]=rise;el.animate([side?{transform:`translate3d(${side*(W0+60)}px,0,0) rotate(${side*12}deg)`}:{transform:`scale(${.92+.08*p})`,opacity:Math.min(1,.4+p*2.5)},{transform:'none',opacity:1}],{duration:side?380:260,easing:'cubic-bezier(.22,1,.36,1)'})}rise=null;
+ el.addEventListener('pointerdown',e=>{if(id!==null||e.button||e.target.closest('.say-b'))return;id=e.pointerId;on=0;if(raf){still();on=1;el.setPointerCapture(id)}sx=e.clientX-x;sy=e.clientY-y;const b=el.getBoundingClientRect();if(!on)tilt=e.clientY-b.top>b.height*.6?-1:1;log=[[e.timeStamp,e.clientX]]});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;on=1;el.setPointerCapture(id);el.classList.remove('turn');el.getAnimations().forEach(a=>a.cancel());sx+=Math.sign(dx)*8;sy=e.clientY}
+  x=e.clientX-sx;y=(e.clientY-sy)*.35;log.push([e.timeStamp,e.clientX]);while(log.length>2&&e.timeStamp-log[0][0]>90)log.shift();put()});
+ const end=(e,off)=>{if(e.pointerId!==id)return;id=null;if(!on)return;const [t,q]=log[0],dt=e.timeStamp-t,v=dt>0?(e.clientX-q)/dt:0;vx=off?0:v*1e3;el.dataset.drag=1;setTimeout(()=>delete el.dataset.drag,60);
+  const far=!off&&(Math.abs(x)>Math.min(110,W0*.3)&&v*Math.sign(x)>-.25||Math.abs(x)>14&&v*Math.sign(x)>.4);if(!far){back();return}
+  still();const d=x>0?1:0;if(el.dataset.act2)ACT[el.dataset.act2]({v:d,vx:Math.abs(v)});else rate(d,Math.abs(v))};
+ el.addEventListener('dragstart',e=>e.preventDefault());el.addEventListener('pointerup',e=>end(e));el.addEventListener('pointercancel',e=>end(e,1))}
+// The old card flies away on a layer of its own, so the next one is ready at once. v: speed of the finger in px per ms, 0 for a button.
+function flyOff(el,side,v=0){rise=[el?.p||0,0];if(!el||calm())return;const b=el.parentElement.getBoundingClientRect(),pad=parseFloat(getComputedStyle(el.parentElement).paddingLeft),top=b.top+parseFloat(getComputedStyle(el.parentElement).paddingTop),from=el.style.transform||'none',m=new DOMMatrix(getComputedStyle(el).transform),w=el.offsetWidth,to=side*(innerWidth/2+w*.75),dist=Math.abs(to-m.e);
+ const L=document.createElement('div');L.className='fly';L.setAttribute('aria-hidden','true');L.inert=true;el.removeAttribute('id');el.classList.remove('turn');Object.assign(el.style,{position:'absolute',left:b.left+pad+'px',top:top+'px',width:w+'px',transition:'none'});const s=el.querySelector(side>0?'.stamp.yes':'.stamp.no');if(s)s.style.opacity=1;L.append(el);document.body.append(L);
+ const ms=v?Math.max(240,Math.min(460,2.6*dist/Math.max(v,.9))):400,a=el.animate([{transform:from==='none'?'translate3d(0,0,0) rotate(0deg)':from},{transform:`translate3d(${to}px,${m.f*2.2}px,0) rotate(${side*16*(Math.sign(m.b||side)===side?1:-1)}deg)`}],{duration:ms,easing:v?'cubic-bezier(.25,.65,.5,1)':'cubic-bezier(.45,.05,.4,1)',fill:'forwards'});a.onfinish=a.oncancel=()=>L.remove();setTimeout(()=>L.remove(),ms+300)}
 const same=(a,w)=>{const x=norm(a).replace(/[.!?,]/g,''),y=norm(w).replace(/[.!?,]/g,''),z=y.replace(/^(der|die|das|sich) /,'');return x===y?2:x===z?1:0};
 function typed(){const v=$('tin').value;if(!v.trim()||C.typed!==null)return;const w=W[C.q[C.i]],r=same(v,w.w);C.typed=r;if(!C.open)flip();$('heard').innerHTML=r===2?`<b class="good">${t('Правильно!')}</b>`:r?`<b class="good">${t('Правильно, але вчи разом з артиклем: {0}',esc(w.w))}</b>`:`<b class="badt">${t('Ти: «{0}». Треба: «{1}».',esc(v),esc(w.w))}</b>`;document.querySelector(r?'.rate .yes':'.rate .no').focus()}
 // speech recognition is done by the browser, in Chrome on Google's servers
@@ -224,7 +246,7 @@ let K=null;
 WV.pick=id=>{const s=has(SETS,id)&&SETS[id];if(!s)return null;if(K?.s!==id)K={s:id,q:s.w.filter(x=>!P.w[x]),i:0,a:0};const w=K.q[K.i];
  if(!w)return {back:'words/set/'+id,h:`<section class="card"><h2>${t('Добірку переглянуто')}</h2><p>${t('До карток додано: {0}.',K.a)}</p>${K.a?`<button class="btn wide" data-act="wStart">${t('Почати вчити')}</button>`:''}<button class="btn line wide" data-go="words" data-a="sets">${t('До добірок')}</button></section>`};
  const x=W[w];return {quiz:1,h:`<div class="qh"><button class="ico" data-go="words" data-a="set/${id}" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(K.i,K.q.length)}<b class="sm">${t('{0} з {1}',K.i+1,K.q.length)}</b></div>
- <p class="mute sm">${t('Знаєш це слово?')}</p><div class="deck"><div class="fc" id="fc" data-act2="wPick"><div class="face back">${backSide(x,w)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Вчити')}</b></div></div><div class="r rate"><button class="btn sp" data-act="wPick" data-v="0">${ic('plus')}${t('Вчити')}</button><button class="btn line sp" data-act="wPick" data-v="1">${ic('ok')}${t('Уже знаю')}</button></div>`,after(){swipe($('fc'));if(opt().say)speak(x.w)}}};
+ <p class="mute sm">${t('Знаєш це слово?')}</p><div class="deck">${nextCard(K.q[K.i+1]?`<div class="face back">${backSide(W[K.q[K.i+1]],K.q[K.i+1])}</div>`:'')}<div class="fc" id="fc" data-act2="wPick"><div class="face back">${backSide(x,w)}</div><b class="stamp yes">${t('Знаю')}</b><b class="stamp no">${t('Вчити')}</b></div></div><div class="r rate"><button class="btn sp" data-act="wPick" data-v="0">${ic('plus')}${t('Вчити')}</button><button class="btn line sp" data-act="wPick" data-v="1">${ic('ok')}${t('Уже знаю')}</button></div>`,after(){swipe($('fc'));if(opt().say)speak(x.w)}}};
 
 /* ---------- exercises ---------- */
 // the first level among the shown ones
@@ -341,7 +363,7 @@ const WACT={
  wShare(d){shareFolder(P.wf.find(f=>f.id===d.f))},wCopy(){const e=$('shl');e.select();navigator.clipboard?.writeText(e.value).then(()=>toast(t('Скопійовано')),()=>document.execCommand('copy'))},
  wGot(){const o=got;if(!o)return;const ids=[...o.w,...o.m.map(([de,ua,ex,exu,lvl])=>P.my.find(m=>norm(m.de)===norm(de))?.id||putMy({de,ua,ex,exu,lvl}))];o.w.forEach(id=>{if(!P.w[id])addWord(id)});const f={id:newId('f'),n:o.n||t('Нова папка'),w:[...new Set(ids)]};P.wf.push(f);got=null;save();go('words','folder/'+f.id)},
  wAddSet(d){const l=SETS[d.s].w.filter(id=>!P.w[id]);l.forEach(addWord);save();toast(t('Додано слів: {0}',l.length));render(1)},
- wPick(d){const id=K.q[K.i];if(+d.v)P.w[id]={b:0,k:1};else{addWord(id);K.a++}save();K.i++;render(1);checkAch()},
+ wPick(d){const id=K.q[K.i];flyOff($('fc'),+d.v?1:-1,d.vx);if(+d.v)P.w[id]={b:0,k:1};else{addWord(id);K.a++}save();K.i++;render(1);checkAch()},
  wForms(d){start(d.s?wTasks(SETS[d.s].w,false):poolTasks(false),{k:'wb'})},wGaps(){start(poolTasks(true),{k:'wb'})},
  wPair(d,b){pair(d,b)},wPairs(){newPairs();render(1)},wPlay(){if(H.on){hStop();render(1)}else hGo()},wSkip(){const on=H.on;hStop();H.i=(H.i+1)%H.l.length;on?hGo():render(1)},
  wCross(){X=newCross();render(1)},wClue(d){X.s=+d.k;render(1);$('cwi')?.focus()},wUml(d){const e=$('cwi');e.value+=d.c1;e.focus()},wTell(){crossTry(1)},
