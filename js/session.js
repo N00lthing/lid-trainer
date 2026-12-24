@@ -14,11 +14,11 @@ const optText=(o,show)=>`<span class="sp" lang="de">${esc(o.t)}${o.u&&show?`<sma
 
 VIEW.session=()=>{if(!run)return VIEW.home();if(run.over)return {tab:run.tab,c:run.c,h:summary()};
  const q=run.L[run.i],it=q.it,c=B[it.k].c,n=run.L.length,show=!run.exam&&(P.hint||q.hint);
- return {tab:run.tab,c,quiz:1,h:`<div class="qh"><button class="ico" data-act="quit" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(run.exam?run.L.filter(x=>x.a!==null).length:run.i,n,1)}${run.min?`<b id="time">${clock(run.end-Date.now())}</b>`:`<b class="sm">${t('{0} з {1}',run.i+1,n)}</b>`}${soundBtn()}</div>
- <div class="q"><p class="r">${badge(c)}<span class="mute sm">${esc(nameOf(it.k,it.t))}${it.num?', №'+esc(it.num):''}${run.again.has(q)?' · '+t('ще раз'):''}</span></p>
+ return {tab:run.tab,c,quiz:1,h:`<div class="qh"><button class="ico" data-act="quit" aria-label="${t('Вийти')}">${ic('close')}</button>${bar(run.exam?run.L.filter(x=>x.a!==null).length:run.i,n)}${run.min?`<b id="time">${clock(run.end-Date.now())}</b>`:`<b class="sm">${t('{0} з {1}',run.i+1,n)}</b>`}${soundBtn()}</div>
+ <div class="q"><p class="r"><span class="mute sm">${esc(nameOf(it.k,it.t))}${it.num?', №'+esc(it.num):''}${run.again.has(q)?' · '+t('ще раз'):''}</span></p>
  <h1 class="qs" lang="de">${gapQ(it.de)}</h1>${it.sub?`<p class="mute">${esc(it.sub)}</p>`:''}${it.tr&&!run.exam?`<div id="hint">${show?hintText(it):`<button class="hint" data-act="hint">${ic('bulb')}${t('Підказка')}</button>`}</div>`:''}
  ${it.img?`<img class="pic" src="${esc(it.img)}" alt="${t('Картинка до питання, варіанти Bild 1–4')}">`:''}
- <div class="opts">${q.o.map((o,j)=>`<button class="opt${run.exam&&q.a===j?' sel':''}" data-o="${j}">${optText(o,show)}</button>`).join('')}</div>
+ <div class="opts${!it.img&&q.o.every(o=>o.t.length<13&&!(o.u&&o.u.length>22))?' two':''}">${q.o.map((o,j)=>`<button class="opt${run.exam&&q.a===j?' sel':''}" data-o="${j}">${optText(o,show)}</button>`).join('')}</div>
  ${run.exam?`<div class="nums" role="group" aria-label="${t('Усі питання')}">${run.L.map((x,j)=>`<button data-j="${j}" class="${x.a!==null?'a ':''}${j===run.i?'c ':''}${x.m?'m':''}">${j+1}</button>`).join('')}</div>`:''}</div>
  ${run.exam?`<div class="foot"><button class="btn line" data-act="flag">${ic('flag')}${t(q.m?'Зняти':'Сумніваюсь')}</button>${run.i<n-1?`<button class="btn line" data-act="submit">${t('Здати')}</button><button class="btn dark sp" data-act="fwd">${t('Далі')}</button>`:`<button class="btn dark sp" data-act="submit">${t('Здати')}</button>`}</div>`:''}`}};
 const soundBtn=()=>`<button class="ico" data-act="sound" aria-pressed="${!!P.sound}" aria-label="${t('Звуки')}">${ic(P.sound?'vol':'mute')}</button>`;
@@ -31,7 +31,7 @@ function answer(j){const q=run.L[run.i];if(!q||run.over)return;
  // change the screen in place, so the colours and the sheet can animate
  document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;const o=q.o[i];b.classList.add(o.ok?'ok':i===j?'bad':'off');b.innerHTML=optText(o,1)+(o.ok?ic('ok'):i===j?ic('x'):'')});
  if(oneGap(it.de))document.querySelector('.qs').innerHTML=gapQ(it.de,good);const h=$('hint');if(h)h.innerHTML=hintText(it);
- const b=document.querySelector('.qh .bar i');b.style.width=(run.i+1)/run.L.length*100+'%';b.parentNode.classList.add('mv');
+ const b=document.querySelector('.qh .bar i');b.style.width=(run.i+1)/run.L.length*100+'%';
  $('main').insertAdjacentHTML('beforeend',sheet(q,good));if(!matchMedia('(pointer:coarse)').matches)$('main').querySelector('[data-act=next]').focus({preventScroll:true});document.querySelector('.opt.bad,.opt.ok').scrollIntoView({block:'nearest'})}
 
 // in these tasks the right answer is the faulty word itself
@@ -40,7 +40,7 @@ function sheet(q,good){const it=q.it,p=q.o[q.a],ok=p.ok,sen=it.why.split(/(?<=[.
  run.praise=(run.praise??Math.floor(Math.random()*8))+1;
  const more=`${rest?`<p>${fmt(rest)}</p>`:''}${it.rule?`<h3>${t('Правило')}</h3><p>${fmt(it.rule)}</p>`:''}${B[it.k].c!=='lid'&&logicOf(it.t)?`<h3>${t('З логіки нашої мови')}</h3>${logicHtml(it.t)}`:''}${it.ex?.length?`<h3>${t('Приклади')}</h3>${exs(it.ex)}`:''}${oth.length?`<h3>${t('Чому не інші варіанти')}</h3><ul>${oth.map(o=>`<li><b lang="de">${esc(o.t)}</b>: ${fmt(o.w)}</li>`).join('')}</ul>`:''}${th?`<button class="btn line" data-act="peek" data-h="${th}">${t('Відкрити теорію')}</button>`:''}`;
  return `<section class="fb ${ok?'ok':'bad'}" aria-live="polite"><div class="txt"><h2>${ic(ok?'ok':'x')}${ok?t(PRAISE[run.praise%8]):isFault(it)?t('Помилка тут: «{0}»',esc(good)):good.length<22?t('Fast! Треба «{0}»',esc(good)):t('Майже! Правильна відповідь зелена')}</h2>
- ${it.f?`<p class="key">${fmt(it.f)}</p>`:''}${!ok&&p.w?`<p><b lang="de">${esc(p.t)}</b>: ${fmt(p.w)}</p>`:''}<p>${fmt(why)}</p><div class="rule" hidden>${more}</div></div>
+ ${it.f?`<p class="key">${fmt(it.f)}</p>`:''}${!ok&&p.w?`<p class="no"><b lang="de">${esc(p.t)}</b>: ${fmt(p.w)}</p>`:''}<p>${fmt(why)}</p><div class="rule" hidden>${more}</div></div>
  <div class="acts">${more?`<button class="btn txt-b" data-act="rule" aria-expanded="false">${t(it.rule?'Правило':'Докладніше')}</button>`:''}<button class="btn sp" data-act="next">${t(run.i<run.L.length-1?'Далі':'Підсумок')}</button></div></section>`}
 function theoryLink(k,x){const c=B[k].c;if(c==='w')return 'words/set/'+x;const y=CAT_CHAPTER[x]||x,h=TH[c].find(z=>z.id!=='verbs'&&z.go.includes(y));return h?'theory/'+c+'/'+h.id:''}
 

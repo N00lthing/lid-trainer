@@ -1,6 +1,6 @@
 // node tools/check.js : every interface text is translated, the lessons have EN and DE, the offline list matches the files.
 const fs=require('fs'),path=require('path'),vm=require('vm');process.chdir(path.join(__dirname,'..'));
-const html=fs.readFileSync('index.html','utf8'),files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);let bad=0;const say=m=>{bad++;console.log('✗ '+m)};
+const html=fs.readFileSync('index.html','utf8'),files=[...html.matchAll(/<script src="([^"?]+)/g)].map(m=>m[1]);let bad=0;const say=m=>{bad++;console.log('✗ '+m)};
 const box={window:null,console};box.window=box;vm.createContext(box);for(const f of files.filter(f=>f.startsWith('data/')||/texts|content/.test(f)))vm.runInContext(fs.readFileSync(f,'utf8'),box,f);
 const UI=vm.runInContext('UI',box),cy=/[а-яіїєґ]/i,skip=new Set(['Українська',' днів',' поспіль','Лише ']);
 for(const f of files.filter(f=>f.startsWith('js/')&&!f.includes('texts'))){const s=fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').replace(/^const UNITS=.*$/m,'').replace(/([;\]}, ])\/\/ .*$/gm,'$1');
@@ -22,6 +22,7 @@ if(box.LID.s.some(q=>q.length<8||q.slice(5).some(x=>!x))||box.LID.o.some(o=>!o.q
  const seen=new Set();for(const l of box.WORDS.trim().split('\n')){const p=l.split('|');if(l[0]==='#'){if(p.length!==5||p.some(x=>!x))say('words, set: '+l);continue}const w=p[0].replace('·',''),n=p.length;
   if(![8,9,12].includes(n)||p.some((x,i)=>!x&&!(n===9&&i===1)))say('words, incomplete line: '+l);if(seen.has(w))say('word twice: '+w);seen.add(w);if(!lv[w])say('word without a level: '+w);
   if(!cy.test(p[n-7])||!cy.test(p[n-3])||[n-6,n-5,n-4,n-2].some(i=>cy.test(p[i])))say('words, languages mixed up: '+l);for(const x of p[n-1].split(' '))if(!box.PICS[x])say('no picture '+x+' for '+w)}}
+const vs=new Set([...html.matchAll(/\?v=(\d+)/g)].map(m=>m[1])),cn=fs.readFileSync('sw.js','utf8').match(/trainer-v(\d+)/)[1];if(vs.size!==1||!vs.has(cn))say('index.html must load its files with ?v='+cn+', the number in sw.js');
 if(require('./pages.js')()!==fs.readFileSync('deutsch/index.html','utf8'))say('deutsch/index.html is older than index.html: node tools/pages.js');
 const list=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const F=(\[.*?\]);/s)[1]),all=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.posix.join(d,e.name);if(e.isDirectory()){if(!['tools','.git','.github','trainer'].includes(e.name))walk(p)}else all.push(p)}};walk('.');
 for(const f of all)if(!list.includes(f)&&!['.git','.nojekyll','index.html','deutsch/index.html','deutsch/sw.js','sw.js','README.md','fonts/OFL.txt'].includes(f))say('not in the offline list: '+f);for(const f of list)if(!['./','deutsch/'].includes(f)&&!all.includes(f))say('offline list names a missing file: '+f);

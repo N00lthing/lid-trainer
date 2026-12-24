@@ -5,65 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Integration App</title>
 <meta name="description" content="Deutsch lernen: A1–A2, B1 (DTZ), Leben in Deutschland und B2 Beruf in einer App.">
-<meta name="theme-color" content="#e2e1dc">
+<meta name="theme-color" content="#c3d6dc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Integration">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <div class="app">
   <aside class="side">
     <p class="brand"><button class="lg-b" data-act="logo" aria-label="Integration App"></button><b>Integration App</b></p>
+    <button id="lvl" data-act="levels"></button>
     <nav class="tabs" id="tabs"></nav>
     <nav class="tabs extra" id="extra"></nav>
-    <div class="grow"></div>
-    <div id="sideFact"></div>
   </aside>
   <div class="page">
-    <header class="top"><span id="lead"></span><b id="ttl">Integration App</b><button class="ico" id="themeBtn"></button></header>
+    <header class="top"><span id="lead"></span><b id="ttl">Integration App</b><button class="ico" id="findBtn" data-go="find"></button><button class="ico" id="themeBtn"></button></header>
     <main id="main" tabindex="-1"></main>
   </div>
 </div>
 <dialog id="dlg" autofocus tabindex="-1"></dialog>
 <div id="toast" role="status"></div>
-<script src="data/i18n.js"></script>
-<script src="data/data-b1.js"></script>
-<script src="data/data-b2.js"></script>
-<script src="data/data-a1.js"></script>
-<script src="data/vocab.js"></script>
-<script src="data/vocab-b1.js"></script>
-<script src="data/vocab-b2.js"></script>
-<script src="data/vocab-a1.js"></script>
-<script src="data/words.js"></script>
-<script src="data/word-meta.js"></script>
-<script src="data/pics.js"></script>
-<script src="data/lid.js"></script>
-<script src="data/theory-verbs.js"></script>
-<script src="data/theory-b1a.js"></script>
-<script src="data/theory-b1b.js"></script>
-<script src="data/theory-b2a.js"></script>
-<script src="data/theory-b2b.js"></script>
-<script src="data/theory-a1.js"></script>
-<script src="data/theory-lid.js"></script>
-<script src="data/logic.js"></script>
-<script src="data/tools.js"></script>
-<script src="data/prep.js"></script>
-<script src="data/extra-b1.js"></script>
-<script src="data/more.js"></script>
-<script src="data/more-a1.js"></script>
-<script src="data/more-b1.js"></script>
-<script src="data/more-b2.js"></script>
-<script src="js/texts.js"></script>
-<script src="js/content.js"></script>
-<script src="js/core.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/views.js"></script>
-<script src="js/words.js"></script>
-<script src="js/session.js"></script>
-<script src="js/main.js"></script>
+<script src="data/i18n.js?v=14"></script>
+<script src="data/data-b1.js?v=14"></script>
+<script src="data/data-b2.js?v=14"></script>
+<script src="data/data-a1.js?v=14"></script>
+<script src="data/vocab.js?v=14"></script>
+<script src="data/vocab-b1.js?v=14"></script>
+<script src="data/vocab-b2.js?v=14"></script>
+<script src="data/vocab-a1.js?v=14"></script>
+<script src="data/words.js?v=14"></script>
+<script src="data/word-meta.js?v=14"></script>
+<script src="data/pics.js?v=14"></script>
+<script src="data/lid.js?v=14"></script>
+<script src="data/theory-verbs.js?v=14"></script>
+<script src="data/theory-b1a.js?v=14"></script>
+<script src="data/theory-b1b.js?v=14"></script>
+<script src="data/theory-b2a.js?v=14"></script>
+<script src="data/theory-b2b.js?v=14"></script>
+<script src="data/theory-a1.js?v=14"></script>
+<script src="data/theory-lid.js?v=14"></script>
+<script src="data/logic.js?v=14"></script>
+<script src="data/tools.js?v=14"></script>
+<script src="data/prep.js?v=14"></script>
+<script src="data/extra-b1.js?v=14"></script>
+<script src="data/more.js?v=14"></script>
+<script src="data/more-a1.js?v=14"></script>
+<script src="data/more-b1.js?v=14"></script>
+<script src="data/more-b2.js?v=14"></script>
+<script src="js/texts.js?v=14"></script>
+<script src="js/content.js?v=14"></script>
+<script src="js/core.js?v=14"></script>
+<script src="js/sound.js?v=14"></script>
+<script src="js/views.js?v=14"></script>
+<script src="js/words.js?v=14"></script>
+<script src="js/session.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

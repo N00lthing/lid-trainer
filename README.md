@@ -36,7 +36,7 @@ Progress is stored in the browser under `deutsch-trainer-1`. Progress from the t
 
 All sizes in `app.css` are in rem. On windows from 900 px the root size grows with the window (and with the size chosen in the settings), so large screens show the same layout bigger. Because of that, browser zoom has little effect there until about 150 %; the size setting does the same job. The route map is computed in design pixels and enlarged by `unit()`.
 
-Text sizes are `--t1` to `--t7` and corner radii `--r1` to `--r3`, all at the top of `app.css`. Lists with thin lines are built by `li2()` in `core.js`, the coloured start block of the home screen by `trip()` in `views.js`. Course colours come from `data-c`. Hover rules sit in one block for mouse and trackpad only. A screen slides in only when it is opened for the first time; exercises never do. `seeTw` in `main.js` marks tables that are wider than the screen, so they can be scrolled by touch and keyboard.
+Text sizes are `--t1` to `--t7` and corner radii `--r1` to `--r3`, all at the top of `app.css`. Lists with thin lines are built by `li2()` in `core.js`, the start card of the home screen by `trip()` in `views.js`. The whole app shares one navy and teal palette (`--a`, `--af`, `--at`, `--teal`); courses have no colours of their own, only a badge. Cards are see-through (`--surf`) on the sky gradient `--sky`. The font is Jost, one variable file per script in `fonts/`. On large screens the level is chosen at the top of the side menu (`#lvl`), whose entries are the parts of that level (`.do`); on phones each level has its own place in the bottom menu (`.mo`). Hover rules sit in one block for mouse and trackpad only. A screen slides in only when it is opened for the first time; exercises never do. `seeTw` in `main.js` marks tables that are wider than the screen, so they can be scrolled by touch and keyboard.
 
 The learner chooses which levels to see, on the first visit and later in the settings. `P.lv` holds the shown levels (empty means all), `P.lvd` says that the choice was made. Always go through `SH()` for the shown levels. Hiding a level never touches its progress, and a direct link to it still works.
 
@@ -48,7 +48,7 @@ Words are repeated after 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks and 2
 
     node tools/check.js
 
-It finds missing translations, incomplete questions and files missing from the offline list. After changing files that are already published, raise the cache version in `sw.js`.
+It finds missing translations, incomplete questions and files missing from the offline list. With every release raise the number in `sw.js` and in each `?v=` of `index.html`, then run `node tools/pages.js`. The number in the addresses makes sure that a returning visitor never gets new pages with old styles.
 
 ## Older addresses
 
