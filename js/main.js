@@ -44,6 +44,7 @@ const repeats=(k,xs,i)=>`<button class="btn wide" data-act="all" data-k="${k}" d
 const taps={n:0,t:0};
 let installEvent=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 addEventListener('appinstalled',()=>{P.inst=1;save();toast(t('Додаток встановлено'));if(view!=='session')render(1)});
+const firstTour=()=>{if(!P.gd&&!started())setTimeout(guide,450)};
 const ACT={
  back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
   ${row({c:levelNow(),n:t('Мої рівні'),s:t('Перемкнути, показати або сховати'),act:'data-act="levels"'})}${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c!=='lid'&&SH().includes(P.c)?P.c:SH().find(c=>c!=='lid')||'b1'}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
@@ -82,7 +83,7 @@ const ACT={
  hintAlways(){P.hint=P.hint?0:1;save();render(1)},
  sound(d,b){P.sound=P.sound?0:1;save();play('ok');if(view==='session')b.outerHTML=soundBtn();else render(1)},
  pickLevel(d,b){picked.has(d.c)?picked.delete(d.c):picked.add(d.c);b.setAttribute('aria-checked',picked.has(d.c));document.querySelector('[data-act=pickDone]').disabled=!picked.size},
- pickDone(){P.lv=picked.size===KS.length?[]:KS.filter(c=>picked.has(c));P.lvd=1;P.c=SH()[0];picked=null;save();render()},pickAll(){P.lv=[];P.lvd=1;picked=null;save();render()},
+ pickDone(){P.lv=picked.size===KS.length?[]:KS.filter(c=>picked.has(c));P.lvd=1;P.c=SH()[0];picked=null;save();render();firstTour()},pickAll(){P.lv=[];P.lvd=1;picked=null;save();render();firstTour()},
  level(d){const a=SH(),n=a.includes(d.c)?a.filter(c=>c!==d.c):KS.filter(c=>a.includes(c)||c===d.c);if(!n.length){toast(t('Хоча б один рівень має лишатися'),'x');return}P.lv=n.length===KS.length?[]:n;P.lvd=1;if(!n.includes(P.c))P.c=n[0];save();if(COURSES[view]&&view!=='w'&&!n.includes(view)){const x=PART[view]||'practice';view=P.c;arg=x==='ref'&&view==='lid'?'practice':x;history.replaceState(null,'','#'+view+'/'+arg)}
   if(run)shell(now);else render(1);const w=levelNow();D.querySelectorAll('.lvr').forEach(e=>{const on=n.includes(e.dataset.c),b=e.firstElementChild;e.classList.toggle('off',!on);e.lastElementChild.setAttribute('aria-checked',on);if(e.dataset.c===w)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})},
  showLevel(d){const a=SH();P.lv=KS.filter(c=>a.includes(c)||c===d.c);if(P.lv.length===KS.length)P.lv=[];P.lvd=1;P.c=d.c;save();if(run)go(d.c);else render();toast(t('Рівень показано: {0}',COURSES[d.c].name))},
@@ -91,7 +92,7 @@ const ACT={
  backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='integration-app-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
  restore(){$('file').click()},
  wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')} ${t('Твої слова, папки й фото теж.')}</p><button class="btn dark wide" data-act="doWipe">${t('Видалити прогрес')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
- doWipe(){const {lang,mode,hint,sound,inst}=P;P={...blank(),lang,mode,hint,sound,inst,old:1,wm:1,dv:1,z:P.z};save();forget(1);buildContent();D.close();go('home')}};
+ doWipe(){const {lang,mode,hint,sound,inst,gd}=P;P={...blank(),lang,mode,hint,sound,inst,gd,old:1,wm:1,dv:1,z:P.z};save();forget(1);buildContent();D.close();go('home')}};
 // leaving an unfinished exam loses the attempt, so ask first
 function leave(h){if(run&&run.exam&&!run.over&&run.L.some(q=>q.a!==null))ask(`<h2>${t('Вийти без результату?')}</h2><p>${t('Відповіді цієї спроби не збережуться.')}</p><button class="btn dark wide" data-act="leave" data-h="${esc(h)}">${t('Вийти')}</button><button class="btn line wide" data-act="shut">${t('Продовжити')}</button>`,'sheet');else location.hash=h}
 document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=e.target.closest('button,a,summary,[data-act]');if(!b||b.disabled)return;const d=b.dataset;

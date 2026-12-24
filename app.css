@@ -199,3 +199,10 @@ main:has(>.deck){overflow-x:clip}.fly{position:fixed;z-index:4;inset:0;overflow:
 /* meme cards have two phrases */
 .clip+.fcard:has(.exb+.exb)>.big{font-size:1.875rem;padding-right:5.5rem}.fcard>.exb+.exb{margin-top:0;padding-top:.5rem}.back:has(.exb+.exb)>.wp.l.clip{padding-top:.25rem}.clip+.fcard:has(.exb+.exb){padding-block:.75rem;margin-top:-.75rem}
 @media(max-width:899px){.deck:has(.back:not([hidden]) .exb+.exb)~.rate{position:sticky;bottom:calc(var(--tabs) + .25rem);z-index:3}}
+/* first visit: a tour that lights up parts of the home screen (js/guide.js) */
+dialog.guide{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden}.guide::backdrop{background:none}
+.guide .spot{position:absolute;border-radius:var(--r3);box-shadow:0 0 0 .125rem var(--teal),0 0 0 200vmax rgb(10 24 34/.62);transition:left .34s var(--soft),top .34s var(--soft),width .34s var(--soft),height .34s var(--soft)}.guide.intro .spot{inset:50% auto auto 50%;width:0;height:0;box-shadow:0 0 0 200vmax rgb(10 24 34/.62)}
+.gcard{position:absolute;display:flex;flex-direction:column;gap:.625rem;width:min(23rem,100vw - 1.5rem);padding:1.25rem;border:.125rem solid var(--edge);border-radius:var(--r3);background:radial-gradient(70% 90% at 100% 0%,var(--tint) 0%,transparent 100%),var(--sheet);box-shadow:0 1rem 2.5rem rgb(10 24 34/.3)}.gcard.in{animation:rise .26s ease-out}.gcard h2{outline:0}.gcard .lk{align-self:center}
+.guide.intro .gcard{inset:0;margin:auto;height:max-content;align-items:center;text-align:center;padding:1.75rem 1.5rem 1.25rem}.guide.intro .logo{width:3.75rem;height:3.75rem}
+.dots{display:flex;gap:.3125rem}.dots i{width:.4375rem;height:.4375rem;border-radius:50%;background:var(--rule);transition:background .2s}.dots .on{background:var(--a)}
+@media(prefers-reduced-motion:reduce){.guide .spot{transition:none}.gcard.in{animation:none}}
