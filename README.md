@@ -30,8 +30,8 @@ Serve the repository with any static server and open `/`:
 | `data/words.js`, `data/vocab*.js` | the words, one line each: forms, three languages, an example, pictures |
 | `data/word-meta.js` | level and picture of every word; A1, A2 and B1 follow the word lists of the Goethe-Institut |
 | `data/pics.js` | pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) flat by Microsoft, MIT licence |
-| `data/clips.js`, `clips/` | short clips for word cards, from free [Pexels](https://www.pexels.com/license/) videos; the list names every author. They load when a card shows them and stay for offline use |
-| `sw.js` | offline mode |
+| `data/clips.js`, `clips/` | short clips for word cards, from free [Pexels](https://www.pexels.com/license/) videos; the list names every author. They are saved for offline use in the background after the app has opened, not while the phone saves data |
+| `sw.js` | offline mode and updates |
 
 Progress is stored in the browser under `deutsch-trainer-1`. Progress from the two older trainers can be imported once, when all of them live on the same address.
 
@@ -49,7 +49,9 @@ Words are repeated after 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks and 2
 
     node tools/check.js
 
-It finds missing translations, incomplete questions and files missing from the offline list. With every release raise the number in `sw.js` and in each `?v=` of `index.html`, then run `node tools/pages.js`. The number in the addresses makes sure that a returning visitor never gets new pages with old styles.
+It finds missing translations, incomplete questions and files missing from the offline list. With every release raise the number in `sw.js`, then run `node tools/pages.js`: it writes the number into `index.html` and `app.css` and the fingerprint of every offline file into `sw.js`. After any later change run it again, or phones will refuse the update.
+
+The app opens from its saved copy first and never waits for the network. A new version is fetched in the background: only files whose fingerprint changed are downloaded, a download that stops for 15 seconds is tried again, and an interrupted update goes on at the next opening. The new version is used only when it is complete.
 
 ## Older addresses
 
