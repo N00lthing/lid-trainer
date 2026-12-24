@@ -116,3 +116,7 @@ document.addEventListener('scroll',e=>{if(e.target.classList?.contains('tw'))see
 Object.assign(ACT,WACT);buildContent();moveWords();keepPassed();route();sharedText();
 // the older preview page (tools/preview) loads these files from the live site but has its own service worker
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register(document.baseURI.startsWith(location.origin)?'sw.js':new URL('sw.js',location.href)).catch(()=>{});
+// a tap on a clip shows it on the whole screen, the next tap closes it
+addEventListener('click',e=>{const i=e.target.closest?.('.back>.clip img,.wd .clip img');if(!i||$('fc')?.dataset.drag)return;e.stopPropagation();
+ const z=document.createElement('dialog');z.className='zoom';z.style.cssText=i.parentElement.style.cssText;z.innerHTML=`<img src="${i.getAttribute('src')}" alt=""><button class="ico" aria-label="${t('Закрити')}">${ic('close')}</button>`;
+ z.onclick=()=>z.close();z.onclose=()=>z.remove();document.body.append(z);z.showModal()},true);
