@@ -3,8 +3,6 @@ const UI={
 "Суть теми":["The point", "Worum es geht"],
 "Помилки в цій темі: {0}":["Mistakes in this topic: {0}", "Fehler in diesem Thema: {0}"],
 "Спершу теорія":["Theory first", "Erst die Theorie"],
-"Сьогодні вже зроблено: {0}.":["Done today: {0}.", "Heute schon geschafft: {0}."],
-"Почнімо з малого.":["Let's start small.", "Fangen wir klein an."],
 "Картки з картинками":["Cards with pictures", "Karten mit Bildern"],
 "Впевнено":["Confident", "Sicher"],
 "Пошук":["Search", "Suche"],
