@@ -33,7 +33,7 @@ const oldCard=()=>{const old=!P.old&&Object.keys(oldProgress()).length;return ol
 // first visit: which levels to show
 let picked=null;
 function chooser(){if(!picked)picked=new Set(P.old?[]:Object.keys(oldProgress()).map(id=>B[ALL[id].k].c).filter(c=>KS.includes(c)));
- return {tab:'home',h:`${oldCard()}<section class="pick"><h1>${t('Що ти зараз вчиш?')}</h1><p class="mute">${t('Можна вибрати кілька. Решту сховаємо, щоб не заважала. Змінити вибір можна будь-коли в налаштуваннях.')}</p>
+ return {tab:'home',h:`${oldCard()}<section class="pick"><h1>${t('Що ти зараз вчиш?')}</h1><p class="mute">${t('Можна вибрати кілька. Решту сховаємо, щоб не заважала. Змінити вибір можна будь-коли в меню «Мої рівні».')}</p>
  <div class="list">${KS.map(c=>`<button class="li" role="checkbox" aria-checked="${picked.has(c)}" data-act="pickLevel" data-c="${c}">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t(COURSES[c].about)}</small></span><span class="tk-b">${ic('ok')}</span></button>`).join('')}</div>
  <button class="btn dark wide" data-act="pickDone" ${picked.size?'':'disabled'}>${t('Готово')}</button><button class="lk" data-act="pickAll">${t('Показати все')}</button></section>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`}}
 VIEW.home=()=>{if(!P.lvd&&(picked||!started()))return chooser();
@@ -194,7 +194,6 @@ VIEW.tools=()=>({tab:'home',back:'home',title:t('Корисності'),h:`<sect
 const switcher=(act,on,label)=>`<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" aria-label="${esc(label)}"><i></i></button>`;
 VIEW.settings=()=>({tab:'home',back:'home',title:t('Налаштування'),h:`<h2>${t('Мова інтерфейсу й підказок')}</h2>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}<p class="mute sm">${t('Німецькі завдання й приклади лишаються німецькою.')}</p>
  <h2>${t('Вигляд')}</h2>${seg('data-mode',[['auto',t('Як у системі')],['light',t('Світла')],['dark',t('Темна')]],P.mode,t('Вигляд'))}<div class="d"><div class="part"><p class="stepn">${t('Розмір інтерфейсу')}</p>${seg('data-z',[[.9,t('Менший')],[1,t('Авто')],[1.15,t('Більший')],[1.3,t('Найбільший')]],P.z||1,t('Розмір інтерфейсу'))}<p class="mute sm">${t('Авто підлаштовується під розмір вікна.')}</p></div></div>
- <h2 id="levels">${t('Мої рівні')}</h2><p class="mute sm">${t('Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.')}</p><div class="list">${KS.map(c=>`<div class="li">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t('Пройдено тем: {0} з {1}',done(c+'a'),B[c+'a'].order.length)}</small></span><button class="sw" role="switch" data-c="${c}" aria-checked="${SH().includes(c)}" data-act="level" aria-label="${esc(COURSES[c].name)}"><i></i></button></div>`).join('')}</div>
  <h2>${t('Навчання')}</h2>
  ${P.lang==='de'?'':`<div class="card r"><span class="sp"><b>${t('Одразу показувати переклад')}</b><small>${t('Інакше він захований під «Підказка».')}</small></span>${switcher('hintAlways',P.hint,t('Одразу показувати переклад'))}</div>`}
  <div class="card r"><span class="sp"><b>${t('Звуки')}</b><small>${t('Після відповіді, наприкінці вправи і для досягнень.')}</small></span>${switcher('sound',P.sound,t('Звуки'))}</div>
