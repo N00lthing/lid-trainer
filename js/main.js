@@ -17,23 +17,34 @@ function shell(v){const n=due().length,k=cardsDue(),L=SH(),pc=levelNow(),up={the
  $('findBtn').style.visibility=view==='find'?'hidden':'';$('findBtn').innerHTML=ic('find')+`<span>${t('Знайди слово, тему або правило')}</span>`;$('findBtn').setAttribute('aria-label',t('Пошук'));$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
  $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
 // a view slides in only the first time it is opened, later it just fades in; questions do neither
-let now={},shown='';const met=new Set();
+let now={},shown='',noFade=0;const met=new Set();
 // tab switchers: the marker slides from the old choice to the new one, and what the tab shows comes in from that side
 const picks=R=>[...R.querySelectorAll('.seg,.modes')].map(s=>{const l=[...s.children],i=l.findIndex(b=>b.getAttribute('aria-pressed')==='true'),b=l[i];return{s,b,i,n:l.length,x:b?b.offsetLeft:0,w:b?b.offsetWidth:0}});
 function glide(R,was){picks(R).forEach((p,k)=>{const o=was[k];if(!o||!o.b||!p.b||o.n!==p.n||o.i===p.i)return;
  if(p.s.matches('.seg')){p.b.style.setProperty('--dx',o.x-p.x+'px');p.b.style.setProperty('--sx',o.w/p.w);p.b.classList.add('glide')}
  if(p.b.dataset.go||p.b.dataset.rm){R.style.setProperty('--from',p.i>o.i?'1rem':'-1rem');R.classList.add('tab')}})}
 function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,was=same?picks(M):[];shown=view;M.classList.remove('in','tab','swap');if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
- if(!keep){if(!now.quiz&&!met.has(view)){met.add(view);M.classList.add('in')}else if(!same&&!now.quiz)M.classList.add('swap');scrollTo(0,0)}glide(M,was);
+ if(!keep){if(!now.quiz&&!met.has(view)){met.add(view);M.classList.add('in')}else if(!same&&!now.quiz&&!noFade)M.classList.add('swap');scrollTo(0,0)}glide(M,was);
  if(!M.querySelector('h1'))M.insertAdjacentHTML('afterbegin',`<h1 class="vh">${esc(now.title||'Integration App')}</h1>`);
  if(view==='home')drawMap();if($('res'))search();if(now.after)now.after()}
 function go(v,a=''){const h='#'+v+(a?'/'+a:'');if(location.hash===h)render();else location.hash=h}
 function route(){if(D.open)D.close();const [v,...r]=location.hash.slice(1).split('/');
  if(v==='home'&&view==='home'&&!run&&$('map')){arg=r.join('/');zoomMap(arg);return}
- if(v==='session'&&!run){history.replaceState(null,'',location.origin+location.pathname+'#home');return route()}
+ if(v==='session'&&!run){history.replaceState(history.state,'',location.origin+location.pathname+'#home');return route()}
  if(v!=='session'&&run){clearInterval(tick);run=null}setTimeout(checkAch,600);
  leaveWords(v+'/'+r.join('/'));const pv=view;view=VIEW[v]?v:'home';arg=r.join('/');if(pv!==view)lq='';if(COURSES[view]&&P.c!==view&&SH().includes(view)){P.c=view;save()}render()}
-addEventListener('hashchange',route);
+// Every page of the browser history has a number: a higher one means forward, a lower one back. Going back returns to the place where the page was left.
+history.scrollRestoration='manual';
+let hist=history.state?.n||0,returning=0;const spots={},hashes={},spot0=JSON.parse(sessionStorage.getItem('place')||'null');
+addEventListener('scroll',()=>{spots[hist]=scrollY},{passive:true});addEventListener('pagehide',()=>sessionStorage.setItem('place',JSON.stringify([hist,scrollY])));
+function move(){const h=location.hash||'#home',last=hist;let n=history.state?.n,back=returning,y=0;returning=0;
+ if(n===undefined){if(back)y=spots[Object.keys(hashes).filter(k=>hashes[k]===h).pop()]||0;n=last+1;history.replaceState({n},'')}else{back=n<last;y=spots[n]||0}
+ hist=n;hashes[n]=h;spots[n]=y;return {back,y}}
+// The old screen melts into the new one; the bars at the top and the bottom stay where they are. Tasks follow each other without it.
+function travel(){const was=view,had=$('main').querySelector(':scope>.seg,:scope>.modes')&&!now.back,m=move(),show=()=>{route();if(m.y)scrollTo(0,m.y)},to=location.hash.slice(1).split('/')[0]||'home';
+ if(!document.startViewTransition||document.hidden||calm()||to==='home'&&was==='home'||to===was&&had){show();return}
+ document.documentElement.dataset.way=m.back?'back':'on';met.add(VIEW[to]?to:'home');const v=document.startViewTransition(()=>{noFade=1;try{show()}finally{noFade=0}});for(const p of [v.ready,v.updateCallbackDone,v.finished])p.catch(()=>{})}
+addEventListener('hashchange',travel);
 // a clip that cannot load (first time without network) gives way to the usual drawing
 addEventListener('error',e=>{const c=e.target.closest?.('.clip');if(c&&window.CLIPS){const id=e.target.dataset.w,k=CLIPS[id];delete CLIPS[id];c.outerHTML=pic(id,'l');CLIPS[id]=k}},true);
 
@@ -46,7 +57,7 @@ let installEvent=null;addEventListener('beforeinstallprompt',e=>{e.preventDefaul
 addEventListener('appinstalled',()=>{P.inst=1;save();toast(t('Додаток встановлено'));if(view!=='session')render(1)});
 const firstTour=()=>{if(!P.gd&&!started())setTimeout(guide,450)};
 const ACT={
- back(){go(now.back)},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
+ back(){const h='#'+now.back;if(hashes[hist-1]===h)history.back();else{returning=1;go(now.back)}},menu(){ask(`<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
   ${row({c:levelNow(),n:t('Мої рівні'),s:t('Перемкнути, показати або сховати'),act:'data-act="levels"'})}${row({icon:'cup2',n:t('Досягнення'),s:t('{0} з {1} отримано',achN(),achAll()),act:'data-go="achievements"'})}${row({icon:'book',n:t('Довідник'),s:t('Таблиці форм і відмінків'),act:`data-go="${P.c!=='lid'&&SH().includes(P.c)?P.c:SH().find(c=>c!=='lid')||'b1'}" data-a="ref"`})}${row({icon:'link',n:t('Корисності'),s:t('Перевірка текстів, словники, новини'),act:'data-go="tools"'})}${row({icon:'set',n:t('Налаштування'),s:t('Мова, вигляд, копія прогресу'),act:'data-go="settings"'})}${standalone()?'':row({icon:'phone',n:t('Встановити як додаток'),s:t('Працює і без мережі'),act:'data-act="install"'})}
   <div class="card r"><span class="sp"><b>${t('Темна тема')}</b><small>${t('Легше для очей увечері')}</small></span>${switcher('dark',isDark(),t('Темна тема'))}</div><span class="grow"></span>${seg('data-lang',LANGS.map(l=>[l[0],l[1]]),P.lang,t('Мова інтерфейсу й підказок'))}`,'drawer')},
  shut(){D.close()},dark(){P.mode=isDark()?'light':'dark';save();theme();if(D.open)D.querySelector('[data-act=dark]').setAttribute('aria-checked',isDark())},
@@ -84,7 +95,7 @@ const ACT={
  sound(d,b){P.sound=P.sound?0:1;save();play('ok');if(view==='session')b.outerHTML=soundBtn();else render(1)},
  pickLevel(d,b){picked.has(d.c)?picked.delete(d.c):picked.add(d.c);b.setAttribute('aria-checked',picked.has(d.c));document.querySelector('[data-act=pickDone]').disabled=!picked.size},
  pickDone(){P.lv=picked.size===KS.length?[]:KS.filter(c=>picked.has(c));P.lvd=1;P.c=SH()[0];picked=null;save();render();firstTour()},pickAll(){P.lv=[];P.lvd=1;picked=null;save();render();firstTour()},
- level(d){const a=SH(),n=a.includes(d.c)?a.filter(c=>c!==d.c):KS.filter(c=>a.includes(c)||c===d.c);if(!n.length){toast(t('Хоча б один рівень має лишатися'),'x');return}P.lv=n.length===KS.length?[]:n;P.lvd=1;if(!n.includes(P.c))P.c=n[0];save();if(COURSES[view]&&view!=='w'&&!n.includes(view)){const x=PART[view]||'practice';view=P.c;arg=x==='ref'&&view==='lid'?'practice':x;history.replaceState(null,'','#'+view+'/'+arg)}
+ level(d){const a=SH(),n=a.includes(d.c)?a.filter(c=>c!==d.c):KS.filter(c=>a.includes(c)||c===d.c);if(!n.length){toast(t('Хоча б один рівень має лишатися'),'x');return}P.lv=n.length===KS.length?[]:n;P.lvd=1;if(!n.includes(P.c))P.c=n[0];save();if(COURSES[view]&&view!=='w'&&!n.includes(view)){const x=PART[view]||'practice';view=P.c;arg=x==='ref'&&view==='lid'?'practice':x;history.replaceState(history.state,'','#'+view+'/'+arg)}
   if(run)shell(now);else render(1);const w=levelNow();D.querySelectorAll('.lvr').forEach(e=>{const on=n.includes(e.dataset.c),b=e.firstElementChild;e.classList.toggle('off',!on);e.lastElementChild.setAttribute('aria-checked',on);if(e.dataset.c===w)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})},
  showLevel(d){const a=SH();P.lv=KS.filter(c=>a.includes(c)||c===d.c);if(P.lv.length===KS.length)P.lv=[];P.lvd=1;P.c=d.c;save();if(run)go(d.c);else render();toast(t('Рівень показано: {0}',COURSES[d.c].name))},
  importOld(){const n=importOld();toast(t('Перенесено: {0}',pl(n,'task')));render(1);checkAch()},skipOld(){P.old=1;save();render(1)},
@@ -98,6 +109,7 @@ function leave(h){if(run&&run.exam&&!run.over&&run.L.some(q=>q.a!==null))ask(`<h
 document.addEventListener('click',e=>{if(e.target===D){D.close();return}const b=e.target.closest('button,a,summary,[data-act]');if(!b||b.disabled)return;const d=b.dataset;
  if(d.act)ACT[d.act](d,b);
  else if(d.woDir||d.woN){setOpt(d.woDir?{dir:d.woDir}:{n:+d.woN});optSheet()}
+ else if(d.go&&b.closest('#tabs')&&location.hash==='#'+d.go+(d.a?'/'+d.a:'')&&scrollY)scrollTo({top:0,behavior:smooth()});
  else if(d.go){if(D.open)D.close();if(view==='session'&&!run?.over)leave('#'+d.go+(d.a?'/'+d.a:''));else go(d.go,d.a)}
  else if(d.o)answer(+d.o);else if(d.j){run.i=+d.j;render(1)}
  else if(d.rm){P.rm=d.rm;save();render(1)}
@@ -122,7 +134,7 @@ const seeTw=e=>{const more=e.scrollWidth>e.clientWidth+1;e.classList.toggle('scr
 const twSize=new ResizeObserver(l=>l.forEach(x=>seeTw(x.target)));
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('.tw'))twSize.observe(n);n.querySelectorAll('.tw').forEach(e=>twSize.observe(e))}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('scroll',e=>{if(e.target.classList?.contains('tw'))seeTw(e.target)},true);
-Object.assign(ACT,WACT);buildContent();moveWords();keepPassed();route();sharedText();
+Object.assign(ACT,WACT);buildContent();moveWords();keepPassed();hist||history.replaceState({n:hist=1},'');hashes[hist]=location.hash||'#home';route();if(spot0?.[0]===hist)scrollTo(0,spot0[1]);sharedText();
 // the older preview page (tools/preview) loads these files from the live site but has its own service worker
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register(document.baseURI.startsWith(location.origin)?'sw.js':new URL('sw.js',location.href)).catch(()=>{});
 // a tap on a clip shows it on the whole screen, the next tap closes it

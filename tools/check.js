@@ -7,6 +7,8 @@ for(const f of files.filter(f=>f.startsWith('js/')&&!f.includes('texts'))){const
  for(const m of s.matchAll(/'([^'\n]*)'/g))if(cy.test(m[1])&&!/[<$]/.test(m[1])&&!UI[m[1]]&&!skip.has(m[1]))say(f+': no translation for "'+m[1]+'"')}
 for(const k in UI)if(UI[k].some(x=>!x||cy.test(x)))say('bad translation: '+k);
 {const line=l=>{if(l.length!==3||!cy.test(l[0])||l.slice(1).some(x=>!x||cy.test(x))||new Set(l.map(x=>x.includes('{0}'))).size>1)say('home screen, line: '+l[0])};for(const a of Object.values(vm.runInContext('GREET',box)))for(const g of a)if(g[1])line(g[1]);for(const a of Object.values(vm.runInContext('LINES',box)))a.forEach(line)}
+// all scripts share one scope in the browser: the same name twice stops the whole app
+try{new vm.Script(files.filter(f=>f.startsWith('js/')).map(f=>fs.readFileSync(f,'utf8')).join('\n;'))}catch(e){say('scripts together: '+e.message)}
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 for(const l of ['en','de'])for(const c of ['b1','b2']){let n=0,ex;for(const q of box.LEVELS[c].q)for(const x of [l==='de'?'':q[2],q[4],q[5],q[8],...(q[7]||[])])if(x&&!Array.isArray(x)&&cy.test(x)&&!box.TR[l][hash(x)]){n++;ex=x}if(n)say(`${l} ${c}: ${n} lesson texts without translation, for example: ${ex}`)}
 for(const c in box.TH)for(const x of box.TH[c])JSON.stringify(x,(k,v)=>{if(typeof v==='string'&&cy.test(v)&&k!=='0'&&k!=='1'&&!UI[v])say('theory '+c+'/'+x.id+': '+v);return v});

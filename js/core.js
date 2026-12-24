@@ -46,7 +46,8 @@ function buildContent(){
  add('lidb','lid',nm(CATALOG),CATALOG,LID.o.map(o=>({id:'lidb:'+o.n,num:o.n,fix:1,t:o.n.startsWith('BW')?'c-bw':CAT_TOPIC[o.t],de:o.q,tr:de?'':en?o.qe:o.qu,o:o.a.map((x,j)=>({t:x,u:de?'':(en?o.ae:o.au)?.[j],ok:j===o.c})),why:de?o.ed:en?o.ee:o.e,img:o.img})));
  buildWords(add);
 }
-const of=(k,x)=>B[k].items.filter(i=>i.t===x);
+// tasks of a topic; the lists are sorted out once for each set of tasks, every screen asks for them many times
+const byTopic=new WeakMap(),of=(k,x)=>{const a=B[k].items;let m=byTopic.get(a);if(!m){m=new Map();for(const i of a)m.has(i.t)?m.get(i.t).push(i):m.set(i.t,[i]);byTopic.set(a,m)}return [...m.get(x)||[]]};
 const word=k=>B[k].c==='lid'?'question':'task';
 const NOT_W=k=>k!=='wb';
 // the levels a learner has chosen to see (P.lv, empty = all). Hidden ones keep their progress. Words follow their level; with only LiD chosen all words stay.
