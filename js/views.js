@@ -74,7 +74,7 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
  const all=joins+KV.map(whole).join('')+G.hubs.map(x=>`<circle cx="${w*x}" cy="${mid}" r="${big?11:8}" fill="var(--up)" stroke="var(--ink)" stroke-width="4"/>`).join('');
  const secs=KV.map(k=>{const [x0,x1,y]=PL[k],low=k==='lid'&&G.pair&&(!big||w<900),n=B[k+'a'].order.length,bw=Math.max(w*(x1-x0)+(big?40:16),big?(k==='lid'?260:190):92),x=Math.min(Math.max(w*(x0+x1)/2-bw/2,0),w-bw);return `<button class="mb${low?' low':''}" data-c="${k}" data-go="home" data-a="${k}" style="left:${rem(x)};top:${rem(H*y-(low?20:48))};width:${rem(bw)}" aria-description="${esc(t('Наблизити: {0}',COURSES[k].name))}"><span class="r">${badge(k)}${big?`<b class="sm">${esc(COURSES[k].name)}</b>`:''}<small>${done(k+'a')} / ${n}</small></span></button>`}).join('');
  // one section up close: rows of stations, the line turns at the edge like a serpentine
- let S=[],P1=[],h=H,lab='';if(c){const a=pts(c),cols=w<420?3:w<700?4:w<960?5:6,cw=(w-20)/cols,rh=big?122:108,u=upTo(c),start={};let i=0;for(const s of STEPS[c]){start[i]=s.map;i+=s.t.length}
+ let S=[],P1=[],h=H,lab='';if(c){const a=pts(c),cols=w<420?3:w<700?4:w<960?5:6,cw=(w-20)/cols,rh=big?134:120,u=upTo(c),start={};let i=0;for(const s of STEPS[c]){start[i]=s.map;i+=s.t.length}
   a.forEach((q,i)=>{const r=Math.floor(i/cols),j=i%cols,X=10+cw*(r%2?cols-1-j:j)+cw/2,Y=40+r*rh;S.push({...q,X,Y,i});P1.push(S.at(-1));
    if(j===cols-1&&a[i+1]){const e=r%2?3:w-3,m={x:(q.x+a[i+1].x)/2,y:q.y,X:e,k:1};P1.push({...m,Y},{...m,Y:Y+rh})}});
   h=40+Math.ceil(a.length/cols)*rh-8;
