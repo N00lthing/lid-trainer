@@ -59,6 +59,6 @@ Nobody should have to install the app again, so every older address keeps workin
 
 - the site root was the Leben in Deutschland trainer; `sw.js` removes its offline copy (`lid-*`);
 - `deutsch/` was the B1/B2 trainer. The app opens there too, because an installed app must stay at its own address. `deutsch/index.html` is made from `index.html` by `node tools/pages.js`; its old service worker (`deutsch/sw.js`) removes itself;
-- the preview in the branch `new-trainer`, folder `trainer/` (opened through raw.githack.com). That service can keep old copies of files for a long time, so the page there (source: `tools/preview/`) only loads the live site and keeps the progress saved at its own address. It needs no update with new versions. Do not delete that branch.
+- the preview in the branch `new-trainer`, folder `trainer/` (opened through raw.githack.com). That service can keep old copies of files for a long time, so the page there (source: `tools/preview/`) only loads the live site and keeps the progress saved at its own address. Its service worker runs `sw.js` of the live site (`self.LIVE`), so offline use and updates are the same there. It needs no update with new versions. Do not delete that branch.
 
 Both old trainers are kept in the branch `old-trainers`.

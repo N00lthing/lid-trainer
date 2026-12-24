@@ -143,7 +143,7 @@ if(navigator.serviceWorker?.controller){let fresh=0,used=0;const calm=()=>view==
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!used&&calm())location.reload();else fresh=1});
  let asked=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fresh&&calm())location.reload()}else if(Date.now()-asked>36e5){asked=Date.now();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}})}
 // then the clips for the word cards, so that everything works without a connection; not while the phone saves data
-if(navigator.serviceWorker&&document.baseURI.startsWith(location.origin))setTimeout(()=>{if(!navigator.connection?.saveData)navigator.serviceWorker.ready.then(r=>r.active?.postMessage('clips'))},8000);
+if(navigator.serviceWorker)setTimeout(()=>{if(!navigator.connection?.saveData)navigator.serviceWorker.ready.then(r=>r.active?.postMessage('clips'))},8000);
 // the older preview page (tools/preview) loads these files from the live site but has its own service worker
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register(document.baseURI.startsWith(location.origin)?'sw.js':new URL('sw.js',location.href)).catch(()=>{});
 // a tap on a clip shows it on the whole screen, the next tap closes it
