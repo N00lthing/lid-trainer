@@ -9,6 +9,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.o
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('trainer-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,nav=r.mode==='navigate',live=r.url.startsWith(LIVE);if(r.method!=='GET'||!live&&!r.url.startsWith(self.registration.scope))return;
  const key=nav?'index.html':r.url,saved=()=>caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
- const net=(nav?page():fetch(live?new Request(r.url,{mode:'cors',credentials:'omit',cache:r.cache}):r)).then(n=>{if(n.ok){const cp=n.clone();caches.open(C).then(c=>c.put(key,cp))}return n});
+ const net=(nav?page():fetch(live?new Request(r.url,{mode:'cors',credentials:'omit',cache:r.cache}):r)).then(async n=>{n=new Response(await n.blob(),{status:n.status,headers:n.headers});if(n.ok){const cp=n.clone();caches.open(C).then(c=>c.put(key,cp))}return n});
+ // the whole file counts, not only its first bytes: in roaming a download can stop halfway
  const slow=new Promise(k=>setTimeout(k,3000)).then(saved);
  e.respondWith(Promise.race([net,slow.then(x=>x||net)]).catch(()=>saved().then(x=>x||Response.error())))});
