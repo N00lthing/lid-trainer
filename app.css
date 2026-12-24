@@ -196,3 +196,6 @@ main:has(>.deck){overflow-x:clip}.fly{position:fixed;z-index:4;inset:0;overflow:
 .lvr .badge{min-width:2.75rem}
 .wp.s:has(svg){height:2.75rem;border-radius:.9375rem;background:var(--glass);box-shadow:inset 0 0 0 .0625rem var(--rim)}
 .wp.mid:has(svg){padding:.4375rem .5625rem;border-radius:1.0625rem;background:var(--glass);box-shadow:inset 0 0 0 .0625rem var(--rim)}
+/* meme cards have two phrases */
+.clip+.fcard:has(.exb+.exb)>.big{font-size:1.875rem;padding-right:5.5rem}.fcard>.exb+.exb{margin-top:0;padding-top:.5rem}.back:has(.exb+.exb)>.wp.l.clip{padding-top:.25rem}.clip+.fcard:has(.exb+.exb){padding-block:.75rem;margin-top:-.75rem}
+@media(max-width:899px){.deck:has(.back:not([hidden]) .exb+.exb)~.rate{position:sticky;bottom:calc(var(--tabs) + .25rem);z-index:3}}
