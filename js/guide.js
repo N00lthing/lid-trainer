@@ -27,4 +27,4 @@ function guidePlace(){if(!tour)return;const s=GUIDE()[tour.i],c=tour.d.querySele
 addEventListener('hashchange',()=>tour?.d.close());
 Object.assign(ACT,{gBack(){guideStep(tour.i-1)},gNext(){if(tour.i<GUIDE().length-1)guideStep(tour.i+1);else{tour.d.close();scrollTo({top:0,behavior:smooth()})}},
  gSkip(){const n=tour.i;tour.d.close();if(n>=0)scrollTo({top:0,behavior:smooth()});toast(t('Гайд чекає в налаштуваннях'))},
- guide(){go('home');setTimeout(guide,350)}});
+ guide(){go('home');setTimeout(guide,700)}});

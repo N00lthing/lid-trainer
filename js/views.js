@@ -101,7 +101,7 @@ function drawMap(z=arg,from){const el=$('map');if(!el||!el.offsetWidth)return;ca
   const [a,b,...x]=O.children,r=x.slice(0,S.length);x.slice(S.length).forEach(n=>n.style.opacity=Math.max(0,p*5-4));a.setAttribute('d',mapPath(L));b.setAttribute('d',mapPath(L.slice(0,P1.indexOf(S[u])+1)));
   r.forEach((n,i)=>{const q=at(S[i]);n.setAttribute('cx',q.x);n.setAttribute('cy',q.y);n.setAttribute('r',(big?3.5:1.6)+((i===u?15:12)-(big?3.5:1.6))*p);n.setAttribute('stroke-width',(i===u?5:2.5)*p)})};
  const still=from===undefined||matchMedia('(prefers-reduced-motion:reduce)').matches;mapNow=z;if(still){show(z?1:0);return}
- const t0=performance.now(),ms=400;sts.hidden=true;show(z?0:1);
+ const t0=performance.now(),ms=650;sts.hidden=true;show(z?0:1);
  const step=n=>{const x=Math.min(1,Math.max(0,(n-t0)/ms)),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;show(z?e:1-e);if(x<1)mapFrame=requestAnimationFrame(step);else sts.hidden=!z};mapFrame=requestAnimationFrame(step)}
 // follows the address: from the whole map to a section, back, or from one section to another
 function zoomMap(z){if(!SH().includes(z))z='';if(z===mapNow)return;if(z){P.c=z;save()}drawMap(z,z?'':mapNow);document.querySelector('.route').scrollIntoView({block:z?'start':'nearest',behavior:smooth()});(z?document.querySelector('#mapbar button'):$('map').querySelector(`[data-a="${$('map').dataset.c}"]`))?.focus({preventScroll:true})}
