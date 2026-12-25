@@ -20,16 +20,26 @@ function shell(v){const n=due().length,k=cardsDue(),L=SH(),pc=levelNow(),up={the
  $('findBtn').style.visibility=view==='find'?'hidden':'';$('findBtn').innerHTML=ic('find')+`<span>${t('Знайди слово, тему або правило')}</span>`;$('findBtn').setAttribute('aria-label',t('Пошук'));$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
  $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
 // a view slides in only the first time it is opened, later it just fades in; questions do neither
-let now={},shown='',noFade=0,task=0;const met=new Set();
+let now={},shown='',noFade=0,task=0,turn=0;const met=new Set();
 // tab switchers: the marker slides from the old choice to the new one, and what the tab shows comes in from that side
 const picks=R=>[...R.querySelectorAll('.seg,.modes')].map(s=>{const l=[...s.children],i=l.findIndex(b=>b.getAttribute('aria-pressed')==='true'),b=l[i];return{s,b,i,n:l.length,x:b?b.offsetLeft:0,w:b?b.offsetWidth:0}});
-function glide(R,was){picks(R).forEach((p,k)=>{const o=was[k];if(!o||!o.b||!p.b||o.n!==p.n||o.i===p.i)return;
+function glide(R,was,old){let turned=0;picks(R).forEach((p,k)=>{const o=was[k];if(!o||!o.b||!p.b||o.n!==p.n||o.i===p.i)return;
  if(p.s.matches('.seg')){p.b.style.setProperty('--dx',o.x-p.x+'px');p.b.style.setProperty('--sx',o.w/p.w);p.b.classList.add('glide')}
- if(p.b.dataset.go||p.b.dataset.rm){R.style.setProperty('--from',p.i>o.i?'1rem':'-1rem');R.classList.add('tab')}})}
-function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,was=same?picks(M):[];shown=view;M.classList.remove('in','tab','swap','ask');const was0=task,bar0=same&&now.quiz&&M.querySelector('.qh .bar i')?.style.width;task=!!now.quiz;if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;shell(now);M.innerHTML=now.h;
- if(!keep){if(!now.quiz&&!met.has(view)){met.add(view);M.classList.add('in')}else if(now.quiz&&!noFade)M.classList.add('ask');scrollTo(0,0)}glide(M,was);
+ if(p.b.dataset.go||p.b.dataset.rm){let e=p.s;while(e.parentElement!==R)e=e.parentElement;if(old&&!turned&&p.w){turned=1;slide(R,old,p.i>o.i?1:-1,[...R.children].indexOf(e)+1)}else{R.style.setProperty('--from',p.i>o.i?'1rem':'-1rem');R.classList.add('tab')}}});return turned}
+// Neighbouring pages: the old one leaves to one side while the new one comes in from the other, edge to edge. n: how many first
+// blocks (title, tab switcher) stay where they are. The old page is the real one, moved to a layer of its own under the bars.
+let past=null;
+const lift=M=>{const b=M.getBoundingClientRect(),el=M.cloneNode(false);el.removeAttribute('id');el.classList.remove('in','tab','swap','ask');el.append(...M.childNodes);return{b,el}};
+function slide(M,{b,el},d,n=0){past?.();const L=document.createElement('div'),k={duration:460,easing:'cubic-bezier(.35,.1,.15,1)',fill:'both'},w=b.width;L.className='past';L.inert=true;L.setAttribute('aria-hidden','true');L.style.cssText=`left:${b.left}px;width:${w}px`;
+ el.style.cssText+=`;position:absolute;left:0;top:${b.top}px;width:${w}px;min-height:0`;[...el.children].slice(0,n).forEach(e=>e.style.visibility='hidden');L.append(el);
+ const a=[...M.children].slice(n).map(e=>e.animate([{transform:`translateX(${d*w}px)`},{transform:'none'}],k)),o=el.animate([{transform:'none'},{transform:`translateX(${-d*w}px)`}],k);
+ M.classList.add('slide');past=()=>{past=null;clearTimeout(T);a.forEach(x=>x.cancel());o.cancel();L.remove();M.classList.remove('slide')};const T=setTimeout(()=>past?.(),k.duration+20);queueMicrotask(()=>document.body.append(L))}
+function render(keep){now=VIEW[view](arg);const M=$('main'),same=view===shown,was=same?picks(M):[];shown=view;M.classList.remove('in','tab','swap','ask');const was0=task,bar0=same&&now.quiz&&M.querySelector('.qh .bar i')?.style.width;task=!!now.quiz;if(busyNow()&&$('toast').className==='on ach')$('toast').className='';if(now.c)M.dataset.c=now.c;else delete M.dataset.c;const y0=scrollY,old=(same||turn)&&!calm()&&!was0&&!now.quiz&&M.firstChild?lift(M):null;past?.();M.style.minHeight='';shell(now);M.innerHTML=now.h;
+ if(!keep){if(!now.quiz&&!met.has(view)){met.add(view);M.classList.add('in')}else if(now.quiz&&!noFade)M.classList.add('ask');scrollTo(0,0)}
+ const tabbed=glide(M,was,old);
+ if(tabbed&&!keep&&y0){M.style.minHeight=y0+innerHeight-M.offsetTop+'px';scrollTo(0,y0)}else if(turn&&old&&!tabbed)slide(M,old,turn);
  // another page of the same section, or the end of a round
- if((!keep||was0)&&!now.quiz&&!noFade&&!M.matches('.in,.tab'))M.classList.add('swap');
+ if((!keep||was0)&&!now.quiz&&!noFade&&!M.matches('.in,.tab,.slide'))M.classList.add('swap');
  if(bar0&&!calm()){const b=M.querySelector('.qh .bar i');if(b&&b.style.width!==bar0)b.animate([{width:bar0},{width:b.style.width}],{duration:500,easing:'cubic-bezier(.3,.35,.15,1)'})}
  if(!M.querySelector('h1'))M.insertAdjacentHTML('afterbegin',`<h1 class="vh">${esc(now.title||'Integration App')}</h1>`);
  if(view==='home')drawMap();if($('res'))search();if(now.after)now.after()}
@@ -49,9 +59,14 @@ function move(){const h=location.hash||'#home',last=hist;let n=history.state?.n,
 // One picture of the page turns into the next. way: on, back (with a small step to the side) or melt (only a fade)
 function morph(way,f){if(!document.startViewTransition||document.hidden){f();return}
  document.documentElement.dataset.way=calm()?'melt':way;const v=document.startViewTransition(()=>{noFade=1;try{f()}finally{noFade=0}});for(const p of [v.ready,v.updateCallbackDone,v.finished])p.catch(()=>{})}
-// The old screen melts into the new one; the bars at the top and the bottom stay where they are. Tasks follow each other without it.
-function travel(){const was=view,tab=[...$('main').querySelectorAll(':scope>.seg>[data-go],:scope>.modes>[data-go]')].some(b=>'#'+b.dataset.go+(b.dataset.a?'/'+b.dataset.a:'')===location.hash),m=move(),show=()=>{route();if(m.y)scrollTo(0,m.y)},to=location.hash.slice(1).split('/')[0]||'home';
+// On phones all pages lie side by side: in the order of the bottom menu, and what opens from a page lies to its right. The bars stay still.
+// Large screens, tasks (they hide the top bar) and pages opened from a window melt instead.
+const taskAt=/^#(session|words\/(cards|pick))/,phone=()=>matchMedia('(max-width:899px)').matches;
+function travel(){const was=view,m=move(),show=()=>{route();if(m.y)scrollTo(0,m.y)},to=location.hash.slice(1).split('/')[0]||'home',
+  tab=[...$('main').querySelectorAll('.seg>[data-go],.modes>[data-go]')].some(b=>b.offsetWidth&&'#'+b.dataset.go+(b.dataset.a?'/'+b.dataset.a:'')===location.hash);
  if(to==='home'&&was==='home'||to===was&&tab){show();return}
+ if(phone()&&!calm()&&!D.open&&!task&&!taskAt.test(location.hash)){const l=[...$('tabs').children].filter(b=>b.offsetWidth).map(b=>b.dataset.go),a=l.indexOf(now.tab),z=l.indexOf(to);
+  turn=a>=0&&z>=0&&a!==z?Math.sign(z-a):m.back?-1:1;met.add(VIEW[to]?to:'home');noFade=1;try{show()}finally{noFade=turn=0}return}
  if(document.startViewTransition&&!document.hidden)met.add(VIEW[to]?to:'home');morph(D.open?'melt':m.back?'back':'on',show)}
 addEventListener('hashchange',travel);
 // a clip that cannot load (first time without network) gives way to the usual drawing
