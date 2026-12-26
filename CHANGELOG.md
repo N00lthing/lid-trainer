@@ -2,7 +2,7 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
-## 31 (unreleased)
+## 31 (2026-12-26)
 
 - Project restructured: scripts split by feature, data and assets in folders of their own, documentation, browser tests, CI. Nothing changes for learners.
 - Updates reuse files that only moved to another folder.
