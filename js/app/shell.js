@@ -96,6 +96,7 @@ function shell(v) {
     : `<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
   pills.forEach((x) => pillGo(...x));
   $('ttl').textContent = v.title || 'Integration App';
+  $('ttl').parentElement.classList.toggle('named', !v.title);
   document.title = (v.title ? v.title + ' · ' : '') + 'Integration App';
   document.documentElement.lang = LANGS.find((l) => l[0] === P.lang)[2];
   document.body.classList.toggle('quiz', !!v.quiz);

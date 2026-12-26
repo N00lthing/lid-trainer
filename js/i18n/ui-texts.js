@@ -92,6 +92,9 @@ const UI = {
   ],
   'Поїхали!': ['Let’s go!', 'Los geht’s!'],
   'Розберусь самостійно': ['I’ll figure it out myself', 'Ich finde mich selbst zurecht'],
+  'Німецька від A1 до B2': ['German from A1 to B2', 'Deutsch von A1 bis B2'],
+  Рівні: ['Levels', 'Niveaus'],
+  Звички: ['Habits', 'Gewohnheiten'],
   'Налаштуймо все під тебе': ['Let’s set things up for you', 'Richten wir alles für dich ein'],
   'Три короткі кроки. Усе це можна змінити пізніше в налаштуваннях.': [
     'Three short steps. You can change all of this later in the settings.',

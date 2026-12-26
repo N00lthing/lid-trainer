@@ -83,9 +83,9 @@ test('first visit: settings, then the tour', async () => {
   await page.locator('[data-act=setupTo]').click();
   await page.locator('[data-act=pickLevel]').first().waitFor();
   assert.equal(await page.locator('[data-act=pickLevel]').count(), 4);
-  assert.ok(await page.locator('[data-act=setupTo].wide').isDisabled(), 'at least one level is needed');
+  assert.ok(await page.locator('[data-act=setupTo].dark').isDisabled(), 'at least one level is needed');
   await page.locator('[data-act=pickLevel][data-c=b1]').click();
-  await page.locator('[data-act=setupTo].wide').click();
+  await page.locator('[data-act=setupTo].dark').click();
   await page.locator('[data-act=setupDone][data-tour]').click();
   await page.locator('.guide .gcard').waitFor();
   for (let step = 0; step < 6; step++) await page.locator('[data-act=gNext]').click();

@@ -8,16 +8,16 @@
  *
  * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
  */
-const VERSION = 31;
+const VERSION = 32;
 const CACHE = 'trainer-v' + VERSION;
 const CLIP_CACHE = 'clips';
 
 /* generated:start (tools/build.js) */
 // prettier-ignore
 const PRECACHE = {
-  "./": "437f40f261bc1d71",
-  "deutsch/": "2caae46e2fd450da",
-  "app.css": "bed949f9b4ba9647",
+  "./": "30aa3156ec3b2497",
+  "deutsch/": "80195890a96a41b6",
+  "app.css": "818d9ec946468d92",
   "manifest.webmanifest": "adda37fd17445385",
   "manifest-light.webmanifest": "93970ccddc67eb5d",
   "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
@@ -28,11 +28,11 @@ const PRECACHE = {
   "js/app/boot.js": "708ae00b8bae46fd",
   "js/app/events.js": "1bcb8a1a714920ac",
   "js/app/guide.js": "ccdb4d57e015904f",
-  "js/app/launch.js": "d84d2d64ab6c3f52",
+  "js/app/launch.js": "390d601cc1630dcd",
   "js/app/motion.js": "0a7d8a5a8217e3ff",
   "js/app/router.js": "510022fd15e30d2f",
-  "js/app/setup.js": "526648007bdf3ad9",
-  "js/app/shell.js": "1056e9dd72580465",
+  "js/app/setup.js": "7dec5181e57c4ae3",
+  "js/app/shell.js": "c9bfa297a7ea1b53",
   "js/app/transitions.js": "3c18144685f62cd7",
   "js/content/achievements.js": "2718eb80b0ce32ce",
   "js/content/advice.js": "2dc2f7729a6f2b6a",
@@ -47,7 +47,7 @@ const PRECACHE = {
   "js/core/tasks.js": "6689abc4a0d6706f",
   "js/core/ui-kit.js": "c43bac0d8c8f9c7f",
   "js/core/utils.js": "e916f4c8e4af606b",
-  "js/i18n/ui-texts.js": "451f1de28f5d2963",
+  "js/i18n/ui-texts.js": "360caa68a61f4563",
   "js/session/session.js": "e1e23dab243134bd",
   "js/views/course.js": "c51e157c1c1c5d64",
   "js/views/home.js": "c7e35f30d4c5ca4a",

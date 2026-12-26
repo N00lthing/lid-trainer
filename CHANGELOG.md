@@ -2,10 +2,10 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
-## Next
+## 32 (2026-12-26)
 
 - New logo in the colours of the app instead of black, red and gold.
-- Launch animation. It is skipped by a tap, after an update, and when the system asks for less motion.
+- Launch animation: two tracks become the logo, which then travels to its place on the screen. It is skipped by a tap, after an update, and when the system asks for less motion.
 - First visit: language and look, levels, habits, and then straight into the guided tour.
 
 ## 31 (2026-12-26)
