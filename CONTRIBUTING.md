@@ -5,7 +5,7 @@
 1. Create a branch from `main`. `main` is live: every push to it publishes the site.
 2. Make the change and try it on a phone-sized and a large window, in both themes.
 3. Run `npm run format`, `npm run build`, `npm run check` and `npm test`.
-4. Open a pull request. CI repeats the checks.
+4. Push the branch, CI repeats the checks. Merge when it is green.
 
 For a change that learners should receive, follow [docs/releasing.md](docs/releasing.md).
 
