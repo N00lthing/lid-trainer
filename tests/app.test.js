@@ -78,12 +78,32 @@ for (const [name, viewport] of Object.entries({ phone: PHONE, desktop: DESKTOP }
     await context.close();
   });
 
-test('first visit offers the choice of levels', async () => {
+test('first visit: settings, then the tour', async () => {
   const { context, page, errors } = await openApp({ progress: null });
+  await page.locator('[data-act=setupTo]').click();
+  await page.locator('[data-act=pickLevel]').first().waitFor();
   assert.equal(await page.locator('[data-act=pickLevel]').count(), 4);
-  await page.locator('[data-act=pickAll]').click();
-  await page.locator('.trip').waitFor();
+  assert.ok(await page.locator('[data-act=setupTo].wide').isDisabled(), 'at least one level is needed');
+  await page.locator('[data-act=pickLevel][data-c=b1]').click();
+  await page.locator('[data-act=setupTo].wide').click();
+  await page.locator('[data-act=setupDone][data-tour]').click();
+  await page.locator('.guide .gcard').waitFor();
+  for (let step = 0; step < 6; step++) await page.locator('[data-act=gNext]').click();
+  await page.locator('.guide').waitFor({ state: 'detached' });
+  assert.deepEqual(await page.evaluate(() => [P.lv, P.lvd, P.gd]), [['b1'], 1, 1]);
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the launch animation plays once and gives way to the app', async () => {
+  const context = await browser.newContext({ viewport: PHONE, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.goto(address);
+  await page.locator('#launch .mark').waitFor();
+  await page.locator('#launch').waitFor({ state: 'detached', timeout: 10000 });
+  await page.reload();
+  await page.locator('.pick').waitFor();
+  assert.equal(await page.locator('#launch').count(), 0);
   await context.close();
 });
 

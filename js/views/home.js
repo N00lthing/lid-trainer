@@ -120,35 +120,9 @@ const oldCard = () => {
     : '';
 };
 
-// first visit: which levels to show
-let picked = null;
-
-/** First visit: choice of levels. */
-function chooser() {
-  if (!picked)
-    picked = new Set(
-      P.old
-        ? []
-        : Object.keys(oldProgress())
-            .map((id) => B[ALL[id].k].c)
-            .filter((c) => KS.includes(c)),
-    );
-  return {
-    tab: 'home',
-    h: `${oldCard()}<section class="pick"><h1>${t('Що ти зараз вчиш?')}</h1><p class="mute">${t('Можна вибрати кілька. Решту сховаємо, щоб не заважала. Змінити вибір можна будь-коли в меню «Мої рівні».')}</p>
- <div class="list">${KS.map((c) => `<button class="li" role="checkbox" aria-checked="${picked.has(c)}" data-act="pickLevel" data-c="${c}">${badge(c)}<span class="sp"><b>${COURSES[c].name}</b><small>${t(COURSES[c].about)}</small></span><span class="tk-b">${ic('ok')}</span></button>`).join('')}</div>
- <button class="btn dark wide" data-act="pickDone" ${picked.size ? '' : 'disabled'}>${t('Готово')}</button><button class="lk" data-act="pickAll">${t('Показати все')}</button></section>${seg(
-   'data-lang',
-   LANGS.map((l) => [l[0], l[1]]),
-   P.lang,
-   t('Мова інтерфейсу й підказок'),
- )}`,
-  };
-}
-
 /** The home screen itself. */
 VIEW.home = () => {
-  if (!P.lvd && (picked || !started())) return chooser();
+  if (!P.lvd && (picked || !started())) return setup();
   const a = SH(),
     BK = Object.keys(B).filter((k) => NOT_W(k) && a.includes(B[k].c)),
     total = BK.reduce((s, k) => s + B[k].items.length, 0),

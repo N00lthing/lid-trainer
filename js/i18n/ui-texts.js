@@ -92,11 +92,14 @@ const UI = {
   ],
   'Поїхали!': ['Let’s go!', 'Los geht’s!'],
   'Розберусь самостійно': ['I’ll figure it out myself', 'Ich finde mich selbst zurecht'],
-  'Показати, що тут і де?': ['Shall we show you around?', 'Sollen wir dir alles zeigen?'],
-  'Шість коротких кроків. Пройти можна й пізніше, з налаштувань.': [
-    'Six short steps. You can also take the tour later, from the settings.',
-    'Sechs kurze Schritte. Das geht auch später, über die Einstellungen.',
+  'Налаштуймо все під тебе': ['Let’s set things up for you', 'Richten wir alles für dich ein'],
+  'Три короткі кроки. Усе це можна змінити пізніше в налаштуваннях.': [
+    'Three short steps. You can change all of this later in the settings.',
+    'Drei kurze Schritte. Das alles kannst du später in den Einstellungen ändern.',
   ],
+  'Як тобі зручніше вчитися?': ['How do you like to learn?', 'Wie lernst du am liebsten?'],
+  'Останній крок, і можна їхати.': ['One last step and you’re off.', 'Noch ein Schritt, dann geht es los.'],
+  'Показати застосунок': ['Show me the app', 'App zeigen'],
   'Гайд чекає в налаштуваннях': ['The tour is in the settings', 'Die Tour findest du in den Einstellungen'],
   'Показати гайд': ['Show the tour', 'Tour starten'],
   'Шість кроків: що тут і де': ['Six steps: what is where', 'Sechs Schritte: was ist wo'],

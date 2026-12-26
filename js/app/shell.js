@@ -99,5 +99,6 @@ function shell(v) {
   document.title = (v.title ? v.title + ' · ' : '') + 'Integration App';
   document.documentElement.lang = LANGS.find((l) => l[0] === P.lang)[2];
   document.body.classList.toggle('quiz', !!v.quiz);
+  document.body.classList.toggle('setup', !!v.setup);
   theme();
 }

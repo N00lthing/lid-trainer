@@ -53,9 +53,12 @@ const ICON = {
 /** SVG markup of an icon from ICON. */
 const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
-/** The app logo: two lines that meet at one station. */
+/**
+ * The app logo: two lines that meet at one station, or a little person on the way. The tile and the colours are in app.css
+ * (.logo, .mark); icons/icon.svg is the same drawing for the home screen of a phone.
+ */
 const LOGO =
-  '<svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" fill="#000"/><g transform="translate(16 16)" fill="none" stroke="#fc0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path stroke="#d00" d="M22 86C22 66 48 70 48 50"/><path d="M74 86C74 66 48 70 48 50"/><path d="M48 54V44"/><circle cx="48" cy="20" r="10" stroke-width="8"/></g></svg>';
+  '<svg class="logo mark" viewBox="-16 -16 128 128" aria-hidden="true"><path class="m1" d="M22 86C22 66 48 70 48 50"/><path class="m2" d="M74 86C74 66 48 70 48 50M48 54V44"/><circle class="m3" cx="48" cy="20" r="10"/></svg>';
 
 /** Small badge with the short name of a course. */
 const badge = (c) => `<span class="badge" data-c="${c}">${COURSES[c].badge}</span>`;

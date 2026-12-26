@@ -1,6 +1,6 @@
 /**
  * Base of all screens. A screen is a function in VIEW that takes the part of the address after the slash and returns
- * {h: html, tab: active tab, c: course colour, back: address of the back button, title, quiz: hides the top bar, after(): runs once shown}.
+ * {h: html, tab: active tab, c: course colour, back: address of the back button, title, quiz: hides the top bar, setup: hides all menus, after(): runs once shown}.
  */
 
 /** Registry of screens: the address #name/argument calls VIEW.name(argument). */

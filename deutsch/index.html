@@ -17,6 +17,14 @@
 <link rel="stylesheet" href="app.css?v=31">
 </head>
 <body>
+<div id="launch" aria-hidden="true"></div>
+<script>
+// The launch cover (js/app/launch.js) is on screen before the app has loaded, so it needs the chosen theme at once.
+try {
+  const mode = JSON.parse(localStorage.getItem('deutsch-trainer-1') || '{}').mode || 'auto';
+  if (mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.dataset.theme = 'dark';
+} catch (e) {}
+</script>
 <div class="app">
   <aside class="side">
     <p class="brand"><button class="lg-b" data-act="logo" aria-label="Integration App"></button><b>Integration App</b></p>
@@ -40,7 +48,7 @@
     de: ['Der Trainer wird geladen', 'Das Internet ist langsam oder weg. Was schon geladen ist, bleibt erhalten.', 'Noch einmal versuchen'],
     en: ['Loading the trainer', 'The internet is slow or gone. What has already loaded is kept.', 'Try again'],
   };
-  const SCRIPT_COUNT = 79; // written by tools/build.js
+  const SCRIPT_COUNT = 81; // written by tools/build.js
   const STUCK_AFTER_MS = 12000;
   const language = (navigator.language || '').slice(0, 2).toLowerCase();
   const [loading, slow, retry] = TEXTS[language === 'ru' ? 'uk' : language] || TEXTS.en;
@@ -53,6 +61,7 @@
   addEventListener('error', (e) => { if (e.target.tagName === 'SCRIPT') failed = true; }, true);
 
   function createBox() {
+    document.getElementById('launch')?.remove();
     box = document.createElement('div');
     box.style.cssText = 'display:grid;gap:1rem;justify-items:center;text-align:center;padding:30vh 1.5rem 0';
     box.innerHTML = '<p role="status"></p><p hidden></p><button class="btn" hidden></button>';
@@ -155,8 +164,10 @@
 <script src="js/app/transitions.js?v=31"></script>
 <script src="js/app/router.js?v=31"></script>
 <script src="js/app/actions.js?v=31"></script>
+<script src="js/app/setup.js?v=31"></script>
 <script src="js/app/events.js?v=31"></script>
 <script src="js/app/boot.js?v=31"></script>
 <script src="js/app/guide.js?v=31"></script>
+<script src="js/app/launch.js?v=31"></script>
 </body>
 </html>

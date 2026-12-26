@@ -33,11 +33,6 @@ addEventListener('appinstalled', () => {
   if (view !== 'session') render(1);
 });
 
-/** Offers the guided tour to new learners only. */
-const firstTour = () => {
-  if (!P.gd && !started()) setTimeout(guide, 700);
-};
-
 /** Registry of actions. The word trainer and the tour add their own. */
 const ACT = {
   /** Back to the parent page; uses the browser history when it leads there, so that the scroll position returns. */
@@ -323,29 +318,6 @@ const ACT = {
     play('ok');
     if (view === 'session') b.outerHTML = soundBtn();
     else render(1);
-  },
-  pickLevel(d, b) {
-    picked.has(d.c) ? picked.delete(d.c) : picked.add(d.c);
-    b.setAttribute('aria-checked', picked.has(d.c));
-    document.querySelector('[data-act=pickDone]').disabled = !picked.size;
-  },
-  /** First visit: the chosen levels are saved. */
-  pickDone() {
-    P.lv = picked.size === KS.length ? [] : KS.filter((c) => picked.has(c));
-    P.lvd = 1;
-    P.c = SH()[0];
-    picked = null;
-    save();
-    render();
-    firstTour();
-  },
-  pickAll() {
-    P.lv = [];
-    P.lvd = 1;
-    picked = null;
-    save();
-    render();
-    firstTour();
   },
   /** Shows or hides a level. The last visible one cannot be hidden. */
   level(d) {

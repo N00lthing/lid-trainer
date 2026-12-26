@@ -1,7 +1,7 @@
 /** Guided tour of the home screen for new learners. */
 
-// A short tour for a first visit: it lights up the real parts of the home screen one by one. It opens once, after the levels are chosen
-// (ACT.pickDone in js/app/actions.js), can be refused at any step, and starts again from the settings. P.gd = 1: seen or refused.
+// A short tour for a first visit: it lights up the real parts of the home screen one by one. It opens once, right after the first settings
+// (js/app/setup.js), can be refused there and at any step, and starts again from the settings. P.gd = 1: seen or refused.
 const big = () => matchMedia('(min-width:900px)').matches;
 
 // [what to light up, title, text]
@@ -36,7 +36,7 @@ const GUIDE = () => [
       ],
 ];
 
-/** The open tour: d dialog, i number of the step (-1 = the question whether to start). */
+/** The open tour: d dialog, i number of the step. */
 let tour = null;
 
 /** Opens the tour. */
@@ -46,7 +46,7 @@ function guide() {
   d.className = 'guide';
   d.setAttribute('aria-labelledby', 'gt');
   document.body.append(d);
-  tour = { d, i: -1 };
+  tour = { d, i: 0 };
   d.addEventListener('close', () => {
     d.remove();
     tour = null;
@@ -57,34 +57,29 @@ function guide() {
   addEventListener('resize', guidePlace);
   d.innerHTML = '<i class="spot"></i><section class="gcard"></section>';
   d.showModal();
-  guideStep(-1);
+  guideStep(0);
 }
 
-/** Shows step i, or the opening question. */
+/** Shows step i. */
 function guideStep(i) {
   const G = GUIDE(),
     n = G.length,
     c = tour.d.querySelector('.gcard'),
     s = G[i];
   tour.i = i;
-  tour.d.classList.toggle('intro', !s);
-  c.innerHTML = s
-    ? `<p class="r"><small class="sp">${t('{0} з {1}', i + 1, n)}</small><span class="dots" aria-hidden="true">${G.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span></p><h2 id="gt" tabindex="-1">${s[1]}</h2><p>${s[2]}</p><div class="r">${i ? `<button class="btn line" data-act="gBack">${t('Назад')}</button>` : ''}<button class="btn sp" data-act="gNext">${t(i < n - 1 ? 'Далі' : 'Поїхали!')}</button></div>${i < n - 1 ? `<button class="lk" data-act="gSkip">${t('Розберусь самостійно')}</button>` : ''}`
-    : `${LOGO}<h2 id="gt" tabindex="-1">${t('Показати, що тут і де?')}</h2><p>${t('Шість коротких кроків. Пройти можна й пізніше, з налаштувань.')}</p><button class="btn wide" data-act="gNext">${t('Показати')}</button><button class="lk" data-act="gSkip">${t('Розберусь самостійно')}</button>`;
+  c.innerHTML = `<p class="r"><small class="sp">${t('{0} з {1}', i + 1, n)}</small><span class="dots" aria-hidden="true">${G.map((_, j) => `<i${j === i ? ' class="on"' : ''}></i>`).join('')}</span></p><h2 id="gt" tabindex="-1">${s[1]}</h2><p>${s[2]}</p><div class="r">${i ? `<button class="btn line" data-act="gBack">${t('Назад')}</button>` : ''}<button class="btn sp" data-act="gNext">${t(i < n - 1 ? 'Далі' : 'Поїхали!')}</button></div>${i < n - 1 ? `<button class="lk" data-act="gSkip">${t('Розберусь самостійно')}</button>` : ''}`;
   c.classList.remove('in');
   void c.offsetWidth;
   c.classList.add('in');
-  if (s) {
-    const e = document.querySelector(s[0]);
-    if (!e.closest('#tabs,.side,.top'))
-      scrollTo({
-        top:
-          e.getBoundingClientRect().top +
-          scrollY -
-          (innerHeight - Math.min(e.offsetHeight, innerHeight * 0.5) - c.offsetHeight) / 2,
-        behavior: 'instant',
-      });
-  }
+  const e = document.querySelector(s[0]);
+  if (!e.closest('#tabs,.side,.top'))
+    scrollTo({
+      top:
+        e.getBoundingClientRect().top +
+        scrollY -
+        (innerHeight - Math.min(e.offsetHeight, innerHeight * 0.5) - c.offsetHeight) / 2,
+      behavior: 'instant',
+    });
   guidePlace();
   $('gt').focus({ preventScroll: true });
 }
@@ -100,10 +95,6 @@ function guidePlace() {
     m = 12,
     ch = c.offsetHeight,
     cw = c.offsetWidth;
-  if (!s) {
-    c.style.cssText = o.style.cssText = '';
-    return;
-  }
   const r = document.querySelector(s[0]).getBoundingClientRect(),
     p = 6;
   let l = Math.max(p, r.left - p),
@@ -140,9 +131,8 @@ Object.assign(ACT, {
     }
   },
   gSkip() {
-    const n = tour.i;
     tour.d.close();
-    if (n >= 0) scrollTo({ top: 0, behavior: smooth() });
+    scrollTo({ top: 0, behavior: smooth() });
     toast(t('Гайд чекає в налаштуваннях'));
   },
   guide() {
