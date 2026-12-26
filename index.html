@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="app.css?v=29">
+<link rel="stylesheet" href="app.css?v=30">
 </head>
 <body>
 <div class="app">
@@ -32,50 +32,51 @@
 <script>
 // The files of the first visit can take long or get stuck on a weak connection: say so and offer another try. Files that arrived are kept.
 (()=>{const T={uk:['Завантажую тренажер','Інтернет повільний або зник. Уже завантажене не пропаде.','Спробувати ще раз'],de:['Der Trainer wird geladen','Das Internet ist langsam oder weg. Was schon geladen ist, bleibt erhalten.','Noch einmal versuchen'],en:['Loading the trainer','The internet is slow or gone. What has already loaded is kept.','Try again']},
- l=(navigator.language||'').slice(0,2).toLowerCase(),t=T[l==='ru'?'uk':l]||T.en,all=38,main=document.getElementById('main');let box,n=-1,since=Date.now(),failed=0;
+ l=(navigator.language||'').slice(0,2).toLowerCase(),t=T[l==='ru'?'uk':l]||T.en,all=39,main=document.getElementById('main');let box,n=-1,since=Date.now(),failed=0;
  addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')failed=1},true);
  const id=setInterval(()=>{if(box?!box.isConnected:main.firstChild)return clearInterval(id);
   const k=Math.min(all,performance.getEntriesByType('resource').filter(r=>r.initiatorType==='script'&&r.responseEnd).length);if(k!==n){n=k;since=Date.now()}
   if(!box){box=document.createElement('div');box.style.cssText='display:grid;gap:1rem;justify-items:center;text-align:center;padding:30vh 1.5rem 0';box.innerHTML='<p role="status"></p><p hidden></p><button class="btn" hidden></button>';box.children[1].textContent=t[1];box.lastChild.textContent=t[2];box.lastChild.onclick=()=>location.reload();main.append(box)}
   box.firstChild.textContent=t[0]+' · '+Math.round(n/all*100)+' %';if(failed||Date.now()-since>12000)box.children[1].hidden=box.lastChild.hidden=false},1500)})();
 </script>
-<script src="data/i18n.js?v=29"></script>
-<script src="data/data-b1.js?v=29"></script>
-<script src="data/data-b2.js?v=29"></script>
-<script src="data/data-a1.js?v=29"></script>
-<script src="data/vocab.js?v=29"></script>
-<script src="data/vocab-b1.js?v=29"></script>
-<script src="data/vocab-b2.js?v=29"></script>
-<script src="data/vocab-a1.js?v=29"></script>
-<script src="data/words.js?v=29"></script>
-<script src="data/word-meta.js?v=29"></script>
-<script src="data/pics.js?v=29"></script>
-<script src="data/clips.js?v=29"></script>
-<script src="data/memes.js?v=29"></script>
-<script src="data/lid.js?v=29"></script>
-<script src="data/theory-verbs.js?v=29"></script>
-<script src="data/theory-b1a.js?v=29"></script>
-<script src="data/theory-b1b.js?v=29"></script>
-<script src="data/theory-b2a.js?v=29"></script>
-<script src="data/theory-b2b.js?v=29"></script>
-<script src="data/theory-a1.js?v=29"></script>
-<script src="data/theory-lid.js?v=29"></script>
-<script src="data/logic.js?v=29"></script>
-<script src="data/tools.js?v=29"></script>
-<script src="data/prep.js?v=29"></script>
-<script src="data/extra-b1.js?v=29"></script>
-<script src="data/more.js?v=29"></script>
-<script src="data/more-a1.js?v=29"></script>
-<script src="data/more-b1.js?v=29"></script>
-<script src="data/more-b2.js?v=29"></script>
-<script src="js/texts.js?v=29"></script>
-<script src="js/content.js?v=29"></script>
-<script src="js/core.js?v=29"></script>
-<script src="js/sound.js?v=29"></script>
-<script src="js/views.js?v=29"></script>
-<script src="js/words.js?v=29"></script>
-<script src="js/session.js?v=29"></script>
-<script src="js/main.js?v=29"></script>
-<script src="js/guide.js?v=29"></script>
+<script src="data/i18n.js?v=30"></script>
+<script src="data/data-b1.js?v=30"></script>
+<script src="data/data-b2.js?v=30"></script>
+<script src="data/data-a1.js?v=30"></script>
+<script src="data/vocab.js?v=30"></script>
+<script src="data/vocab-b1.js?v=30"></script>
+<script src="data/vocab-b2.js?v=30"></script>
+<script src="data/vocab-a1.js?v=30"></script>
+<script src="data/words.js?v=30"></script>
+<script src="data/word-meta.js?v=30"></script>
+<script src="data/pics.js?v=30"></script>
+<script src="data/clips.js?v=30"></script>
+<script src="data/memes.js?v=30"></script>
+<script src="data/lid.js?v=30"></script>
+<script src="data/theory-verbs.js?v=30"></script>
+<script src="data/theory-b1a.js?v=30"></script>
+<script src="data/theory-b1b.js?v=30"></script>
+<script src="data/theory-b2a.js?v=30"></script>
+<script src="data/theory-b2b.js?v=30"></script>
+<script src="data/theory-a1.js?v=30"></script>
+<script src="data/theory-lid.js?v=30"></script>
+<script src="data/logic.js?v=30"></script>
+<script src="data/tools.js?v=30"></script>
+<script src="data/prep.js?v=30"></script>
+<script src="data/extra-b1.js?v=30"></script>
+<script src="data/more.js?v=30"></script>
+<script src="data/more-a1.js?v=30"></script>
+<script src="data/more-b1.js?v=30"></script>
+<script src="data/more-b2.js?v=30"></script>
+<script src="js/texts.js?v=30"></script>
+<script src="js/content.js?v=30"></script>
+<script src="js/core.js?v=30"></script>
+<script src="js/sound.js?v=30"></script>
+<script src="js/views.js?v=30"></script>
+<script src="js/words.js?v=30"></script>
+<script src="js/session.js?v=30"></script>
+<script src="js/craft.js?v=30"></script>
+<script src="js/main.js?v=30"></script>
+<script src="js/guide.js?v=30"></script>
 </body>
 </html>

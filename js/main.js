@@ -12,13 +12,13 @@ const levelNow=()=>{const L=SH();return COURSES[view]&&view!=='w'?view:L.include
 function shell(v){const n=due().length,k=cardsDue(),L=SH(),pc=levelNow(),up={theory:'theory',prep:'prep',step:'practice',answers:'theory'}[view],part=up||(COURSES[view]?PART[view]:''),at=up?pc:view;
  // phones: home, the levels, words, mistakes. Large screens: the level is chosen above, its parts are in the menu
  const T1=(go,i,s,l,o={})=>`<button data-go="${go}" ${o.a?`data-a="${o.a}"`:''} class="${o.cl||''}" ${(o.a?at===go&&part===o.a:v.tab===go&&!['tools','achievements','settings','find'].includes(view))?'aria-current="page"':''}>${i}<span class="sh">${s}</span><span class="lg">${l}</span>${o.n?`<i class="n">${o.n>99?'99+':o.n}</i>`:''}</button>`,
-  part1=(a,i,l)=>T1(pc,ic(i),'',t(l),{a,cl:'do'});
+  part1=(a,i,l)=>T1(pc,ic(i),'',t(l),{a,cl:'do'}),pills=['tabs','extra'].map(x=>[x,pillAt(x)]);
  $('tabs').innerHTML=`<p class="glab">${t('Навчання')}</p>`+T1('home',ic('home'),t('Головна'),t('Головна'))+part1('practice','route','Маршрут')+part1('theory','book','Теорія')+L.map(c=>T1(c,badge(c),t(COURSES[c].tab),'',{cl:'mo'})).join('')+T1('words',ic('word'),t('Слова'),t('Слова'),{n:k})+T1('mistakes',ic('repeat'),t('Помилки'),t('Помилки'),{n})+part1('prep','exam','Іспит');
  $('tabs').style.setProperty('--n',L.length+3);$('tabs').classList.toggle('many',L.length>2);$('tabs').setAttribute('aria-label',t('Розділи'));$('extra').setAttribute('aria-label',t('Під рукою'));
  $('lvl').innerHTML=`${badge(pc)}<span class="sp"><b>${esc(COURSES[pc].name)}</b><small>${t('{0} з {1} тем',done(pc+'a'),B[pc+'a'].order.length)}</small></span>${ic('updown')}`;
  $('extra').innerHTML=`<p class="glab">${t('Під рукою')}</p>`+(pc==='lid'?'':part1('ref','table','Довідник'))+[['tools','link','Корисності'],['achievements','cup2','Досягнення'],['settings','set','Налаштування']].map(([k,i,l])=>`<button data-go="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lg">${t(l)}</span></button>`).join('')+(standalone()?'':`<button data-act="install">${ic('phone')}<span class="lg">${t('Встановити як додаток')}</span></button>`);
  $('findBtn').style.visibility=view==='find'?'hidden':'';$('findBtn').innerHTML=ic('find')+`<span>${t('Знайди слово, тему або правило')}</span>`;$('findBtn').setAttribute('aria-label',t('Пошук'));$('lead').innerHTML=v.back?`<button class="ico" data-act="back" aria-label="${t('Назад')}">${ic('back')}</button>`:`<button class="ico" data-act="menu" aria-label="${t('Меню')}">${ic('menu')}</button>`;
- $('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
+ pills.forEach(x=>pillGo(...x));$('ttl').textContent=v.title||'Integration App';document.title=(v.title?v.title+' · ':'')+'Integration App';document.documentElement.lang=LANGS.find(l=>l[0]===P.lang)[2];document.body.classList.toggle('quiz',!!v.quiz);theme()}
 // a view slides in only the first time it is opened, later it just fades in; questions do neither
 let now={},shown='',noFade=0,task=0,turn=0;const met=new Set();
 // tab switchers: the marker slides from the old choice to the new one, and what the tab shows comes in from that side
@@ -57,17 +57,19 @@ function move(){const h=location.hash||'#home',last=hist;let n=history.state?.n,
  if(n===undefined){if(back)y=spots[Object.keys(hashes).filter(k=>hashes[k]===h).pop()]||0;n=last+1;history.replaceState({n},'')}else{back=n<last;y=spots[n]||0}
  hist=n;hashes[n]=h;spots[n]=y;return {back,y}}
 // One picture of the page turns into the next. way: on, back (with a small step to the side) or melt (only a fade)
-function morph(way,f){if(!document.startViewTransition||document.hidden){f();return}
- document.documentElement.dataset.way=calm()?'melt':way;const v=document.startViewTransition(()=>{noFade=1;try{f()}finally{noFade=0}});for(const p of [v.ready,v.updateCallbackDone,v.finished])p.catch(()=>{})}
+function morph(way,f,end){if(!document.startViewTransition||document.hidden){f();end?.();return}
+ document.documentElement.dataset.way=calm()?'melt':way;const v=document.startViewTransition(()=>{noFade=1;try{f()}finally{noFade=0}});for(const p of [v.ready,v.updateCallbackDone,v.finished])p.catch(()=>{});if(end)v.finished.then(end,end)}
 // On phones all pages lie side by side: in the order of the bottom menu, and what opens from a page lies to its right. The bars stay still.
 // Large screens, tasks (they hide the top bar) and pages opened from a window melt instead.
 const taskAt=/^#(session|words\/(cards|pick))/,phone=()=>matchMedia('(max-width:899px)').matches;
 function travel(){const was=view,m=move(),show=()=>{route();if(m.y)scrollTo(0,m.y)},to=location.hash.slice(1).split('/')[0]||'home',
   tab=[...$('main').querySelectorAll('.seg>[data-go],.modes>[data-go]')].some(b=>b.offsetWidth&&'#'+b.dataset.go+(b.dataset.a?'/'+b.dataset.a:'')===location.hash);
  if(to==='home'&&was==='home'||to===was&&tab){show();return}
+ if((to==='find')!==(was==='find')&&!D.open&&!taskAt.test(location.hash)){met.add(VIEW[to]?to:'home');const field=()=>$('main').querySelector('.find'),btn=()=>$('findBtn'),open=to==='find';linked('find',open?btn():field(),open?field:btn,(f,end)=>morph('melt',()=>f(show),end));return}
  if(phone()&&!calm()&&!D.open&&!task&&!taskAt.test(location.hash)){const l=[...$('tabs').children].filter(b=>b.offsetWidth).map(b=>b.dataset.go),a=l.indexOf(now.tab),z=l.indexOf(to);
   turn=a>=0&&z>=0&&a!==z?Math.sign(z-a):m.back?-1:1;met.add(VIEW[to]?to:'home');noFade=1;try{show()}finally{noFade=turn=0}return}
- if(document.startViewTransition&&!document.hidden)met.add(VIEW[to]?to:'home');morph(D.open?'melt':m.back?'back':'on',show)}
+ if(document.startViewTransition&&!document.hidden)met.add(VIEW[to]?to:'home');
+ linked('go',taskAt.test(location.hash)&&!D.open?justPressed():null,()=>$('main').querySelector('.qh .bar'),(f,end)=>morph(D.open?'melt':m.back?'back':'on',()=>f(show),end))}
 addEventListener('hashchange',travel);
 // a clip that cannot load (first time without network) gives way to the usual drawing
 addEventListener('error',e=>{const c=e.target.closest?.('.clip');if(c&&window.CLIPS){const id=e.target.dataset.w,k=CLIPS[id];delete CLIPS[id];c.outerHTML=pic(id,'l');CLIPS[id]=k}},true);
@@ -126,7 +128,7 @@ const ACT={
  async install(){if(installEvent){if(D.open)D.close();installEvent.prompt();installEvent=null;return}const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);ask(`<h2>${t('Встановити як додаток')}</h2><p>${t('Тренажер відкриватиметься як звичайний застосунок і працюватиме без мережі.')}</p><p>${t(standalone()?'Уже встановлено':ios?'Safari: кнопка «Поділитися» внизу екрана, потім «На початковий екран».':'Меню браузера, потім «Встановити застосунок» або «Додати на головний екран».')}</p><button class="btn dark wide" data-act="shut">${t('Зрозуміло')}</button>`,'sheet')},
  backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='integration-app-'+dkey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
  restore(){$('file').click()},
- wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')} ${t('Твої слова, папки й фото теж.')}</p><button class="btn dark wide" data-act="doWipe">${t('Видалити прогрес')}</button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
+ wipe(){ask(`<h2>${t('Почати з нуля?')}</h2><p>${t('Увесь прогрес у цьому браузері буде видалено. Повернути його можна лише з копії.')} ${t('Твої слова, папки й фото теж.')}</p><button class="btn wide hold" data-act="doWipe">${ic('close')}<span>${t('Утримуй, щоб видалити')}</span></button><button class="btn line wide" data-act="shut">${t('Повернутися')}</button>`,'sheet')},
  doWipe(){const {lang,mode,hint,sound,inst,gd}=P;P={...blank(),lang,mode,hint,sound,inst,gd,old:1,wm:1,dv:1,z:P.z};save();forget(1);buildContent();D.close();go('home')}};
 // leaving an unfinished exam loses the attempt, so ask first
 function leave(h){if(run&&run.exam&&!run.over&&run.L.some(q=>q.a!==null))ask(`<h2>${t('Вийти без результату?')}</h2><p>${t('Відповіді цієї спроби не збережуться.')}</p><button class="btn dark wide" data-act="leave" data-h="${esc(h)}">${t('Вийти')}</button><button class="btn line wide" data-act="shut">${t('Продовжити')}</button>`,'sheet');else location.hash=h}
