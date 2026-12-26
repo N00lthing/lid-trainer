@@ -2,6 +2,10 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
+## 34 (2026-12-26)
+
+- The words of the pack "Українські меми" show drawings: the original pictures were not free to use and are removed.
+
 ## 33 (2026-12-26)
 
 - Content policy: the page runs and loads only files of the app and sends nothing elsewhere.

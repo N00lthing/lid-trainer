@@ -1,5 +1,5 @@
 // The pack "Українські меми": words with a phrase that plays on a well-known meme. It stays apart from the other sets and has its own progress (ids mu_…).
-// w: [word, phrase in German, in Ukrainian, in English]. Light jokes only: no occupation, ruins, shelling or death. A word that is in no other set is described in MEME_WORDS. Pictures are in CLIPS (data/clips.js).
+// w: [word, phrase in German, in Ukrainian, in English]. Light jokes only: no occupation, ruins, shelling or death. A word that is in no other set is described in MEME_WORDS. The cards show drawings (PICS): the original pictures of the memes are not free to use.
 window.MEMES={
 mu:{n:"Українські меми",w:[
 ["entschärfen","Patron findet die Mine, und die Kollegen entschärfen sie.","Патрон знаходить міну, а колеги її знешкоджують.","Patron finds the mine, and his colleagues defuse it."],
