@@ -1,6 +1,6 @@
 {
   "name": "integration-app",
-  "version": "34.0.0",
+  "version": "35.0.0",
   "private": true,
   "description": "Offline-first web app for learning German (A1-B2) and preparing for the DTZ, B2 Beruf and Leben in Deutschland exams.",
   "homepage": "https://n00lthing.github.io/lid-trainer/",

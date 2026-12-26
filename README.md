@@ -68,7 +68,7 @@ npm start          # http://localhost:8000
 │   ├── tasks/              Grammar tasks, official questions, language comparison
 │   ├── theory/             Theory chapters
 │   ├── words/              Dictionary, levels, pictures, clips
-│   ├── guides/             Exam preparation, useful services
+│   ├── guides/             Exam preparation, useful services, about page
 │   └── i18n.js             Translations of the lessons
 ├── assets/                 Fonts, pictures, clips
 ├── icons/                  App icons

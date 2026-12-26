@@ -48,7 +48,7 @@ async function openApp({ viewport = PHONE, progress = RETURNING, serviceWorkers 
 
 /** Addresses of all screens, taken from the content of the app. */
 const allScreens = () => {
-  const screens = ['home', 'mistakes', 'achievements', 'tools', 'settings', 'find'];
+  const screens = ['home', 'mistakes', 'achievements', 'tools', 'settings', 'about', 'find'];
   screens.push(...['learn', 'sets', 'dict', 'play', 'lid', 'stats', 'read/0'].map((tab) => 'words/' + tab));
   for (const course of KS) {
     screens.push(...['theory', 'practice', 'ref', 'prep'].map((tab) => `${course}/${tab}`));

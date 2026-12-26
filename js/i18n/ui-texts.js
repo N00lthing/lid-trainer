@@ -8,6 +8,15 @@
  * Every interface text of the app: Ukrainian source -> [English, German]. tools/check.js reports missing entries.
  */
 const UI = {
+  'Про застосунок': ['About the app', 'Über die App'],
+  'Джерела, приватність, контакт': ['Sources, privacy, contact', 'Quellen, Datenschutz, Kontakt'],
+  Контакт: ['Contact', 'Kontakt'],
+  'Написати на GitHub': ['Write on GitHub', 'Auf GitHub schreiben'],
+  'Про помилку або права на матеріал. Потрібен акаунт GitHub, повідомлення видно всім.': [
+    'About a mistake or rights to a picture or text. Needs a GitHub account; messages are public.',
+    'Zu einem Fehler oder zu Rechten an Material. Ein GitHub-Konto ist nötig, Nachrichten sind öffentlich.',
+  ],
+  'Версія {0}': ['Version {0}', 'Version {0}'],
   'Суть теми': ['The point', 'Worum es geht'],
   'Помилки в цій темі: {0}': ['Mistakes in this topic: {0}', 'Fehler in diesem Thema: {0}'],
   'Спершу теорія': ['Theory first', 'Erst die Theorie'],

@@ -1,4 +1,4 @@
-/** Achievements, useful services, settings. */
+/** Achievements, useful services, settings, about the app. */
 
 /** Secret achievements show only a hint until they are earned. */
 VIEW.achievements = () => ({
@@ -67,11 +67,28 @@ VIEW.settings = () => ({
  <h2>${t('Навчання')}</h2>
  ${P.lang === 'de' ? '' : `<div class="card r"><span class="sp"><b>${t('Одразу показувати переклад')}</b><small>${t('Інакше він захований під «Підказка».')}</small></span>${switcher('hintAlways', P.hint, t('Одразу показувати переклад'))}</div>`}
  <div class="card r"><span class="sp"><b>${t('Звуки')}</b><small>${t('Після відповіді, наприкінці вправи і для досягнень.')}</small></span>${switcher('sound', P.sound, t('Звуки'))}</div>
- <h2>${t('Застосунок')}</h2>${row({ icon: 'route', n: t('Показати гайд'), s: t('Шість кроків: що тут і де'), act: 'data-act="guide"' })}${row({ icon: 'phone', n: t('Встановити як додаток'), s: t(standalone() ? 'Уже встановлено' : 'Відкривається без браузера і працює без мережі'), act: 'data-act="install"' })}
+ <h2>${t('Застосунок')}</h2>${row({ icon: 'route', n: t('Показати гайд'), s: t('Шість кроків: що тут і де'), act: 'data-act="guide"' })}${row({ icon: 'phone', n: t('Встановити як додаток'), s: t(standalone() ? 'Уже встановлено' : 'Відкривається без браузера і працює без мережі'), act: 'data-act="install"' })}${row({ icon: 'ask', n: t('Про застосунок'), s: t('Джерела, приватність, контакт'), act: 'data-go="about"' })}
  <div class="card r start">${ic('bell')}<span><b>${t('Нагадування на телефон')}</b><small>${t('Ще не працюють: для них потрібен невеликий сервер. Це наступний крок.')}</small></span></div>
  <h2>${t('Незрозуміле слово?')}</h2>${deepl()}
  <h2>${t('Прогрес')}</h2><p class="mute sm">${t('Прогрес зберігається лише в цьому браузері. Щоб перенести його на інший пристрій, збережи копію.')}</p><div class="rows">${row({ icon: 'save', n: t('Зберегти копію прогресу'), act: 'data-act="backup"' })}${row({ icon: 'repeat', n: t('Відновити з копії'), act: 'data-act="restore"' })}${Object.keys(oldProgress()).length ? row({ icon: 'next', n: t('Перенести зі старих тренажерів'), s: pl(Object.keys(oldProgress()).length, 'task'), act: 'data-act="importOld"' }) : ''}${row({ icon: 'close', n: t('Почати з нуля'), act: 'data-act="wipe"' })}</div><input type="file" id="file" accept=".json,application/json" hidden>`,
 });
+
+/** What the app is, its sources, privacy, contact and version. Texts: data/guides/about.js. */
+VIEW.about = () => {
+  const authors = Object.values(CLIPS)
+      .filter((c) => c[2])
+      .map((c) => c[1])
+      .join(', '),
+    version = document.querySelector('script[src*="?v="]').src.split('?v=')[1];
+  return {
+    tab: 'home',
+    back: 'settings',
+    title: t('Про застосунок'),
+    h: `${ABOUT.map((s) => `<h2>${esc(T(s.n))}</h2><section class="card">${s.p.map((p) => `<p>${esc(T(p).replace('{clips}', authors))}</p>`).join('')}</section>`).join('')}
+ <h2>${t('Контакт')}</h2>${row({ icon: 'link', n: t('Написати на GitHub'), s: t('Про помилку або права на матеріал. Потрібен акаунт GitHub, повідомлення видно всім.'), href: REPO + '/issues' })}
+ <p class="mute sm">${t('Версія {0}', esc(version))}</p>`,
+  };
+};
 
 /** Is the app running as an installed app? */
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

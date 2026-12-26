@@ -8,16 +8,16 @@
  *
  * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
  */
-const VERSION = 34;
+const VERSION = 35;
 const CACHE = 'trainer-v' + VERSION;
 const CLIP_CACHE = 'clips';
 
 /* generated:start (tools/build.js) */
 // prettier-ignore
 const PRECACHE = {
-  "./": "39dfa321c500bf70",
-  "deutsch/": "2716fc502b315155",
-  "app.css": "2d74c8f5d8caa684",
+  "./": "9c22e23749535faf",
+  "deutsch/": "e05086e426d23f87",
+  "app.css": "196223d3daeb08a6",
   "manifest.webmanifest": "adda37fd17445385",
   "manifest-light.webmanifest": "93970ccddc67eb5d",
   "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
@@ -32,7 +32,7 @@ const PRECACHE = {
   "js/app/motion.js": "0a7d8a5a8217e3ff",
   "js/app/router.js": "1efab709776880c3",
   "js/app/setup.js": "7dec5181e57c4ae3",
-  "js/app/shell.js": "c9bfa297a7ea1b53",
+  "js/app/shell.js": "99b1482d94543647",
   "js/app/transitions.js": "3c18144685f62cd7",
   "js/content/achievements.js": "2718eb80b0ce32ce",
   "js/content/advice.js": "2dc2f7729a6f2b6a",
@@ -47,13 +47,13 @@ const PRECACHE = {
   "js/core/tasks.js": "6689abc4a0d6706f",
   "js/core/ui-kit.js": "c43bac0d8c8f9c7f",
   "js/core/utils.js": "e916f4c8e4af606b",
-  "js/i18n/ui-texts.js": "360caa68a61f4563",
+  "js/i18n/ui-texts.js": "e940167fcbc4be73",
   "js/session/session.js": "e1e23dab243134bd",
   "js/views/course.js": "c51e157c1c1c5d64",
   "js/views/home.js": "c7e35f30d4c5ca4a",
   "js/views/mistakes.js": "0cfd911daed1020b",
   "js/views/official-questions.js": "24e6586b498c92b0",
-  "js/views/profile.js": "86e7267f8db009f0",
+  "js/views/profile.js": "c1a5de9018b05127",
   "js/views/reference.js": "79fa296868c15357",
   "js/views/route-map.js": "234a4af378c18a40",
   "js/views/search.js": "57a563c7b6992b2a",
@@ -76,6 +76,7 @@ const PRECACHE = {
   "js/words/word-details.js": "271925e09c9b9330",
   "js/words/word-picker.js": "35d46a32f9d8d13b",
   "js/words/word-progress.js": "4718e12322487b3f",
+  "data/guides/about.js": "12f97a686a330160",
   "data/guides/prep.js": "a82454c0ece3bf4a",
   "data/guides/tools.js": "c14f29b31a1179b4",
   "data/i18n.js": "415d3fb978373e78",

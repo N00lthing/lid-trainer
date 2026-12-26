@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <base href="../">
 <link rel="canonical" href="./">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://n00lthing.github.io/lid-trainer/ 'sha256-8rU3Mf9pvrAppiFqQOUF3UxULyjOSozLgU//8ihrNLs=' 'sha256-Z3U76U3/jx/CcScFwZpOkk2fCWuNu84i5RZ/jYfzKmc='; style-src 'self' https://n00lthing.github.io/lid-trainer/ 'unsafe-inline'; img-src 'self' https://n00lthing.github.io/lid-trainer/ data: blob:; font-src 'self' https://n00lthing.github.io/lid-trainer/; connect-src 'self' https://n00lthing.github.io/lid-trainer/ blob:; manifest-src 'self' https://n00lthing.github.io/lid-trainer/; worker-src 'self'; base-uri 'self' https://n00lthing.github.io/lid-trainer/; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://n00lthing.github.io/lid-trainer/ 'sha256-8rU3Mf9pvrAppiFqQOUF3UxULyjOSozLgU//8ihrNLs=' 'sha256-35mKKzdIKHY2GBkFqqgkwkFGTjwjFihPuS3DbDAecgw='; style-src 'self' https://n00lthing.github.io/lid-trainer/ 'unsafe-inline'; img-src 'self' https://n00lthing.github.io/lid-trainer/ data: blob:; font-src 'self' https://n00lthing.github.io/lid-trainer/; connect-src 'self' https://n00lthing.github.io/lid-trainer/ blob:; manifest-src 'self' https://n00lthing.github.io/lid-trainer/; worker-src 'self'; base-uri 'self' https://n00lthing.github.io/lid-trainer/; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Integration App</title>
 <meta name="description" content="Deutsch lernen: A1–A2, B1 (DTZ), Leben in Deutschland und B2 Beruf in einer App.">
@@ -15,7 +15,7 @@
 <link rel="manifest" href="deutsch/manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="app.css?v=34">
+<link rel="stylesheet" href="app.css?v=35">
 </head>
 <body>
 <div id="launch" aria-hidden="true"></div>
@@ -49,7 +49,7 @@ try {
     de: ['Der Trainer wird geladen', 'Das Internet ist langsam oder weg. Was schon geladen ist, bleibt erhalten.', 'Noch einmal versuchen'],
     en: ['Loading the trainer', 'The internet is slow or gone. What has already loaded is kept.', 'Try again'],
   };
-  const SCRIPT_COUNT = 81; // written by tools/build.js
+  const SCRIPT_COUNT = 82; // written by tools/build.js
   const STUCK_AFTER_MS = 12000;
   const language = (navigator.language || '').slice(0, 2).toLowerCase();
   const [loading, slow, retry] = TEXTS[language === 'ru' ? 'uk' : language] || TEXTS.en;
@@ -88,87 +88,88 @@ try {
 })();
 </script>
 <!-- Plain scripts in one shared scope: the order matters. Lesson data first, then the app. -->
-<script src="data/i18n.js?v=34"></script>
-<script src="data/tasks/data-b1.js?v=34"></script>
-<script src="data/tasks/data-b2.js?v=34"></script>
-<script src="data/tasks/data-a1.js?v=34"></script>
-<script src="data/words/vocab.js?v=34"></script>
-<script src="data/words/vocab-b1.js?v=34"></script>
-<script src="data/words/vocab-b2.js?v=34"></script>
-<script src="data/words/vocab-a1.js?v=34"></script>
-<script src="data/words/words.js?v=34"></script>
-<script src="data/words/word-meta.js?v=34"></script>
-<script src="data/words/pics.js?v=34"></script>
-<script src="data/words/clips.js?v=34"></script>
-<script src="data/words/memes.js?v=34"></script>
-<script src="data/tasks/lid.js?v=34"></script>
-<script src="data/theory/theory-verbs.js?v=34"></script>
-<script src="data/theory/theory-b1a.js?v=34"></script>
-<script src="data/theory/theory-b1b.js?v=34"></script>
-<script src="data/theory/theory-b2a.js?v=34"></script>
-<script src="data/theory/theory-b2b.js?v=34"></script>
-<script src="data/theory/theory-a1.js?v=34"></script>
-<script src="data/theory/theory-lid.js?v=34"></script>
-<script src="data/tasks/logic.js?v=34"></script>
-<script src="data/guides/tools.js?v=34"></script>
-<script src="data/guides/prep.js?v=34"></script>
-<script src="data/tasks/extra-b1.js?v=34"></script>
-<script src="data/tasks/more.js?v=34"></script>
-<script src="data/tasks/more-a1.js?v=34"></script>
-<script src="data/tasks/more-b1.js?v=34"></script>
-<script src="data/tasks/more-b2.js?v=34"></script>
+<script src="data/i18n.js?v=35"></script>
+<script src="data/tasks/data-b1.js?v=35"></script>
+<script src="data/tasks/data-b2.js?v=35"></script>
+<script src="data/tasks/data-a1.js?v=35"></script>
+<script src="data/words/vocab.js?v=35"></script>
+<script src="data/words/vocab-b1.js?v=35"></script>
+<script src="data/words/vocab-b2.js?v=35"></script>
+<script src="data/words/vocab-a1.js?v=35"></script>
+<script src="data/words/words.js?v=35"></script>
+<script src="data/words/word-meta.js?v=35"></script>
+<script src="data/words/pics.js?v=35"></script>
+<script src="data/words/clips.js?v=35"></script>
+<script src="data/words/memes.js?v=35"></script>
+<script src="data/tasks/lid.js?v=35"></script>
+<script src="data/theory/theory-verbs.js?v=35"></script>
+<script src="data/theory/theory-b1a.js?v=35"></script>
+<script src="data/theory/theory-b1b.js?v=35"></script>
+<script src="data/theory/theory-b2a.js?v=35"></script>
+<script src="data/theory/theory-b2b.js?v=35"></script>
+<script src="data/theory/theory-a1.js?v=35"></script>
+<script src="data/theory/theory-lid.js?v=35"></script>
+<script src="data/tasks/logic.js?v=35"></script>
+<script src="data/guides/tools.js?v=35"></script>
+<script src="data/guides/prep.js?v=35"></script>
+<script src="data/tasks/extra-b1.js?v=35"></script>
+<script src="data/tasks/more.js?v=35"></script>
+<script src="data/tasks/more-a1.js?v=35"></script>
+<script src="data/tasks/more-b1.js?v=35"></script>
+<script src="data/tasks/more-b2.js?v=35"></script>
 
-<script src="js/i18n/ui-texts.js?v=34"></script>
-<script src="js/content/courses.js?v=34"></script>
-<script src="js/content/advice.js?v=34"></script>
-<script src="js/content/facts.js?v=34"></script>
-<script src="js/content/achievements.js?v=34"></script>
-<script src="js/content/greetings.js?v=34"></script>
-<script src="js/core/utils.js?v=34"></script>
-<script src="js/core/storage.js?v=34"></script>
-<script src="js/core/language.js?v=34"></script>
-<script src="js/core/tasks.js?v=34"></script>
-<script src="js/core/progress.js?v=34"></script>
-<script src="js/core/legacy-import.js?v=34"></script>
-<script src="js/core/ui-kit.js?v=34"></script>
-<script src="js/core/sound.js?v=34"></script>
-<script src="js/views/shared.js?v=34"></script>
-<script src="js/views/home.js?v=34"></script>
-<script src="js/views/route-map.js?v=34"></script>
-<script src="js/views/course.js?v=34"></script>
-<script src="js/views/reference.js?v=34"></script>
-<script src="js/views/theory.js?v=34"></script>
-<script src="js/views/official-questions.js?v=34"></script>
-<script src="js/views/mistakes.js?v=34"></script>
-<script src="js/views/step.js?v=34"></script>
-<script src="js/views/profile.js?v=34"></script>
-<script src="js/views/search.js?v=34"></script>
-<script src="js/words/dictionary-data.js?v=34"></script>
-<script src="js/words/word-progress.js?v=34"></script>
-<script src="js/words/speech.js?v=34"></script>
-<script src="js/words/components.js?v=34"></script>
-<script src="js/words/sets.js?v=34"></script>
-<script src="js/words/dictionary.js?v=34"></script>
-<script src="js/words/word-details.js?v=34"></script>
-<script src="js/words/flashcards.js?v=34"></script>
-<script src="js/words/word-picker.js?v=34"></script>
-<script src="js/words/exercises.js?v=34"></script>
-<script src="js/words/listening.js?v=34"></script>
-<script src="js/words/crossword.js?v=34"></script>
-<script src="js/words/reading.js?v=34"></script>
-<script src="js/words/statistics.js?v=34"></script>
-<script src="js/words/import-export.js?v=34"></script>
-<script src="js/words/actions.js?v=34"></script>
-<script src="js/session/session.js?v=34"></script>
-<script src="js/app/motion.js?v=34"></script>
-<script src="js/app/shell.js?v=34"></script>
-<script src="js/app/transitions.js?v=34"></script>
-<script src="js/app/router.js?v=34"></script>
-<script src="js/app/actions.js?v=34"></script>
-<script src="js/app/setup.js?v=34"></script>
-<script src="js/app/events.js?v=34"></script>
-<script src="js/app/boot.js?v=34"></script>
-<script src="js/app/guide.js?v=34"></script>
-<script src="js/app/launch.js?v=34"></script>
+<script src="js/i18n/ui-texts.js?v=35"></script>
+<script src="data/guides/about.js?v=35"></script>
+<script src="js/content/courses.js?v=35"></script>
+<script src="js/content/advice.js?v=35"></script>
+<script src="js/content/facts.js?v=35"></script>
+<script src="js/content/achievements.js?v=35"></script>
+<script src="js/content/greetings.js?v=35"></script>
+<script src="js/core/utils.js?v=35"></script>
+<script src="js/core/storage.js?v=35"></script>
+<script src="js/core/language.js?v=35"></script>
+<script src="js/core/tasks.js?v=35"></script>
+<script src="js/core/progress.js?v=35"></script>
+<script src="js/core/legacy-import.js?v=35"></script>
+<script src="js/core/ui-kit.js?v=35"></script>
+<script src="js/core/sound.js?v=35"></script>
+<script src="js/views/shared.js?v=35"></script>
+<script src="js/views/home.js?v=35"></script>
+<script src="js/views/route-map.js?v=35"></script>
+<script src="js/views/course.js?v=35"></script>
+<script src="js/views/reference.js?v=35"></script>
+<script src="js/views/theory.js?v=35"></script>
+<script src="js/views/official-questions.js?v=35"></script>
+<script src="js/views/mistakes.js?v=35"></script>
+<script src="js/views/step.js?v=35"></script>
+<script src="js/views/profile.js?v=35"></script>
+<script src="js/views/search.js?v=35"></script>
+<script src="js/words/dictionary-data.js?v=35"></script>
+<script src="js/words/word-progress.js?v=35"></script>
+<script src="js/words/speech.js?v=35"></script>
+<script src="js/words/components.js?v=35"></script>
+<script src="js/words/sets.js?v=35"></script>
+<script src="js/words/dictionary.js?v=35"></script>
+<script src="js/words/word-details.js?v=35"></script>
+<script src="js/words/flashcards.js?v=35"></script>
+<script src="js/words/word-picker.js?v=35"></script>
+<script src="js/words/exercises.js?v=35"></script>
+<script src="js/words/listening.js?v=35"></script>
+<script src="js/words/crossword.js?v=35"></script>
+<script src="js/words/reading.js?v=35"></script>
+<script src="js/words/statistics.js?v=35"></script>
+<script src="js/words/import-export.js?v=35"></script>
+<script src="js/words/actions.js?v=35"></script>
+<script src="js/session/session.js?v=35"></script>
+<script src="js/app/motion.js?v=35"></script>
+<script src="js/app/shell.js?v=35"></script>
+<script src="js/app/transitions.js?v=35"></script>
+<script src="js/app/router.js?v=35"></script>
+<script src="js/app/actions.js?v=35"></script>
+<script src="js/app/setup.js?v=35"></script>
+<script src="js/app/events.js?v=35"></script>
+<script src="js/app/boot.js?v=35"></script>
+<script src="js/app/guide.js?v=35"></script>
+<script src="js/app/launch.js?v=35"></script>
 </body>
 </html>

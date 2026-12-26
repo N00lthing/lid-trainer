@@ -54,7 +54,7 @@ function shell(v) {
     at = up ? pc : view;
   // phones: home, the levels, words, mistakes. Large screens: the level is chosen above, its parts are in the menu
   const T1 = (go, i, s, l, o = {}) =>
-      `<button data-go="${go}" ${o.a ? `data-a="${o.a}"` : ''} class="${o.cl || ''}" ${(o.a ? at === go && part === o.a : v.tab === go && !['tools', 'achievements', 'settings', 'find'].includes(view)) ? 'aria-current="page"' : ''}>${i}<span class="sh">${s}</span><span class="lg">${l}</span>${o.n ? `<i class="n">${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>`,
+      `<button data-go="${go}" ${o.a ? `data-a="${o.a}"` : ''} class="${o.cl || ''}" ${(o.a ? at === go && part === o.a : v.tab === go && !['tools', 'achievements', 'settings', 'about', 'find'].includes(view)) ? 'aria-current="page"' : ''}>${i}<span class="sh">${s}</span><span class="lg">${l}</span>${o.n ? `<i class="n">${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>`,
     part1 = (a, i, l) => T1(pc, ic(i), '', t(l), { a, cl: 'do' }),
     pills = ['tabs', 'extra'].map((x) => [x, pillAt(x)]);
   $('tabs').innerHTML =
