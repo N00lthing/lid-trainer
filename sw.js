@@ -8,16 +8,16 @@
  *
  * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
  */
-const VERSION = 32;
+const VERSION = 33;
 const CACHE = 'trainer-v' + VERSION;
 const CLIP_CACHE = 'clips';
 
 /* generated:start (tools/build.js) */
 // prettier-ignore
 const PRECACHE = {
-  "./": "30aa3156ec3b2497",
-  "deutsch/": "80195890a96a41b6",
-  "app.css": "818d9ec946468d92",
+  "./": "6063a93bf9926a66",
+  "deutsch/": "c3a4bef6a8bc41dc",
+  "app.css": "47c9f2b97af4400f",
   "manifest.webmanifest": "adda37fd17445385",
   "manifest-light.webmanifest": "93970ccddc67eb5d",
   "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
@@ -30,7 +30,7 @@ const PRECACHE = {
   "js/app/guide.js": "ccdb4d57e015904f",
   "js/app/launch.js": "390d601cc1630dcd",
   "js/app/motion.js": "0a7d8a5a8217e3ff",
-  "js/app/router.js": "510022fd15e30d2f",
+  "js/app/router.js": "1efab709776880c3",
   "js/app/setup.js": "7dec5181e57c4ae3",
   "js/app/shell.js": "c9bfa297a7ea1b53",
   "js/app/transitions.js": "3c18144685f62cd7",
@@ -58,7 +58,7 @@ const PRECACHE = {
   "js/views/route-map.js": "234a4af378c18a40",
   "js/views/search.js": "57a563c7b6992b2a",
   "js/views/shared.js": "df0f5bcb9aa92dfb",
-  "js/views/step.js": "8779d1eba946e80e",
+  "js/views/step.js": "7d7ca4fd9f7ff3a9",
   "js/views/theory.js": "0b6a6b6c3268b877",
   "js/words/actions.js": "8634606c6b14b63c",
   "js/words/components.js": "fbb9c3334b997a1a",
@@ -67,7 +67,7 @@ const PRECACHE = {
   "js/words/dictionary.js": "df9ce9157224ca45",
   "js/words/exercises.js": "6f7574aa5c6ce336",
   "js/words/flashcards.js": "262ad1255308bd18",
-  "js/words/import-export.js": "b04dd8d56672491a",
+  "js/words/import-export.js": "3b9299cd4c4cadc2",
   "js/words/listening.js": "ce5032b33c5889c4",
   "js/words/reading.js": "00b916cad2034efa",
   "js/words/sets.js": "d7aae4deb48650d2",
@@ -75,7 +75,7 @@ const PRECACHE = {
   "js/words/statistics.js": "4bd1b280e113efac",
   "js/words/word-details.js": "271925e09c9b9330",
   "js/words/word-picker.js": "35d46a32f9d8d13b",
-  "js/words/word-progress.js": "6b3c72b4840bf016",
+  "js/words/word-progress.js": "4718e12322487b3f",
   "data/guides/prep.js": "a82454c0ece3bf4a",
   "data/guides/tools.js": "c14f29b31a1179b4",
   "data/i18n.js": "415d3fb978373e78",

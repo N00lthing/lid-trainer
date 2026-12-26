@@ -78,9 +78,25 @@ function saveFile(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
 }
 
-/** Packs or unpacks bytes; S is CompressionStream or DecompressionStream. */
-const pipe = async (b, S) =>
-  new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+/** The largest shared folder in bytes. A tiny link could otherwise unpack to gigabytes and freeze the phone. */
+const MAX_SHARED = 5e6;
+
+/** Packs or unpacks bytes; S is CompressionStream or DecompressionStream. Fails when the result is too large. */
+async function pipe(b, S) {
+  const parts = [],
+    reader = new Blob([b]).stream().pipeThrough(new S('deflate-raw')).getReader();
+  for (let size = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_SHARED) {
+      reader.cancel().catch(() => {});
+      throw Error('too large');
+    }
+    parts.push(value);
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
 
 /** Packs a folder into a link. The words travel in the part after #, which browsers never send to a server. */
 async function shareFolder(f) {

@@ -3,7 +3,7 @@
 /** Address: #step/<course>/<number of the step>. */
 VIEW.step = (a) => {
   const [c, i] = a.split('/'),
-    s = ADVICE[c]?.[+i];
+    s = /^\d+$/.test(i) && ADVICE[c]?.[+i];
   if (!s) return VIEW.a1('practice');
   const id = c + '-' + i,
     ok = stepDone(c, +i),

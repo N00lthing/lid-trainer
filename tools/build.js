@@ -4,6 +4,7 @@
  *
  * It writes
  * - the version number into index.html and app.css, and the number of scripts into the loading message of index.html;
+ * - the content policy into index.html: which addresses the page may load from, and the hashes of its inline scripts;
  * - deutsch/index.html, a copy of index.html for people who installed the older trainer from that address. An installed
  *   app shows a browser bar when it leaves its own address, so the app has to open there too;
  * - the manifests for the light and the dark theme;
@@ -14,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+const LIVE = 'https://n00lthing.github.io/lid-trainer/';
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const write = (file, text) => fs.writeFileSync(path.join(ROOT, file), text);
 
@@ -54,11 +56,38 @@ function version() {
   return Number(read('sw.js').match(/^const VERSION = (\d+);/m)[1]);
 }
 
-/** index.html with the current version number and number of scripts. */
+/**
+ * Content-Security-Policy: only files of the app itself run or load, and nothing is sent anywhere else.
+ * LIVE is named besides 'self' because the older preview address (tools/preview) shows this page from another host.
+ * blob: in connect-src is needed by the Android shell, which reads files made by the page.
+ */
+function contentPolicy(html) {
+  const own = `'self' ${LIVE}`;
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    ([, code]) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`,
+  );
+  return [
+    "default-src 'none'",
+    `script-src ${own} ${inline.join(' ')}`,
+    `style-src ${own} 'unsafe-inline'`,
+    `img-src ${own} data: blob:`,
+    `font-src ${own}`,
+    `connect-src ${own} blob:`,
+    `manifest-src ${own}`,
+    "worker-src 'self'",
+    `base-uri ${own}`,
+    "form-action 'none'",
+  ].join('; ');
+}
+
+/** index.html with the current version number, number of scripts and content policy. */
 function mainPage() {
-  const html = read('index.html');
-  const scripts = html.match(/<script src=/g).length;
-  return html.replace(/\?v=\d+/g, '?v=' + version()).replace(/SCRIPT_COUNT = \d+/, 'SCRIPT_COUNT = ' + scripts);
+  const source = read('index.html');
+  const scripts = source.match(/<script src=/g).length;
+  const html = source.replace(/\?v=\d+/g, '?v=' + version()).replace(/SCRIPT_COUNT = \d+/, 'SCRIPT_COUNT = ' + scripts);
+  const policy = /(<meta http-equiv="Content-Security-Policy" content=")[^"]*/;
+  if (!policy.test(html)) throw Error('index.html has lost its content policy');
+  return html.replace(policy, (_, start) => start + contentPolicy(html));
 }
 
 /** The same page for the address deutsch/: all paths still lead to the site root, only the manifest is its own. */

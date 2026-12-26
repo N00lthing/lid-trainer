@@ -58,6 +58,15 @@ All sizes are in rem. From 900 px the root size grows with the window and with t
 - A version is used only when it is complete.
 - Clips are saved after the app has opened, and not while the phone saves data.
 
+## Security
+
+There is no server, no account and no key: progress stays in the browser of the learner. What can go wrong is foreign text that becomes part of the page, so:
+
+- Everything typed, imported, restored or opened from a link goes through `esc()` before it is drawn. `cleanCopy()` checks restored copies, `WV.add` checks shared folders. `tests/security.test.js` tries to break in through each of these ways.
+- The content policy in `index.html` allows only files of the app. `npm run build` writes it, including the hashes of the inline scripts. A new outside address, such as a video or an API, has to be added to `contentPolicy()` in `tools/build.js`.
+- No inline event handlers (`onclick="…"`) in HTML strings: the policy blocks them. Use `data-act`.
+- Signing keys and the personal Android build never belong in this repository; `.gitignore` refuses them.
+
 ## Addresses that must not change
 
 People have the app installed from several addresses, and nobody should have to install it again.

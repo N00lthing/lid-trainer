@@ -2,6 +2,13 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
+## 33 (unreleased)
+
+- Content policy: the page runs and loads only files of the app and sends nothing elsewhere.
+- Restored copies of the progress are checked completely, and a shared link can no longer unpack to a huge size.
+- Damaged addresses open the home screen instead of an empty page.
+- Security tests.
+
 ## 32 (2026-12-26)
 
 - New logo in the colours of the app instead of black, red and gold.

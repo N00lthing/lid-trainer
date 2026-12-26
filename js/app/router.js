@@ -56,7 +56,9 @@ function go(v, a = '') {
 /** Reads the address and shows its screen. Leaving a session ends it. */
 function route() {
   if (D.open) D.close();
-  const [v, ...r] = location.hash.slice(1).split('/');
+  let [v, ...r] = location.hash.slice(1).split('/');
+  // names like "constructor" exist in every object and would pass for a screen or a course
+  if ([v, ...r].some((x) => x in Object.prototype)) [v, r] = ['home', []];
   if (v === 'home' && view === 'home' && !run && $('map')) {
     arg = r.join('/');
     zoomMap(arg);

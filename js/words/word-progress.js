@@ -71,6 +71,10 @@ function cleanCopy(o) {
     if (typeof b[k] === 'number') r[k] = num(r[k]);
     else if (typeof b[k] === 'object' && !Array.isArray(b[k])) r[k] = { ...obj(r[k]) };
   for (const k in r.days) r.days[k] = num(r.days[k]);
+  for (const k in r.q) {
+    const x = obj(r.q[k]);
+    r.q[k] = { s: num(x.s), l: x.l ? 1 : 0, ...(x.x ? { x: 1 } : {}), ...(x.d ? { d: num(x.d) } : {}) };
+  }
   for (const k in r.ex) {
     const x = obj(r.ex[k]);
     r.ex[k] = { g: num(x.g), n: num(x.n), t: num(x.t) };

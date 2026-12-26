@@ -3,3 +3,13 @@ node_modules/
 .idea/
 .vscode/
 *.log
+
+# never publish: keys, passwords and the personal Android build
+.env*
+*.apk
+*.jks
+*.key
+*.keystore
+*.p12
+*.pass
+*.pem
