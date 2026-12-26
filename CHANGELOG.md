@@ -2,7 +2,7 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
-## 33 (unreleased)
+## 33 (2026-12-26)
 
 - Content policy: the page runs and loads only files of the app and sends nothing elsewhere.
 - Restored copies of the progress are checked completely, and a shared link can no longer unpack to a huge size.
