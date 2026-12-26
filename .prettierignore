@@ -1,0 +1,11 @@
+# Lesson data: one task or word per line, easier to review that way
+data/
+
+# Generated or read by tools that depend on the exact markup
+index.html
+deutsch/index.html
+tools/preview/index.html
+trainer/index.html
+
+assets/
+package-lock.json

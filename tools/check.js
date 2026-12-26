@@ -1,37 +1,300 @@
-// node tools/check.js : every interface text is translated, the lessons have EN and DE, the offline list matches the files.
-const fs=require('fs'),path=require('path'),vm=require('vm');process.chdir(path.join(__dirname,'..'));
-const html=fs.readFileSync('index.html','utf8'),files=[...html.matchAll(/<script src="([^"?]+)/g)].map(m=>m[1]);let bad=0;const say=m=>{bad++;console.log('✗ '+m)};
-const box={window:null,console};box.window=box;vm.createContext(box);for(const f of files.filter(f=>f.startsWith('data/')||/texts|content/.test(f)))vm.runInContext(fs.readFileSync(f,'utf8'),box,f);
-const UI=vm.runInContext('UI',box),cy=/[а-яіїєґ]/i,skip=new Set(['Українська',' днів',' поспіль','Лише ']);
-for(const f of files.filter(f=>f.startsWith('js/')&&!f.includes('texts'))){const s=fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'').replace(/^const UNITS=.*$/m,'').replace(/([;\]}, ])\/\/ .*$/gm,'$1');
- for(const m of s.matchAll(/'([^'\n]*)'/g))if(cy.test(m[1])&&!/[<$]/.test(m[1])&&!UI[m[1]]&&!skip.has(m[1]))say(f+': no translation for "'+m[1]+'"')}
-for(const k in UI)if(UI[k].some(x=>!x||cy.test(x)))say('bad translation: '+k);
-{const line=l=>{if(l.length!==3||!cy.test(l[0])||l.slice(1).some(x=>!x||cy.test(x))||new Set(l.map(x=>x.includes('{0}'))).size>1)say('home screen, line: '+l[0])};for(const a of Object.values(vm.runInContext('GREET',box)))for(const g of a)if(g[1])line(g[1]);for(const a of Object.values(vm.runInContext('LINES',box)))a.forEach(line)}
-// all scripts share one scope in the browser: the same name twice stops the whole app
-try{new vm.Script(files.filter(f=>f.startsWith('js/')).map(f=>fs.readFileSync(f,'utf8')).join('\n;'))}catch(e){say('scripts together: '+e.message)}
-const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
-for(const l of ['en','de'])for(const c of ['b1','b2']){let n=0,ex;for(const q of box.LEVELS[c].q)for(const x of [l==='de'?'':q[2],q[4],q[5],q[8],...(q[7]||[])])if(x&&!Array.isArray(x)&&cy.test(x)&&!box.TR[l][hash(x)]){n++;ex=x}if(n)say(`${l} ${c}: ${n} lesson texts without translation, for example: ${ex}`)}
-for(const c in box.TH)for(const x of box.TH[c])JSON.stringify(x,(k,v)=>{if(typeof v==='string'&&cy.test(v)&&k!=='0'&&k!=='1'&&!UI[v])say('theory '+c+'/'+x.id+': '+v);return v});
-const prep=v=>{if(!Array.isArray(v)){if(v&&typeof v==='object')for(const k in v)prep(v[k]);else if(typeof v==='string'&&cy.test(v))say('exam preparation, text without translation: '+v);return}
- if(v[0]==='ex'){for(const e of v[1])if(e.length!==3||cy.test(e[0])||!cy.test(e[1])||!e[2]||cy.test(e[2]))say('exam preparation, phrase: '+e[0]);return}
- if(typeof v[0]==='string'&&cy.test(v[0])){if(v.length!==3||v.slice(1).some(x=>!x||cy.test(x)))say('exam preparation: '+v[0]);return}v.forEach(x=>prep(x))};prep(box.PREP);prep(box.TOOLS);
-for(const q of box.LEVELS.a1.q){prep(q[2]);prep(q[4]);prep(q[5]);prep(['ex',q[6]]);q[7].forEach(prep);if(q[3].length!==4||new Set(q[3]).size!==4||q[7].length!==3||q[7].some(x=>!x)||q[1].split('___').length>2||!q[9]&&!q[1].includes('___'))say('a1, incomplete task: '+q[1])}
-for(const l of ['b1','b2'])for(const q of box.LEVELS[l].q)if(q[9]){prep(q[2]);prep(q[4]);prep(q[5]);prep(['ex',q[6]]);q[7].forEach(x=>prep(x));if(q[3].length!==4||new Set(q[3]).size!==4||q[7].length!==3||q[7].some(x=>!x))say(l+', incomplete task: '+q[1])}
-for(const l in box.LEVELS){const seen=new Set();for(const q of box.LEVELS[l].q){if(seen.has(q[1]))say(l+', task twice: '+q[1]);seen.add(q[1])}}
-for(const k in box.VOCAB.a1.topics){const x=box.VOCAB.a1.topics[k];for(const s of [x.n,...x.th,...(x.verbs||x.nouns).flatMap(l=>l.split('|'))])if(cy.test(s)&&!['en','de'].every(l=>box.TR[l][hash(s)]))say('a1 words, no translation: '+s)}
-for(const k in box.LEVELS)for(const x of Object.keys(box.LEVELS[k].topics)){const l=box.logicOf(x);if(!l)say('no language comparison for topic '+x)}for(const x in box.LOGIC){const l=box.LOGIC[x];prep(l.t);prep(['ex',l.ex]);if(!['same','part','diff'].includes(l.v))say('comparison '+x+': unknown kind')}
-if(box.LID.s.some(q=>q.length<8||q.slice(5).some(x=>!x))||box.LID.o.some(o=>!o.qu||!o.qe||!o.e||!o.ee||!o.ed))say('LiD: missing translation');
-{const lv={};for(const l in box.WORD_META)for(const x of box.WORD_META[l].split(';')){const [w,p]=x.split('=');if(lv[w])say('level given twice: '+w);lv[w]=l;for(const n of (p||'').split(' '))if(n&&!box.PICS[n])say('no picture '+n+' for '+w)}
- const seen=new Set();for(const l of box.WORDS.trim().split('\n')){const p=l.split('|');if(l[0]==='#'){if(p.length!==5||p.some(x=>!x))say('words, set: '+l);continue}const w=p[0].replace('·',''),n=p.length;
-  if(![8,9,12].includes(n)||p.some((x,i)=>!x&&!(n===9&&i===1)))say('words, incomplete line: '+l);if(seen.has(w))say('word twice: '+w);seen.add(w);if(!lv[w])say('word without a level: '+w);
-  if(!cy.test(p[n-7])||!cy.test(p[n-3])||[n-6,n-5,n-4,n-2].some(i=>cy.test(p[i])))say('words, languages mixed up: '+l);for(const x of p[n-1].split(' '))if(!box.PICS[x])say('no picture '+x+' for '+w)}}
-for(const w in box.MEME_LINES)if(!Object.values(box.WORD_META).some(l=>l.split(';').some(x=>x.split('=')[0]===w))||box.MEME_LINES[w].length!==3)say('memes, not in the dictionary: '+w);
-for(const k in box.MEMES)for(const [w,...m] of box.MEMES[k].w){const x=box.MEME_WORDS[w];if(m.length!==3||m.some(y=>!y)||cy.test(m[0])||!cy.test(m[1])||cy.test(m[2]))say('memes, phrase: '+w);if(x&&(x.tr.length!==3||!cy.test(x.tr[0])||x.tr.slice(1).some(y=>!y||cy.test(y))||!x.ex||x.et.length!==2||!box.PICS[x.pic]))say('memes, incomplete word: '+w)}
-const vs=new Set([...html.matchAll(/\?v=(\d+)/g)].map(m=>m[1])),cn=fs.readFileSync('sw.js','utf8').match(/trainer-v(\d+)/)[1];if(vs.size!==1||!vs.has(cn))say('index.html must load its files with ?v='+cn+', the number in sw.js');
-if(require('./pages.js')()!==fs.readFileSync('deutsch/index.html','utf8'))say('deutsch/index.html is older than index.html: node tools/pages.js');
-if(fs.readFileSync('sw.js','utf8').match(/const H="([^"]*)"/)[1]!==require('./pages.js').prints()||fs.readFileSync('sw.js','utf8').match(/const K=(\{.*?\});/)[1]!==require('./pages.js').clips()||!fs.readFileSync('app.css','utf8').startsWith('/* v'+cn+' */'))say('files changed after the last node tools/pages.js: phones would refuse the update');
-const list=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const F=(\[.*?\]);/s)[1]),all=[];const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.posix.join(d,e.name);if(e.isDirectory()){if(!['tools','.git','.github','trainer'].includes(e.name))walk(p)}else all.push(p)}};walk('.');
-for(const m of fs.readFileSync('data/clips.js','utf8').matchAll(/^"[^"]+":\["([^"]+)"/gm))if(!all.includes('clips/'+m[1]+'.webp'))say('missing clip: '+m[1]);
-// clips have their own list, K
-for(const f of all)if(!list.includes(f)&&!f.startsWith('clips/')&&!['.git','.nojekyll','index.html','deutsch/index.html','deutsch/sw.js','sw.js','README.md','fonts/OFL.txt'].includes(f))say('not in the offline list: '+f);for(const f of list)if(!['./','deutsch/'].includes(f)&&!all.includes(f))say('offline list names a missing file: '+f);
-console.log(bad?bad+' problems':'All good: '+Object.keys(UI).length+' interface texts, '+files.length+' scripts');process.exitCode=bad?1:0;
+/**
+ * Content and release checks: `npm run check`. Prints every problem and ends with an error code when there is one.
+ *
+ * Covered: interface translations, lessons and theory in all three languages, complete tasks, the dictionary with its
+ * pictures and clips, unique names in the shared script scope, and generated files that are up to date.
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const build = require('./build.js');
+
+process.chdir(path.join(__dirname, '..'));
+
+const CYRILLIC = /[а-яіїєґ]/i;
+const read = (file) => fs.readFileSync(file, 'utf8');
+const isTranslated = (texts) => texts.every((text) => text && !CYRILLIC.test(text));
+
+let problems = 0;
+function report(message) {
+  problems++;
+  console.log('✗ ' + message);
+}
+
+/* ---------- load the data the way the browser does ---------- */
+
+const scripts = [...read('index.html').matchAll(/<script src="([^"?]+)/g)].map((match) => match[1]);
+const appScripts = scripts.filter((file) => file.startsWith('js/'));
+
+const data = { console };
+data.window = data;
+vm.createContext(data);
+for (const file of scripts.filter((file) => /^(data|js\/i18n|js\/content)\//.test(file)))
+  vm.runInContext(read(file), data, file);
+
+/** Top-level constants of the app are not properties of window, so they are read by name. */
+const constant = (name) => vm.runInContext(name, data);
+const UI = constant('UI');
+
+/** The hash used as translation key, see hash() in js/core/utils.js. */
+function hash(text) {
+  let h = 5381;
+  for (const char of text) h = ((h * 33) ^ char.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+}
+
+/** Walks through lesson data and reports Ukrainian texts that have no English and German version beside them. */
+function checkTexts(value, where) {
+  if (typeof value === 'string') {
+    if (CYRILLIC.test(value)) report(`${where}, text without translation: ${value}`);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  if (!Array.isArray(value)) {
+    for (const key in value) checkTexts(value[key], where);
+    return;
+  }
+  if (value[0] === 'ex') {
+    // examples: [German, Ukrainian, English]
+    for (const example of value[1])
+      if (
+        example.length !== 3 ||
+        CYRILLIC.test(example[0]) ||
+        !CYRILLIC.test(example[1]) ||
+        !isTranslated([example[2]])
+      )
+        report(`${where}, phrase: ${example[0]}`);
+    return;
+  }
+  if (typeof value[0] === 'string' && CYRILLIC.test(value[0])) {
+    if (value.length !== 3 || !isTranslated(value.slice(1))) report(`${where}: ${value[0]}`);
+    return;
+  }
+  value.forEach((item) => checkTexts(item, where));
+}
+
+/* ---------- interface ---------- */
+
+function checkInterfaceTexts() {
+  // texts that are put together in the code or are the same in every language
+  const exceptions = new Set(['Українська', ' днів', ' поспіль', 'Лише ']);
+  for (const file of appScripts.filter((file) => !file.startsWith('js/i18n/'))) {
+    const code = read(file)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/([;\]}, ])\/\/ .*$/gm, '$1')
+      .replace(/^const UNITS = \{[\s\S]*?^\};/m, '');
+    for (const [, single, double] of code.matchAll(/'([^'\n]*)'|"([^"\n]*)"/g)) {
+      const text = single ?? double;
+      // HTML and template pieces are not texts; [ua, en, de] lines are checked in checkHomeScreen()
+      if (!CYRILLIC.test(text) || /[<$]/.test(text) || UI[text] || exceptions.has(text)) continue;
+      if (file === 'js/content/greetings.js') continue;
+      // Prettier uses double quotes only around an apostrophe, any other pair belongs to HTML
+      if (double && !double.includes("'")) continue;
+      report(`${file}: no translation for "${text}"`);
+    }
+  }
+  for (const text in UI) if (!isTranslated(UI[text])) report('bad translation: ' + text);
+}
+
+function checkHomeScreen() {
+  const checkLine = (line) => {
+    const placeholders = new Set(line.map((text) => text.includes('{0}')));
+    if (line.length !== 3 || !CYRILLIC.test(line[0]) || !isTranslated(line.slice(1)) || placeholders.size > 1)
+      report('home screen, line: ' + line[0]);
+  };
+  for (const greetings of Object.values(constant('GREET'))) for (const [, line] of greetings) if (line) checkLine(line);
+  for (const lines of Object.values(constant('LINES'))) lines.forEach(checkLine);
+}
+
+/** All scripts share one scope in the browser: the same name twice stops the whole app. */
+function checkSharedScope() {
+  try {
+    new vm.Script(appScripts.map(read).join('\n;'));
+  } catch (error) {
+    report('scripts together: ' + error.message);
+  }
+}
+
+/* ---------- lessons ---------- */
+
+/** Task format: see the head of data/tasks/data-b1.js. */
+function checkTasks() {
+  const isComplete = ([, , , options, , , , reasons]) =>
+    options.length === 4 && new Set(options).size === 4 && reasons.length === 3 && reasons.every(Boolean);
+
+  for (const level in data.LEVELS) {
+    const seen = new Set();
+    for (const task of data.LEVELS[level].q) {
+      const [, question, translation, , why, rule, examples, reasons, , isNew] = task;
+      if (seen.has(question)) report(`${level}, task twice: ${question}`);
+      seen.add(question);
+
+      // the first tasks of B1 and B2 keep their translations in data/i18n.js, all others carry them in the task
+      if (level === 'a1' || isNew) {
+        checkTexts([translation], level);
+        checkTexts([why], level);
+        checkTexts([rule], level);
+        checkTexts(['ex', examples], level);
+        reasons.forEach((reason) => checkTexts([reason], level));
+        if (!isComplete(task)) report(`${level}, incomplete task: ${question}`);
+      }
+      if (level === 'a1' && (question.split('___').length > 2 || (!isNew && !question.includes('___'))))
+        report(`${level}, a task needs exactly one gap: ${question}`);
+    }
+  }
+
+  for (const language of ['en', 'de'])
+    for (const level of ['b1', 'b2']) {
+      const missing = data.LEVELS[level].q.flatMap(([, , translation, , why, rule, , reasons, formula]) =>
+        [language === 'de' ? '' : translation, why, rule, formula, ...(reasons || [])].filter(
+          (text) => typeof text === 'string' && CYRILLIC.test(text) && !data.TR[language][hash(text)],
+        ),
+      );
+      if (missing.length)
+        report(`${language} ${level}: ${missing.length} lesson texts without translation, for example: ${missing[0]}`);
+    }
+}
+
+function checkTheory() {
+  for (const course in data.TH)
+    for (const chapter of data.TH[course])
+      JSON.stringify(chapter, (key, value) => {
+        // positions 0 and 1 are the Ukrainian text or a translation of an example
+        if (typeof value === 'string' && CYRILLIC.test(value) && key !== '0' && key !== '1' && !UI[value])
+          report(`theory ${course}/${chapter.id}: ${value}`);
+        return value;
+      });
+}
+
+/** Every topic is compared with the learner's own language. */
+function checkComparisons() {
+  for (const level in data.LEVELS)
+    for (const topic of Object.keys(data.LEVELS[level].topics))
+      if (!data.logicOf(topic)) report('no language comparison for topic ' + topic);
+  for (const topic in data.LOGIC) {
+    const { v: kind, t: text, ex: examples } = data.LOGIC[topic];
+    checkTexts(text, 'comparison ' + topic);
+    checkTexts(['ex', examples], 'comparison ' + topic);
+    if (!['same', 'part', 'diff'].includes(kind)) report(`comparison ${topic}: unknown kind`);
+  }
+}
+
+function checkLebenInDeutschland() {
+  const shortOk = data.LID.s.every((question) => question.length >= 8 && question.slice(5).every(Boolean));
+  const officialOk = data.LID.o.every(
+    (question) => question.qu && question.qe && question.e && question.ee && question.ed,
+  );
+  if (!shortOk || !officialOk) report('LiD: missing translation');
+}
+
+/* ---------- words ---------- */
+
+function checkVocabulary() {
+  const topics = data.VOCAB.a1.topics;
+  for (const id in topics) {
+    const { n: name, th: theory, verbs, nouns } = topics[id];
+    for (const text of [name, ...theory, ...(verbs || nouns).flatMap((line) => line.split('|'))])
+      if (CYRILLIC.test(text) && !['en', 'de'].every((language) => data.TR[language][hash(text)]))
+        report('a1 words, no translation: ' + text);
+  }
+}
+
+/** Line formats: see the head of data/words/words.js. */
+function checkDictionary() {
+  const levels = {};
+  for (const level in data.WORD_META)
+    for (const entry of data.WORD_META[level].split(';')) {
+      const [word, pictures] = entry.split('=');
+      if (levels[word]) report('level given twice: ' + word);
+      levels[word] = level;
+      for (const name of (pictures || '').split(' '))
+        if (name && !data.PICS[name]) report(`no picture ${name} for ${word}`);
+    }
+
+  const seen = new Set();
+  for (const line of data.WORDS.trim().split('\n')) {
+    const parts = line.split('|');
+    const count = parts.length;
+    if (line[0] === '#') {
+      if (count !== 5 || parts.some((part) => !part)) report('words, set: ' + line);
+      continue;
+    }
+    const word = parts[0].replace('·', '');
+    // the plural of a noun (9 parts) may be missing
+    if (![8, 9, 12].includes(count) || parts.some((part, i) => !part && !(count === 9 && i === 1)))
+      report('words, incomplete line: ' + line);
+    if (seen.has(word)) report('word twice: ' + word);
+    seen.add(word);
+    if (!levels[word]) report('word without a level: ' + word);
+
+    // counted from the end: 7 UA, 6 EN, 5 German meaning, 4 example, 3 UA, 2 EN, 1 pictures
+    const ukrainian = [count - 7, count - 3];
+    const other = [count - 6, count - 5, count - 4, count - 2];
+    if (ukrainian.some((i) => !CYRILLIC.test(parts[i])) || other.some((i) => CYRILLIC.test(parts[i])))
+      report('words, languages mixed up: ' + line);
+    for (const name of parts[count - 1].split(' ')) if (!data.PICS[name]) report(`no picture ${name} for ${word}`);
+  }
+}
+
+function checkMemes() {
+  const known = new Set(
+    Object.values(data.WORD_META).flatMap((list) => list.split(';').map((entry) => entry.split('=')[0])),
+  );
+  for (const word in data.MEME_LINES)
+    if (!known.has(word) || data.MEME_LINES[word].length !== 3) report('memes, not in the dictionary: ' + word);
+
+  for (const pack in data.MEMES)
+    for (const [word, ...phrase] of data.MEMES[pack].w) {
+      const [german, ukrainian, english] = phrase;
+      if (phrase.length !== 3 || !isTranslated([german, english]) || !CYRILLIC.test(ukrainian))
+        report('memes, phrase: ' + word);
+      const own = data.MEME_WORDS[word];
+      if (!own) continue;
+      const complete =
+        own.tr.length === 3 &&
+        CYRILLIC.test(own.tr[0]) &&
+        isTranslated(own.tr.slice(1)) &&
+        own.ex &&
+        own.et.length === 2;
+      if (!complete || !data.PICS[own.pic]) report('memes, incomplete word: ' + word);
+    }
+
+  for (const word in data.CLIPS)
+    if (!fs.existsSync(`assets/clips/${data.CLIPS[word][0]}.webp`)) report('missing clip: ' + data.CLIPS[word][0]);
+}
+
+/* ---------- release ---------- */
+
+function checkFiles() {
+  for (const file of scripts) if (!fs.existsSync(file)) report('index.html loads a missing file: ' + file);
+  const loaded = new Set(scripts);
+  const listScripts = (folder) =>
+    fs
+      .readdirSync(folder, { withFileTypes: true })
+      .flatMap((entry) => (entry.isDirectory() ? listScripts(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`]));
+  for (const file of [...listScripts('js'), ...listScripts('data')])
+    if (!loaded.has(file)) report('not loaded by index.html: ' + file);
+  for (const file of build.outdated()) report(`${file} is out of date, phones would refuse the update: npm run build`);
+}
+
+checkInterfaceTexts();
+checkHomeScreen();
+checkSharedScope();
+checkTasks();
+checkTheory();
+checkComparisons();
+checkTexts(data.PREP, 'exam preparation');
+checkTexts(data.TOOLS, 'useful services');
+checkLebenInDeutschland();
+checkVocabulary();
+checkDictionary();
+checkMemes();
+checkFiles();
+
+console.log(
+  problems
+    ? `${problems} problems`
+    : `All good: version ${build.version()}, ${Object.keys(UI).length} interface texts, ${scripts.length} scripts`,
+);
+process.exitCode = problems ? 1 : 0;

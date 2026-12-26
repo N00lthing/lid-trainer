@@ -1,0 +1,38 @@
+# Changelog
+
+Versions are the numbers in `sw.js`. Dates are the days of publication.
+
+## 31 (unreleased)
+
+- Project restructured: scripts split by feature, data and assets in folders of their own, documentation, browser tests, CI. Nothing changes for learners.
+- Updates reuse files that only moved to another folder.
+
+## 30 (2026-12-26)
+
+- Motion that answers the finger: switches, holding to delete, menu marker, search, start button, adding a word.
+
+## 27–29 (2026-12-24 to 2026-12-25)
+
+- Copies installed from the older preview address work offline too.
+- Slower and softer motion everywhere.
+- On phones, neighbouring pages slide side by side.
+
+## 26 (2026-12-24)
+
+- The app opens from its saved copy at once and updates in the background. Clips are available offline.
+
+## 14–25 (2026-12-24)
+
+- New calm design for the whole app, light and dark.
+- Word cards with clips, swiping that follows the finger, core words for each level.
+- Greetings by time of day, a guided tour for the first visit, one panel for all levels.
+- Pack of Ukrainian memes.
+
+## 1–13 (2026-12-23)
+
+- Integration App replaces the separate trainers: A1–A2, B1, Leben in Deutschland and B2 on one route.
+
+## Before
+
+- 2026-12-09: trainer for German B1 and B2.
+- 2026-12-08: trainer for Leben in Deutschland.

@@ -1,44 +1,420 @@
-// Works offline and opens at once on any connection: the saved copy always comes first, a new version is fetched in the background
-// and used from the next opening (see main.js). A version goes into use only when it is complete, so old and new files never mix.
-// Each release: raise the number in C, then run node tools/pages.js. It writes the number everywhere and the fingerprints in H.
-const C='trainer-v30',V=C.split('-v')[1];
-const F=["./","fonts/jost-latin.woff2","fonts/jost-latin-ext.woff2","fonts/jost-cyrillic.woff2","deutsch/","deutsch/manifest.webmanifest","deutsch/manifest-light.webmanifest","deutsch/manifest-dark.webmanifest","app.css","manifest.webmanifest","manifest-light.webmanifest","manifest-dark.webmanifest","js/texts.js","js/content.js","js/core.js","js/sound.js","js/views.js","js/words.js","js/session.js","js/craft.js","js/main.js","js/guide.js","data/i18n.js","data/data-b1.js","data/data-b2.js","data/data-a1.js","data/vocab.js","data/vocab-b1.js","data/vocab-b2.js","data/vocab-a1.js","data/words.js","data/word-meta.js","data/pics.js","data/clips.js","data/memes.js","data/lid.js","data/theory-verbs.js","data/theory-b1a.js","data/theory-b1b.js","data/theory-b2a.js","data/theory-b2b.js","data/theory-a1.js","data/theory-lid.js","data/logic.js","data/more.js","data/more-a1.js","data/more-b1.js","data/more-b2.js","data/tools.js","data/prep.js","data/extra-b1.js","icons/icon.svg","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","img/21.webp","img/55.webp","img/70.webp","img/130.webp","img/176.webp","img/181.webp","img/187.webp","img/209.webp","img/216.webp","img/226.webp","img/235.webp","img/BW-1.webp","img/BW-8.webp"];
-// first 16 characters of the SHA-256 of each file in F, same order
-const H="087c245fceccce98 7726a5cd6f3c0e87 312ef2b80cefd8d6 732ac61fdb7b964d 4d0577b12706b83a 6549642604c8af9c ba9e1cc1b385e9a5 bc837a767c568363 90a51ca2b47b75e6 ee6807704c6f165d ac261b5940be1121 6cfd0fe5a6df0904 4e50a05a5a356daa 1639f5f8de8c40a0 676d387cb3eb077c 6fd572327f8a3abf 0925fef291cb852d f8bcc9884e9cda6f a288e3e2aa86c32c 2a8864323ab9f84c 367ba8a9bfac864a df395b32c61eca7c 2f50dc433bd410ae eb1891b887d2ec0a db8002ea9c8ccb36 92d476e2f82d4e9a 54b41c03dc7d2d98 7cb08cfaf98d6227 7947b2752d2dec8b 6ce469b415632c73 4cf803af65c15b6d 4ac6c80bcedd5937 a07650507c744c79 489bd2b46921da41 77fb43b435c9749d 21c24427a2fed370 e06d0384f098ae45 6773dcfa255018a3 c5f5eba06b2763f0 d75ddeaac5c5c652 88e4eb172e629219 aaf7576df0302643 6966d41bb1d4ffab 3692a13c79d5874c ccf2846725d9768f 31f99fb768b8d1b2 59eae087e4bfb895 528d794a1f901cd7 c14f29b31a1179b4 a82454c0ece3bf4a e75469606c1e9f0f 8135ab2ed4c008e0 b35b4a7cdc9e746f ae48c93d95eb58e3 1c634295bbdeaf64 26301be44e1ae4a5 84bdfb203e16b02b 143814a458d74e78 37805b3bc3f83bf6 4416538a5f076106 cbf30b9324a3b478 1f648ec213c271a1 26301be44e1ae4a5 8cb6ea62e20eff04 02ca5ca626a9e564 964fbbd1d9b15053 3f443f96bc7e9d09 61e14a6d341ea0a2".split(' ');
-// the clips of the word cards, file and fingerprint: they come after the app itself and stay over releases, in a cache of their own
-const K={"clips/ehrlich.webp":"1b3247ef5b705fb9","clips/essen.webp":"0f2aadcc178a3edd","clips/fangen.webp":"6e5b18a7b68b6756","clips/langsam.webp":"d256fff9a18733e2","clips/rennen.webp":"565b3066afad888d","clips/tanzen.webp":"b46d172a6630b402","clips/u-allgone-2.webp":"3a445b95884f8991","clips/u-arest-1.webp":"34a2b57a3fe740e7","clips/u-atb-0.webp":"bb3647303a907e10","clips/u-azarov-3.webp":"02639f1cac95c4c4","clips/u-bags-1.webp":"210e8f3028a61ebe","clips/u-bayraktar-3.webp":"515e3897c1379fbf","clips/u-bees-0.webp":"07a71e5b5195e415","clips/u-bidon-4.webp":"7cdd5030c32680a5","clips/u-bike-4.webp":"f06ba9fa074bf122","clips/u-borsch-1.webp":"cc4a423a460ee2f4","clips/u-bread-1.webp":"3e6198923bc242db","clips/u-budanov-3.webp":"924cc889233d643e","clips/u-carpet-0.webp":"8b77b4a1fe173c8f","clips/u-chorno-2.webp":"1db09a3bedb088ae","clips/u-cossacks-2.webp":"40fdbb0647cb91e4","clips/u-debate-3.webp":"7d4df2ae2785ff90","clips/u-diia-0.webp":"8d23ba991fbbe0ff","clips/u-egg-1.webp":"41942d666dd4f013","clips/u-ghost-0.webp":"9b6ecd4a5256871b","clips/u-gloves-0.webp":"faae4c2f32cc341e","clips/u-helmet-0.webp":"d7c0f31bbac38100","clips/u-here-2.webp":"1c8156338e966d71","clips/u-jars-0.webp":"f8432789303018b2","clips/u-jars-1.webp":"0effc66eaf6d31e6","clips/u-javelin-0.webp":"2fc6104dccdb4a05","clips/u-johnson-0.webp":"bf8469ec33c05f16","clips/u-kalyna-0.webp":"c8a9d7d41691d25d","clips/u-kapitoshka-1.webp":"3e7582f923b2fc43","clips/u-karaoke-1.webp":"94a44ccf01220ceb","clips/u-kernes-0.webp":"4e4cfa2fbf6b409c","clips/u-kim-2.webp":"9ad44004350b01bd","clips/u-klitschko-0.webp":"f5391836da5b1242","clips/u-kolo-0.webp":"f36c334ec99b5c23","clips/u-kotyh-0.webp":"82170d8f5c8af8cb","clips/u-kravchuk-0.webp":"5429c0040c0f5bde","clips/u-leopard-2.webp":"e3d9189a2a497652","clips/u-light-1.webp":"6c88b86329cfa2b4","clips/u-livsey-1.webp":"b463a30ab6478cc6","clips/u-loma-2.webp":"3fa74fedb92050c4","clips/u-luka-4.webp":"58073df109b68cf4","clips/u-lyashko-3.webp":"7e2506e4b4b958c3","clips/u-marsh-0.webp":"da225b0c0f120d05","clips/u-mavka-0.webp":"b04304d93cf0f139","clips/u-nafo2-3.webp":"7a569fd3a71dc842","clips/u-np-3.webp":"5859ac1d7b67a8ad","clips/u-orel-3.webp":"70b723f91e90fa9c","clips/u-ostrich-1.webp":"7bbda2a08f123e5c","clips/u-palyan-4.webp":"7809c51e9a824bd1","clips/u-patron-4.webp":"df58685ea587ffc2","clips/u-petryk-0.webp":"54364fac53f47fd1","clips/u-photos-2.webp":"48417c79e0b82952","clips/u-poplav-0.webp":"7dfbe81a69a5b766","clips/u-pronya-0.webp":"331201b5340686b9","clips/u-raccoon-4.webp":"77c497696fbfde2c","clips/u-ride-0.webp":"972cece486009f72","clips/u-ruslana-2.webp":"0dc15d56942174a4","clips/u-salt-2.webp":"84f345f3dde5651b","clips/u-sheva-2.webp":"693cdbdef41e306b","clips/u-ship-1.webp":"6c7e387012ae88d5","clips/u-shum-1.webp":"e01f6faf48cb3222","clips/u-shuster-0.webp":"906ba52f43afd878","clips/u-slug-0.webp":"7a5fdd53e7f9b678","clips/u-space-1.webp":"79184ca72bd3bab4","clips/u-stefania2-2.webp":"a92110e8837fdbe9","clips/u-suit-3.webp":"02e2e3e1e3d05c5e","clips/u-tractor-2.webp":"ea7c55ead26c20db","clips/u-ustup-4.webp":"84dc13fff308b915","clips/u-usyk-1.webp":"33333731404d0b1f","clips/u-uz-1.webp":"b8859f7a9715ce7b","clips/u-vader-2.webp":"4924cc4427ee467e","clips/u-verka-2.webp":"133f908febc7cda6","clips/u-yolka-2.webp":"865ac091711c59e7","clips/u-zhdun-4.webp":"65ca9ed0f691cd1e","clips/u-zhyvchyk-1.webp":"19881322c94911f0","clips/ueberrascht.webp":"1382e6f20241e5af"};
-// where the files are: here, or on the live site when the service worker of the older preview address (tools/preview/sw.js) runs this file
-const B=self.LIVE||self.registration.scope,at=f=>new URL(f,B).href;
-const saved=(c,f)=>c.match(at(f),{ignoreSearch:true});
-const print=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
-const right=async(b,i)=>{if(await print(b)===H[i])return true;
- // the personal Android app changes the page and the styles on their way, so these are known by their version number
- return /^$|^deutsch$|^app\.css$/.test(F[i].replace(/^\.?\/|\/$/g,''))&&new TextDecoder().decode(b).includes(F[i]==='app.css'?'/* v'+V+' */':'app.css?v='+V+'"')};
-// a whole file, or an error once nothing has arrived for 15 seconds: in roaming a download can stop halfway without ever failing
-async function load(url,opt){const a=new AbortController();let t;const wait=()=>{clearTimeout(t);t=setTimeout(()=>a.abort(),15000)};wait();
- try{const r=await fetch(url,{...opt,signal:a.signal}),parts=[];if(r.body)for(const d=r.body.getReader();;){const x=await d.read();if(x.done)break;parts.push(x.value);wait()}
-  return new Response(r.status===204||r.status===304?null:new Blob(parts),{status:r.status,statusText:r.statusText,headers:r.headers})}finally{clearTimeout(t)}}
-// Files that did not change are taken from the version before, files already fetched stay when the connection breaks, so the next try goes on from there
-async function fill(){const c=await caches.open(C),old=[];for(const k of await caches.keys())if(k!==C&&k.startsWith('trainer-'))old.push(await caches.open(k));
- const one=async i=>{const f=F[i],have=await saved(c,f);if(have&&await right(await have.arrayBuffer(),i))return;
-  for(const o of old)for(const r of await o.matchAll(at(f),{ignoreSearch:true}))if(await right(await r.clone().arrayBuffer(),i))return c.put(at(f),r);
-  for(let n=0;;n++)try{const r=await load(at(/\.(js|css)$/.test(f)?f+'?v='+V:f),{cache:n?'reload':'default'});if(!r.ok||!await right(await r.clone().arrayBuffer(),i))throw Error('not this version: '+f);return await c.put(at(f),r)}
-   catch(e){if(n>3)throw e;await new Promise(k=>setTimeout(k,n*1500))}};
- let n=0,bad;await Promise.all([1,2,3,4].map(async()=>{while(n<F.length){const i=n++;try{await one(i)}catch(e){bad=e}}}));if(bad)throw bad}
-// one after another; when the connection breaks, the next opening of the app goes on from there
-async function clips(){const c=await caches.open('clips'),all=JSON.stringify(K),mark=await c.match(at('clips/done'));if(mark&&await mark.text()===all)return;
- for(const k of await c.keys())if(!K[k.url.slice(B.length)])await c.delete(k);
- for(const f in K){const have=await c.match(at(f));if(have&&await print(await have.arrayBuffer())===K[f])continue;
-  const r=await load(at(f),{cache:have?'reload':'default'});if(!r.ok||await print(await r.clone().arrayBuffer())!==K[f])throw Error('clip: '+f);await c.put(at(f),r)}
- await c.put(at('clips/done'),new Response(all))}
-let busy;self.addEventListener('message',e=>{if(e.data==='clips')e.waitUntil(busy||(busy=clips().catch(()=>{}).then(()=>busy=null)))});
-self.addEventListener('install',e=>e.waitUntil(fill().then(()=>self.skipWaiting())));
-// 'lid-' is the offline copy of the older trainer that lived at this address: remove it and reload the pages that still show it
-self.addEventListener('activate',e=>e.waitUntil((async()=>{const k=await caches.keys(),old=k.some(x=>x.startsWith('lid-'));
- await Promise.all(k.filter(x=>/^(trainer|lid)-/.test(x)&&x!==C).map(x=>caches.delete(x)));await self.clients.claim();
- if(old)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{})})()));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(B))return;
- const u=new URL(e.request.url),path=u.href.slice(B.length).replace(/[?#].*/,''),nav=e.request.mode==='navigate',page={'':'./','deutsch/':'deutsch/'}[path.replace(/index\.html$/,'')],key=page||path,v=u.searchParams.get('v'),mine=page||!v||v===V;
- e.respondWith((async()=>{const c=await caches.open(path.startsWith('clips/')?'clips':C),hit=await saved(c,key);if(hit&&mine)return hit;
-  try{const r=await load(e.request.url,{cache:'no-cache'});if(r.ok&&mine&&!page)e.waitUntil(c.put(at(key),r.clone()).catch(()=>{}));return r}
-  catch(x){return hit||(nav&&!page?Response.redirect(B):Response.error())}})())});
+/**
+ * Service worker: the app opens at once from its saved copy and works without a connection.
+ *
+ * - The saved copy always comes first. A new version is downloaded in the background and used from the next opening
+ *   (see js/app/boot.js).
+ * - A version goes into use only when every file has arrived and its fingerprint is right, so old and new never mix.
+ * - Files that did not change, or only moved to another folder, are taken from the version before.
+ *
+ * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
+ */
+const VERSION = 31;
+const CACHE = 'trainer-v' + VERSION;
+const CLIP_CACHE = 'clips';
+
+/* generated:start (tools/build.js) */
+// prettier-ignore
+const PRECACHE = {
+  "./": "37c277c510128338",
+  "deutsch/": "167c420ae0bf4287",
+  "app.css": "9e0fdc56994bd4e8",
+  "manifest.webmanifest": "adda37fd17445385",
+  "manifest-light.webmanifest": "93970ccddc67eb5d",
+  "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
+  "deutsch/manifest.webmanifest": "3eca889cda5bdee7",
+  "deutsch/manifest-light.webmanifest": "35585c8dc905e173",
+  "deutsch/manifest-dark.webmanifest": "913767d9d723a16b",
+  "js/app/actions.js": "e44631ba56462250",
+  "js/app/boot.js": "708ae00b8bae46fd",
+  "js/app/events.js": "1bcb8a1a714920ac",
+  "js/app/guide.js": "35e9451bf55060a4",
+  "js/app/motion.js": "0a7d8a5a8217e3ff",
+  "js/app/router.js": "510022fd15e30d2f",
+  "js/app/shell.js": "ae5c23943c741606",
+  "js/app/transitions.js": "3c18144685f62cd7",
+  "js/content/achievements.js": "2718eb80b0ce32ce",
+  "js/content/advice.js": "2dc2f7729a6f2b6a",
+  "js/content/courses.js": "f07a1a5829d92738",
+  "js/content/facts.js": "1b7802d23e026608",
+  "js/content/greetings.js": "5a8f8b1c950ad306",
+  "js/core/language.js": "7570cc69e15d5044",
+  "js/core/legacy-import.js": "1d3dc7e7171fbbe0",
+  "js/core/progress.js": "09de36248861cbc6",
+  "js/core/sound.js": "8646fa653675ad49",
+  "js/core/storage.js": "ddebd4f8b28a11a5",
+  "js/core/tasks.js": "6689abc4a0d6706f",
+  "js/core/ui-kit.js": "4c70f289ff24e0af",
+  "js/core/utils.js": "e916f4c8e4af606b",
+  "js/i18n/ui-texts.js": "49bf1b48cd57d59d",
+  "js/session/session.js": "e1e23dab243134bd",
+  "js/views/course.js": "c51e157c1c1c5d64",
+  "js/views/home.js": "4ae30489ee08e235",
+  "js/views/mistakes.js": "0cfd911daed1020b",
+  "js/views/official-questions.js": "24e6586b498c92b0",
+  "js/views/profile.js": "86e7267f8db009f0",
+  "js/views/reference.js": "79fa296868c15357",
+  "js/views/route-map.js": "234a4af378c18a40",
+  "js/views/search.js": "57a563c7b6992b2a",
+  "js/views/shared.js": "e9d84f43cf07b06b",
+  "js/views/step.js": "8779d1eba946e80e",
+  "js/views/theory.js": "0b6a6b6c3268b877",
+  "js/words/actions.js": "8634606c6b14b63c",
+  "js/words/components.js": "fbb9c3334b997a1a",
+  "js/words/crossword.js": "a28335303ebca9df",
+  "js/words/dictionary-data.js": "3d54907c9798b681",
+  "js/words/dictionary.js": "df9ce9157224ca45",
+  "js/words/exercises.js": "6f7574aa5c6ce336",
+  "js/words/flashcards.js": "262ad1255308bd18",
+  "js/words/import-export.js": "b04dd8d56672491a",
+  "js/words/listening.js": "ce5032b33c5889c4",
+  "js/words/reading.js": "00b916cad2034efa",
+  "js/words/sets.js": "d7aae4deb48650d2",
+  "js/words/speech.js": "0070f6836941b061",
+  "js/words/statistics.js": "4bd1b280e113efac",
+  "js/words/word-details.js": "271925e09c9b9330",
+  "js/words/word-picker.js": "35d46a32f9d8d13b",
+  "js/words/word-progress.js": "6b3c72b4840bf016",
+  "data/guides/prep.js": "a82454c0ece3bf4a",
+  "data/guides/tools.js": "c14f29b31a1179b4",
+  "data/i18n.js": "415d3fb978373e78",
+  "data/tasks/data-a1.js": "92d476e2f82d4e9a",
+  "data/tasks/data-b1.js": "eed94d466120c4c5",
+  "data/tasks/data-b2.js": "a5d8ca4fe11c762d",
+  "data/tasks/extra-b1.js": "e75469606c1e9f0f",
+  "data/tasks/lid.js": "21c24427a2fed370",
+  "data/tasks/logic.js": "3692a13c79d5874c",
+  "data/tasks/more-a1.js": "31f99fb768b8d1b2",
+  "data/tasks/more-b1.js": "59eae087e4bfb895",
+  "data/tasks/more-b2.js": "528d794a1f901cd7",
+  "data/tasks/more.js": "ccf2846725d9768f",
+  "data/theory/theory-a1.js": "aaf7576df0302643",
+  "data/theory/theory-b1a.js": "6773dcfa255018a3",
+  "data/theory/theory-b1b.js": "c5f5eba06b2763f0",
+  "data/theory/theory-b2a.js": "d75ddeaac5c5c652",
+  "data/theory/theory-b2b.js": "88e4eb172e629219",
+  "data/theory/theory-lid.js": "6966d41bb1d4ffab",
+  "data/theory/theory-verbs.js": "e06d0384f098ae45",
+  "data/words/clips.js": "8404e42e8837a74d",
+  "data/words/memes.js": "77fb43b435c9749d",
+  "data/words/pics.js": "a07650507c744c79",
+  "data/words/vocab-a1.js": "6ce469b415632c73",
+  "data/words/vocab-b1.js": "30236901ede66f73",
+  "data/words/vocab-b2.js": "fcab99a723a7a543",
+  "data/words/vocab.js": "54b41c03dc7d2d98",
+  "data/words/word-meta.js": "4ac6c80bcedd5937",
+  "data/words/words.js": "4cf803af65c15b6d",
+  "icons/icon-180.png": "b35b4a7cdc9e746f",
+  "icons/icon-192.png": "ae48c93d95eb58e3",
+  "icons/icon-512.png": "1c634295bbdeaf64",
+  "icons/icon.svg": "8135ab2ed4c008e0",
+  "assets/fonts/jost-cyrillic.woff2": "732ac61fdb7b964d",
+  "assets/fonts/jost-latin-ext.woff2": "312ef2b80cefd8d6",
+  "assets/fonts/jost-latin.woff2": "7726a5cd6f3c0e87",
+  "assets/img/130.webp": "37805b3bc3f83bf6",
+  "assets/img/176.webp": "4416538a5f076106",
+  "assets/img/181.webp": "cbf30b9324a3b478",
+  "assets/img/187.webp": "1f648ec213c271a1",
+  "assets/img/209.webp": "26301be44e1ae4a5",
+  "assets/img/21.webp": "26301be44e1ae4a5",
+  "assets/img/216.webp": "8cb6ea62e20eff04",
+  "assets/img/226.webp": "02ca5ca626a9e564",
+  "assets/img/235.webp": "964fbbd1d9b15053",
+  "assets/img/55.webp": "84bdfb203e16b02b",
+  "assets/img/70.webp": "143814a458d74e78",
+  "assets/img/BW-1.webp": "3f443f96bc7e9d09",
+  "assets/img/BW-8.webp": "61e14a6d341ea0a2"
+};
+// prettier-ignore
+const CLIPS = {
+  "assets/clips/ehrlich.webp": "1b3247ef5b705fb9",
+  "assets/clips/essen.webp": "0f2aadcc178a3edd",
+  "assets/clips/fangen.webp": "6e5b18a7b68b6756",
+  "assets/clips/langsam.webp": "d256fff9a18733e2",
+  "assets/clips/rennen.webp": "565b3066afad888d",
+  "assets/clips/tanzen.webp": "b46d172a6630b402",
+  "assets/clips/u-allgone-2.webp": "3a445b95884f8991",
+  "assets/clips/u-arest-1.webp": "34a2b57a3fe740e7",
+  "assets/clips/u-atb-0.webp": "bb3647303a907e10",
+  "assets/clips/u-azarov-3.webp": "02639f1cac95c4c4",
+  "assets/clips/u-bags-1.webp": "210e8f3028a61ebe",
+  "assets/clips/u-bayraktar-3.webp": "515e3897c1379fbf",
+  "assets/clips/u-bees-0.webp": "07a71e5b5195e415",
+  "assets/clips/u-bidon-4.webp": "7cdd5030c32680a5",
+  "assets/clips/u-bike-4.webp": "f06ba9fa074bf122",
+  "assets/clips/u-borsch-1.webp": "cc4a423a460ee2f4",
+  "assets/clips/u-bread-1.webp": "3e6198923bc242db",
+  "assets/clips/u-budanov-3.webp": "924cc889233d643e",
+  "assets/clips/u-carpet-0.webp": "8b77b4a1fe173c8f",
+  "assets/clips/u-chorno-2.webp": "1db09a3bedb088ae",
+  "assets/clips/u-cossacks-2.webp": "40fdbb0647cb91e4",
+  "assets/clips/u-debate-3.webp": "7d4df2ae2785ff90",
+  "assets/clips/u-diia-0.webp": "8d23ba991fbbe0ff",
+  "assets/clips/u-egg-1.webp": "41942d666dd4f013",
+  "assets/clips/u-ghost-0.webp": "9b6ecd4a5256871b",
+  "assets/clips/u-gloves-0.webp": "faae4c2f32cc341e",
+  "assets/clips/u-helmet-0.webp": "d7c0f31bbac38100",
+  "assets/clips/u-here-2.webp": "1c8156338e966d71",
+  "assets/clips/u-jars-0.webp": "f8432789303018b2",
+  "assets/clips/u-jars-1.webp": "0effc66eaf6d31e6",
+  "assets/clips/u-javelin-0.webp": "2fc6104dccdb4a05",
+  "assets/clips/u-johnson-0.webp": "bf8469ec33c05f16",
+  "assets/clips/u-kalyna-0.webp": "c8a9d7d41691d25d",
+  "assets/clips/u-kapitoshka-1.webp": "3e7582f923b2fc43",
+  "assets/clips/u-karaoke-1.webp": "94a44ccf01220ceb",
+  "assets/clips/u-kernes-0.webp": "4e4cfa2fbf6b409c",
+  "assets/clips/u-kim-2.webp": "9ad44004350b01bd",
+  "assets/clips/u-klitschko-0.webp": "f5391836da5b1242",
+  "assets/clips/u-kolo-0.webp": "f36c334ec99b5c23",
+  "assets/clips/u-kotyh-0.webp": "82170d8f5c8af8cb",
+  "assets/clips/u-kravchuk-0.webp": "5429c0040c0f5bde",
+  "assets/clips/u-leopard-2.webp": "e3d9189a2a497652",
+  "assets/clips/u-light-1.webp": "6c88b86329cfa2b4",
+  "assets/clips/u-livsey-1.webp": "b463a30ab6478cc6",
+  "assets/clips/u-loma-2.webp": "3fa74fedb92050c4",
+  "assets/clips/u-luka-4.webp": "58073df109b68cf4",
+  "assets/clips/u-lyashko-3.webp": "7e2506e4b4b958c3",
+  "assets/clips/u-marsh-0.webp": "da225b0c0f120d05",
+  "assets/clips/u-mavka-0.webp": "b04304d93cf0f139",
+  "assets/clips/u-nafo2-3.webp": "7a569fd3a71dc842",
+  "assets/clips/u-np-3.webp": "5859ac1d7b67a8ad",
+  "assets/clips/u-orel-3.webp": "70b723f91e90fa9c",
+  "assets/clips/u-ostrich-1.webp": "7bbda2a08f123e5c",
+  "assets/clips/u-palyan-4.webp": "7809c51e9a824bd1",
+  "assets/clips/u-patron-4.webp": "df58685ea587ffc2",
+  "assets/clips/u-petryk-0.webp": "54364fac53f47fd1",
+  "assets/clips/u-photos-2.webp": "48417c79e0b82952",
+  "assets/clips/u-poplav-0.webp": "7dfbe81a69a5b766",
+  "assets/clips/u-pronya-0.webp": "331201b5340686b9",
+  "assets/clips/u-raccoon-4.webp": "77c497696fbfde2c",
+  "assets/clips/u-ride-0.webp": "972cece486009f72",
+  "assets/clips/u-ruslana-2.webp": "0dc15d56942174a4",
+  "assets/clips/u-salt-2.webp": "84f345f3dde5651b",
+  "assets/clips/u-sheva-2.webp": "693cdbdef41e306b",
+  "assets/clips/u-ship-1.webp": "6c7e387012ae88d5",
+  "assets/clips/u-shum-1.webp": "e01f6faf48cb3222",
+  "assets/clips/u-shuster-0.webp": "906ba52f43afd878",
+  "assets/clips/u-slug-0.webp": "7a5fdd53e7f9b678",
+  "assets/clips/u-space-1.webp": "79184ca72bd3bab4",
+  "assets/clips/u-stefania2-2.webp": "a92110e8837fdbe9",
+  "assets/clips/u-suit-3.webp": "02e2e3e1e3d05c5e",
+  "assets/clips/u-tractor-2.webp": "ea7c55ead26c20db",
+  "assets/clips/u-ustup-4.webp": "84dc13fff308b915",
+  "assets/clips/u-usyk-1.webp": "33333731404d0b1f",
+  "assets/clips/u-uz-1.webp": "b8859f7a9715ce7b",
+  "assets/clips/u-vader-2.webp": "4924cc4427ee467e",
+  "assets/clips/u-verka-2.webp": "133f908febc7cda6",
+  "assets/clips/u-yolka-2.webp": "865ac091711c59e7",
+  "assets/clips/u-zhdun-4.webp": "65ca9ed0f691cd1e",
+  "assets/clips/u-zhyvchyk-1.webp": "19881322c94911f0",
+  "assets/clips/ueberrascht.webp": "1382e6f20241e5af"
+};
+/* generated:end */
+
+const FILES = Object.keys(PRECACHE);
+
+/** A download that delivers nothing for this long is given up and tried again. */
+const STALL_MS = 15000;
+/** Attempts per file before the update is left for the next opening. */
+const MAX_RETRIES = 4;
+const PARALLEL_DOWNLOADS = 4;
+
+/** Where the files are: here, or on the live site when tools/preview/sw.js runs this file at the older preview address. */
+const BASE = self.LIVE || self.registration.scope;
+const urlOf = (file) => new URL(file, BASE).href;
+const findSaved = (cache, file) => cache.match(urlOf(file), { ignoreSearch: true });
+
+/** Up to version 30 these folders lay in the site root. Pages of that version may still be open and ask for them. */
+const currentPath = (path) => path.replace(/^(clips|img|fonts)\//, 'assets/$1/');
+const formerPath = (path) => path.replace(/^assets\/(clips|img|fonts)\//, '$1/');
+
+/** First 16 characters of the SHA-256 of a file, the same as in tools/build.js. */
+async function fingerprint(buffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+  return [...digest.slice(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** Is this the content that belongs to the current version? */
+async function isCurrent(buffer, file) {
+  if ((await fingerprint(buffer)) === PRECACHE[file]) return true;
+  // The personal Android app changes the page and the styles on their way, so these are recognised by their version number.
+  if (!['./', 'deutsch/', 'app.css'].includes(file)) return false;
+  const mark = file === 'app.css' ? `/* v${VERSION} */` : `app.css?v=${VERSION}"`;
+  return new TextDecoder().decode(buffer).includes(mark);
+}
+
+/**
+ * Downloads a whole file, or fails once nothing has arrived for STALL_MS. In roaming a download can stop halfway without
+ * ever reporting an error. Also used by tools/preview/sw.js, so keep the name and the arguments.
+ */
+async function load(url, options) {
+  const abort = new AbortController();
+  let timer;
+  const restartTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => abort.abort(), STALL_MS);
+  };
+  restartTimer();
+  try {
+    const response = await fetch(url, { ...options, signal: abort.signal });
+    const parts = [];
+    if (response.body) {
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        restartTimer();
+      }
+    }
+    const empty = response.status === 204 || response.status === 304;
+    return new Response(empty ? null : new Blob(parts), {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Everything saved in the given caches by fingerprint, so that a file is found again after it moved to another folder. */
+async function indexByFingerprint(stores) {
+  const index = new Map();
+  for (const cache of stores)
+    for (const request of await cache.keys()) {
+      const response = await cache.match(request);
+      if (response) index.set(await fingerprint(await response.arrayBuffer()), { cache, request });
+    }
+  return index;
+}
+
+/** Copies a file with this fingerprint from an older place. Returns false when there is none. */
+async function reuse(index, print, cache, file) {
+  const found = index.get(print);
+  const response = found && (await found.cache.match(found.request));
+  if (!response) return false;
+  await cache.put(urlOf(file), response);
+  return true;
+}
+
+/** Fills the cache of this version. Finished files stay when the connection breaks, the next try goes on from there. */
+async function precache() {
+  const cache = await caches.open(CACHE);
+  const older = (await caches.keys()).filter((key) => key !== CACHE && key.startsWith('trainer-'));
+  const index = await indexByFingerprint(await Promise.all(older.map((key) => caches.open(key))));
+
+  const fetchFile = async (file) => {
+    const saved = await findSaved(cache, file);
+    if (saved && (await isCurrent(await saved.arrayBuffer(), file))) return;
+    if (await reuse(index, PRECACHE[file], cache, file)) return;
+    const url = urlOf(/\.(js|css)$/.test(file) ? `${file}?v=${VERSION}` : file);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await load(url, { cache: attempt ? 'reload' : 'default' });
+        if (!response.ok || !(await isCurrent(await response.clone().arrayBuffer(), file)))
+          throw Error('not this version: ' + file);
+        await cache.put(urlOf(file), response);
+        return;
+      } catch (error) {
+        if (attempt >= MAX_RETRIES) throw error;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+    }
+  };
+
+  // One failed file does not stop the others: what arrives now need not be fetched again next time.
+  const queue = [...FILES];
+  let failure;
+  const worker = async () => {
+    while (queue.length) {
+      try {
+        await fetchFile(queue.shift());
+      } catch (error) {
+        failure = error;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
+  if (failure) throw failure;
+}
+
+/**
+ * Saves the clips of the word cards, one after another. They are large, so they come after the app itself and live in a
+ * cache of their own that stays over releases. An interrupted download goes on at the next opening.
+ */
+async function saveClips() {
+  const cache = await caches.open(CLIP_CACHE);
+  const complete = JSON.stringify(CLIPS);
+  const marker = urlOf('assets/clips/done');
+  const mark = await cache.match(marker);
+  if (mark && (await mark.text()) === complete) return;
+
+  const index = await indexByFingerprint([cache]);
+  for (const [file, print] of Object.entries(CLIPS)) {
+    const saved = await cache.match(urlOf(file));
+    if (saved && (await fingerprint(await saved.arrayBuffer())) === print) continue;
+    if (await reuse(index, print, cache, file)) continue;
+    const response = await load(urlOf(file), { cache: saved ? 'reload' : 'default' });
+    if (!response.ok || (await fingerprint(await response.clone().arrayBuffer())) !== print)
+      throw Error('clip: ' + file);
+    await cache.put(urlOf(file), response);
+  }
+  // only now is it safe to remove clips that are no longer used or were saved under a former address
+  for (const request of await cache.keys()) if (!CLIPS[request.url.slice(BASE.length)]) await cache.delete(request);
+  await cache.put(marker, new Response(complete));
+}
+
+let savingClips = null;
+self.addEventListener('message', (event) => {
+  if (event.data !== 'clips') return;
+  savingClips ??= saveClips()
+    .catch(() => {})
+    .then(() => (savingClips = null));
+  event.waitUntil(savingClips);
+});
+
+self.addEventListener('install', (event) => event.waitUntil(precache().then(() => self.skipWaiting())));
+
+self.addEventListener('activate', (event) => {
+  const activate = async () => {
+    const keys = await caches.keys();
+    const outdated = keys.filter((key) => /^(trainer|lid)-/.test(key) && key !== CACHE);
+    await Promise.all(outdated.map((key) => caches.delete(key)));
+    await self.clients.claim();
+    // 'lid-' was the offline copy of the older trainer at this address: reload the pages that still show it
+    if (keys.some((key) => key.startsWith('lid-')))
+      for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url).catch(() => {});
+  };
+  event.waitUntil(activate());
+});
+
+/** Addresses that show the app itself, with and without index.html. */
+const PAGES = { '': './', 'deutsch/': 'deutsch/' };
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(BASE)) return;
+  const url = new URL(request.url);
+  const path = currentPath(url.href.slice(BASE.length).replace(/[?#].*/, ''));
+  const page = PAGES[path.replace(/index\.html$/, '')];
+  const key = page || path;
+  const version = url.searchParams.get('v');
+  // a page of another version must not get the files of this one
+  const sameVersion = page || !version || version === String(VERSION);
+
+  const respond = async () => {
+    const cache = await caches.open(path.startsWith('assets/clips/') ? CLIP_CACHE : CACHE);
+    const saved = (await findSaved(cache, key)) || (await findSaved(cache, formerPath(key)));
+    if (saved && sameVersion) return saved;
+    try {
+      const moved = !page && !request.url.startsWith(urlOf(path));
+      const response = await load(moved ? urlOf(path) : request.url, { cache: 'no-cache' });
+      if (response.ok && sameVersion && !page) event.waitUntil(cache.put(urlOf(key), response.clone()).catch(() => {}));
+      return response;
+    } catch {
+      if (saved) return saved;
+      return request.mode === 'navigate' && !page ? Response.redirect(BASE) : Response.error();
+    }
+  };
+  event.respondWith(respond());
+});

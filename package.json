@@ -1,0 +1,28 @@
+{
+  "name": "integration-app",
+  "version": "31.0.0",
+  "private": true,
+  "description": "Offline-first web app for learning German (A1-B2) and preparing for the DTZ, B2 Beruf and Leben in Deutschland exams.",
+  "homepage": "https://n00lthing.github.io/lid-trainer/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/N00lthing/lid-trainer.git"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "release": "node tools/build.js --release",
+    "check": "node tools/check.js",
+    "test": "node --test tests/*.test.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}
