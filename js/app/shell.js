@@ -64,6 +64,7 @@ function shell(v) {
     part1('theory', 'book', 'Теорія') +
     L.map((c) => T1(c, badge(c), t(COURSES[c].tab), '', { cl: 'mo' })).join('') +
     T1('words', ic('word'), t('Слова'), t('Слова'), { n: k }) +
+    T1('phrases', ic('talk'), '', t('Вирази'), { cl: 'do', n: phDue() }) +
     T1('mistakes', ic('repeat'), t('Помилки'), t('Помилки'), { n }) +
     part1('prep', 'exam', 'Іспит');
   $('tabs').style.setProperty('--n', L.length + 3);

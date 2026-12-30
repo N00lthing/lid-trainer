@@ -104,6 +104,17 @@ function cleanCopy(o) {
       ...(x.k ? { k: 1 } : {}),
     };
   }
+  for (const k in r.ph) {
+    const x = obj(r.ph[k]);
+    if (!has(PH, k)) delete r.ph[k];
+    else
+      r.ph[k] = {
+        b: Math.max(0, Math.min(LAST, num(x.b) | 0)),
+        d: num(x.d),
+        n: num(x.n),
+        a: /^\d{4}-\d\d-\d\d$/.test(x.a) ? x.a : '',
+      };
+  }
   for (const k in r.wp) {
     const x = obj(r.wp[k]),
       p = str(x.p, 2e5),
@@ -168,9 +179,12 @@ const addWord = (id) => {
   else delete P.w[id].k;
 };
 
-/** Moves a word along the steps after an answer. A "known" word that was forgotten starts from the beginning. */
-function grade(id, ok) {
-  const s = P.w[id] || (P.w[id] = { b: 0 }),
+/**
+ * Moves a word along the steps after an answer. A "known" word that was forgotten starts from the beginning.
+ * all: where the progress is kept; the phrases use the same steps with P.ph.
+ */
+function grade(id, ok, all = P.w) {
+  const s = all[id] || (all[id] = { b: 0 }),
     now = Date.now();
   if (s.k) {
     if (ok) {
@@ -188,14 +202,14 @@ function grade(id, ok) {
     s.d = now;
   }
   s.n = (s.n || 0) + 1;
-  count(1);
+  count(1, all === P.w ? 1 : 0);
 }
 
-/** Counts n answers for the calendar, the streak and secret achievements, and saves. */
-function count(n) {
+/** Counts n answers for the calendar, the streak and secret achievements, and saves. reps: how many were words. */
+function count(n, reps = n) {
   const h = new Date().getHours();
   P.days[dkey()] = (P.days[dkey()] || 0) + n;
-  P.reps = (P.reps || 0) + n;
+  P.reps = (P.reps || 0) + reps;
   P.best = Math.max(P.best, streak());
   if (h >= 23 || h < 4) P.night = 1;
   if (!navigator.onLine) P.off = 1;

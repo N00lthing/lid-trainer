@@ -898,6 +898,31 @@ section.blk[data-act] {
 .home .duo {
   order: 2;
 }
+/* phrases */
+.home .phr {
+  order: 2;
+}
+.reg {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--rule);
+  font-size: var(--t1);
+  font-weight: 500;
+  color: var(--ink);
+}
+.li .reg {
+  display: inline-block;
+  margin-top: 0.375rem;
+}
+.reg[data-r='f'] {
+  background: var(--af);
+  color: var(--ao);
+}
+.reg[data-r='i'] {
+  background: var(--okb);
+  color: var(--ok);
+}
 .home .weekc {
   order: 3;
 }

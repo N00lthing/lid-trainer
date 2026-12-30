@@ -1,6 +1,6 @@
 /** Start of the app: runs once, after all other files are loaded. */
 
-Object.assign(ACT, WACT);
+Object.assign(ACT, WACT, PHACT);
 buildContent();
 moveWords();
 keepPassed();

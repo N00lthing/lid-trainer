@@ -28,6 +28,7 @@ const blank = () => ({
   wp: {}, // own pictures and notes for words
   wo: {}, // options of the word cards
   wc: {}, // word levels that were added as a whole
+  ph: {}, // phrases, see js/phrases/phrases.js
   reps: 0, // word repetitions in total
   dn: {}, // passed topics, they stay passed
   lv: [], // levels to show, empty = all

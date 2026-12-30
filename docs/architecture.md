@@ -5,7 +5,7 @@
 The app is a static single page. `index.html` loads plain scripts in a fixed order; they share one global scope. First comes the lesson data, which registers itself on `window`, then the app:
 
 ```text
-data/*  →  js/i18n  →  js/content  →  js/core  →  js/views  →  js/words  →  js/session  →  js/app
+data/*  →  js/i18n  →  js/content  →  js/core  →  js/views  →  js/words  →  js/phrases  →  js/session  →  js/app
 ```
 
 `js/app/boot.js` starts everything. The order in `index.html` is the only list of scripts: the build and the checks read it from there.
@@ -41,6 +41,7 @@ Everything about a learner is one object in `localStorage` under `deutsch-traine
 - A grammar topic is passed with at least ten right answers (fewer in small topics) that make up 80 % of the given ones, and it stays passed.
 - A mistake returns after 1, 3 and 7 days.
 - Words return after 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks and 2 months.
+- Phrases use the same steps with progress of their own (`P.ph`), five new ones a day. Their ids are fixed names, so a text can be corrected without losing progress.
 - Hiding a level never touches its progress, and a direct link to it still works.
 
 ## Styles

@@ -54,6 +54,21 @@ function findAll() {
     ) +
       part(t('Слова'), w.length ? wList(w.slice(0, 12)) : '') +
       part(
+        t('Вирази'),
+        rows(
+          phFind(q)
+            .slice(0, 6)
+            .map((id) =>
+              row({
+                icon: 'talk',
+                n: `<span lang="de">${esc(PH[id].de)}</span>`,
+                s: esc(T(PH[id].m)),
+                act: `data-act="phOpen" data-p="${id}"`,
+              }),
+            ),
+        ),
+      ) +
+      part(
         t('Теорія'),
         rows(
           ch.map(([c, x]) =>

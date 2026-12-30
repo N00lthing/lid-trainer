@@ -74,6 +74,7 @@ function route() {
   }
   setTimeout(checkAch, 600);
   leaveWords(v + '/' + r.join('/'));
+  leavePhrases(v + '/' + r.join('/'));
   const pv = view;
   view = VIEW[v] ? v : 'home';
   arg = r.join('/');
@@ -156,7 +157,7 @@ function morph(way, f, end) {
 // On phones all pages lie side by side: in the order of the bottom menu, and what opens from a page lies to its right. The bars stay still.
 // Large screens, tasks (they hide the top bar) and pages opened from a window melt instead.
 /** taskAt: addresses that show a task. phone: is this the phone layout? */
-const taskAt = /^#(session|words\/(cards|pick))/,
+const taskAt = /^#(session|words\/(cards|pick)|phrases\/run)/,
   phone = () => matchMedia('(max-width:899px)').matches;
 
 /** Runs on every change of the address and chooses the fitting transition. */

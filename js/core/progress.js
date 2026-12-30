@@ -132,7 +132,7 @@ const due = (c, end = eod()) =>
     .map((id) => ALL[id]);
 
 /** Has the learner done anything yet? Decides between the first visit and the normal home screen. */
-const started = () => Object.keys(P.q).length + Object.keys(P.w).length > 0;
+const started = () => Object.keys(P.q).length + Object.keys(P.w).length + Object.keys(P.ph).length > 0;
 
 // Days in a row. One day off within any seven days does not break it; today counts only once something is done.
 function streak() {

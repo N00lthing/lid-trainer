@@ -8,6 +8,97 @@
  * Every interface text of the app: Ukrainian source -> [English, German]. tools/check.js reports missing entries.
  */
 const UI = {
+  Вирази: ['Phrases', 'Redemittel'],
+  Вираз: ['Phrase', 'Ausdruck'],
+  Формальний: ['Formal', 'Formell'],
+  Нейтральний: ['Neutral', 'Neutral'],
+  Розмовний: ['Informal', 'Umgangssprachlich'],
+  'Наступні вирази {0}.': ['Next phrases {0}.', 'Nächste Ausdrücke {0}.'],
+  'Впізнати значення': ['Recognise the meaning', 'Bedeutung erkennen'],
+  'Вибери правильний переклад або вираз': [
+    'Choose the right translation or phrase',
+    'Wähle die richtige Bedeutung oder den Ausdruck',
+  ],
+  'Заповнити пропуск': ['Fill the gap', 'Lücke füllen'],
+  'Відмінок, прийменник, порядок слів': ['Case, preposition, word order', 'Kasus, Präposition, Wortstellung'],
+  'Скласти речення': ['Make a sentence', 'Satz bilden'],
+  'Напиши своє речення з виразом': [
+    'Write your own sentence with the phrase',
+    'Schreib einen eigenen Satz mit dem Ausdruck',
+  ],
+  'Сказати вголос': ['Say it aloud', 'Laut sprechen'],
+  'Є ситуація, відповідь скажи сам': [
+    'You get a situation, you say the answer',
+    'Du bekommst eine Situation und antwortest frei',
+  ],
+  'Redemittel B2 для розмов, іспиту й роботи. Знаєш {0} з {1}.': [
+    'B2 phrases for conversations, the exam and work. You know {0} of {1}.',
+    'B2-Redemittel für Gespräche, Prüfung und Beruf. Du kannst {0} von {1}.',
+  ],
+  'На сьогодні': ['For today', 'Für heute'],
+  Групи: ['Groups', 'Gruppen'],
+  'Поки що беремо вирази з усіх груп.': [
+    'For now we take phrases from all groups.',
+    'Vorerst nehmen wir Ausdrücke aus allen Gruppen.',
+  ],
+  'Беремо вирази, які ти вже вчиш.': [
+    'We take the phrases you are already learning.',
+    'Wir nehmen die Ausdrücke, die du schon lernst.',
+  ],
+  'Щодня до {0} нових виразів, по одному з різних груп.': [
+    'Up to {0} new phrases a day, one each from different groups.',
+    'Bis zu {0} neue Ausdrücke am Tag, je einer aus verschiedenen Gruppen.',
+  ],
+  'Повторення таке саме, як у слів: 90 секунд, 30 хвилин, 12 годин, 2 дні, 2 тижні, 2 місяці.': [
+    'Repetition works as with words: 90 seconds, 30 minutes, 12 hours, 2 days, 2 weeks, 2 months.',
+    'Wiederholt wird wie bei den Wörtern: nach 90 Sekunden, 30 Minuten, 12 Stunden, 2 Tagen, 2 Wochen, 2 Monaten.',
+  ],
+  'Вправа щоразу складніша: значення, пропуск, власне речення, вголос за ситуацією.': [
+    'The exercises get harder: meaning, gap, your own sentence, speaking in a situation.',
+    'Die Übungen werden schwerer: Bedeutung, Lücke, eigener Satz, Sprechen in einer Situation.',
+  ],
+  'Не вдалося: вираз відходить на два кроки назад.': [
+    'If it did not work, the phrase goes two steps back.',
+    'Hat es nicht geklappt, geht der Ausdruck zwei Schritte zurück.',
+  ],
+  'Вправи з цією групою': ['Exercises with this group', 'Übungen mit dieser Gruppe'],
+  'Новий вираз': ['New phrase', 'Neuer Ausdruck'],
+  'Що це означає?': ['What does this mean?', 'Was bedeutet das?'],
+  'Як це сказати німецькою?': ['How do you say this in German?', 'Wie sagt man das auf Deutsch?'],
+  'Заповни пропуск': ['Fill the gap', 'Fülle die Lücke'],
+  'Склади своє речення': ['Make your own sentence', 'Bilde einen eigenen Satz'],
+  'Скажи вголос німецькою': ['Say it aloud in German', 'Sag es laut auf Deutsch'],
+  'Вислови це так: {0}': ['Express this: {0}', 'Drück das aus: {0}'],
+  'Показати зразок': ['Show a model', 'Muster zeigen'],
+  Мікрофон: ['Microphone', 'Mikrofon'],
+  Зразок: ['Model', 'Muster'],
+  Приклад: ['Example', 'Beispiel'],
+  'Граматику застосунок не перевіряє. Порівняй порядок слів і відмінок зі зразком та оціни себе.': [
+    'The app does not check grammar. Compare word order and case with the model and judge for yourself.',
+    'Die Grammatik prüft die App nicht. Vergleiche Wortstellung und Kasus mit dem Muster und bewerte dich selbst.',
+  ],
+  'Ще повторю': ['Practise again', 'Noch einmal üben'],
+  Вийшло: ['I got it', 'Geschafft'],
+  'Правильно: {0}, ще повторити: {1}.': ['Correct: {0}, to repeat: {1}.', 'Richtig: {0}, noch zu üben: {1}.'],
+  'До виразів': ['To the phrases', 'Zu den Redemitteln'],
+  'Скажи речення німецькою, а браузер його розпізнає. Для цього запис твого голосу може піти на сервери розробника браузера, наприклад Google.':
+    [
+      'Say the sentence in German and the browser will recognise it. For this, the recording of your voice may go to the servers of the browser maker, for example Google.',
+      'Sag den Satz auf Deutsch, der Browser erkennt ihn. Dafür kann die Aufnahme deiner Stimme an die Server des Browser-Herstellers gehen, zum Beispiel Google.',
+    ],
+  'Чую «{0}». Вираз на місці!': ['I hear “{0}”. The phrase is there!', 'Ich höre „{0}“. Der Ausdruck ist da!'],
+  'Чую «{0}». Цього виразу не чутно, спробуй ще.': [
+    'I hear “{0}”. The phrase is missing, try again.',
+    'Ich höre „{0}“. Der Ausdruck fehlt, versuch es noch einmal.',
+  ],
+  'Правильно так:': ['The right answer:', 'Richtig ist:'],
+  'Вираз на місці!': ['The phrase is there!', 'Der Ausdruck ist da!'],
+  'Не бачу всього виразу': ['I cannot see the whole phrase', 'Der Ausdruck ist nicht vollständig'],
+  'Порівняй своє речення з виразом: можливо, бракує слова або є одрук.': [
+    'Compare your sentence with the phrase: a word may be missing or misspelt.',
+    'Vergleiche deinen Satz mit dem Ausdruck: Vielleicht fehlt ein Wort oder es gibt einen Tippfehler.',
+  ],
+  'Порівняй зі зразком': ['Compare with the model', 'Vergleiche mit dem Muster'],
   'Про застосунок': ['About the app', 'Über die App'],
   'Джерела, приватність, контакт': ['Sources, privacy, contact', 'Quellen, Datenschutz, Kontakt'],
   Контакт: ['Contact', 'Kontakt'],

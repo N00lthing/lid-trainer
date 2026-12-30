@@ -93,7 +93,7 @@ function toast(text, icon = 'ok', act) {
 }
 
 // Achievement notes wait until the exercise is over
-const busyNow = () => (run && !run.over) || (C && view === 'words' && !cardsOver());
+const busyNow = () => (run && !run.over) || (C && view === 'words' && !cardsOver()) || (view === 'phrases' && phBusy());
 
 /** Shows the next message that is allowed to appear now. */
 function nextToast() {

@@ -264,6 +264,29 @@ function checkMemes() {
     if (!fs.existsSync(`assets/clips/${data.CLIPS[word][0]}.webp`)) report('missing clip: ' + data.CLIPS[word][0]);
 }
 
+/** Format: see the head of data/phrases/phrases.js. */
+function checkPhrases() {
+  const ids = new Set();
+  for (const group of data.PHRASES) {
+    if (!CYRILLIC.test(group.tr[0]) || !isTranslated([group.n, group.tr[1]])) report('phrases, group: ' + group.id);
+    for (const phrase of group.p) {
+      if (ids.has(phrase.id)) report('phrase twice: ' + phrase.id);
+      ids.add(phrase.id);
+      for (const field of ['m', 'h', 's']) {
+        const texts = phrase[field];
+        if (texts.length !== 3 || !CYRILLIC.test(texts[0]) || !isTranslated(texts.slice(1)))
+          report(`phrase ${phrase.id}, languages of "${field}"`);
+      }
+      if (phrase.et.length !== 2 || !CYRILLIC.test(phrase.et[0]) || !isTranslated([phrase.et[1], phrase.de, phrase.ex]))
+        report(`phrase ${phrase.id}, example`);
+      const [sentence, ...options] = phrase.g.split('|');
+      if (sentence.split('___').length !== 2 || options.length !== 4 || new Set(options).size !== 4)
+        report(`phrase ${phrase.id}, gap task`);
+      if (!['f', 'n', 'i'].includes(phrase.r)) report(`phrase ${phrase.id}, register`);
+    }
+  }
+}
+
 /* ---------- release ---------- */
 
 function checkFiles() {
@@ -290,6 +313,7 @@ checkLebenInDeutschland();
 checkVocabulary();
 checkDictionary();
 checkMemes();
+checkPhrases();
 checkFiles();
 
 console.log(
