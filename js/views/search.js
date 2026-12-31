@@ -56,16 +56,14 @@ function findAll() {
       part(
         t('Вирази'),
         rows(
-          phFind(q)
-            .slice(0, 6)
-            .map((id) =>
-              row({
-                icon: 'talk',
-                n: `<span lang="de">${esc(PH[id].de)}</span>`,
-                s: esc(T(PH[id].m)),
-                act: `data-act="phOpen" data-p="${id}"`,
-              }),
-            ),
+          (phOn() ? phFind(q) : []).slice(0, 6).map((id) =>
+            row({
+              icon: 'talk',
+              n: `<span lang="de">${esc(PH[id].de)}</span>`,
+              s: esc(T(PH[id].m)),
+              act: `data-act="phOpen" data-p="${id}"`,
+            }),
+          ),
         ),
       ) +
       part(

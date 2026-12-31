@@ -141,7 +141,7 @@ VIEW.home = () => {
     tab: 'home',
     h: `<div class="home"><div class="h-a">${hello()}${oldCard()}
  <div class="duo"><div class="tilew">${peeks(wq.q)}<button class="sq" data-go="words"><b>${t('Слова')}</b><small>${any ? (!wq.q.length ? t('На зараз усе повторено') : t('Повторити: {0}. Нових: {1}.', Math.min(30, wq.d.length), Math.min(wq.n.length, opt().n))) : t('Картки з картинками')}</small><span class="num">${any ? wq.q.length || ic('ok') : WL.length}</span></button></div>
- <button class="sq" data-go="mistakes"><b>${t('Помилки')}</b><small>${n ? by.map(([k, y]) => COURSES[k].badge + ': ' + y).join(', ') : t('Колія вільна, можна їхати далі.')}</small><span class="num">${n}</span></button></div><div class="phr">${row({ icon: 'talk', n: t('Вирази') + ' · B2', s: phToday(), act: 'data-go="phrases"' })}</div>${week()}</div>${trip()}</div>
+ <button class="sq" data-go="mistakes"><b>${t('Помилки')}</b><small>${n ? by.map(([k, y]) => COURSES[k].badge + ': ' + y).join(', ') : t('Колія вільна, можна їхати далі.')}</small><span class="num">${n}</span></button></div>${phOn() ? `<div class="phr">${row({ icon: 'talk', n: t('Вирази') + ' · B2', s: phToday(), act: 'data-go="phrases"' })}</div>` : ''}${week()}</div>${trip()}</div>
  <section class="route"><p class="tot"><b class="num">${known}</b> ${t('з {0} завдань ти вже знаєш', total)}</p><div id="mapbar"></div><div id="map" role="group" aria-label="${t('Карта маршруту')}"></div></section>
  <div class="list d crs">${a
    .map((k) => {

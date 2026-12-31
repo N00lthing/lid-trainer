@@ -19,6 +19,9 @@ for (let i = 0; PH_ORDER.length < Object.keys(PH).length; i++)
 /** Labels for the register of a phrase. */
 const REGISTER = { f: 'Формальний', n: 'Нейтральний', i: 'Розмовний' };
 
+/** The phrases belong to B2: they are shown and hidden together with that level. Progress stays. */
+const phOn = () => SH().includes('b2');
+
 /** '' not started, learn, known, done: the same limits as for words. */
 const phStatus = (id) => {
   const s = P.ph[id];
@@ -108,7 +111,7 @@ function phHome() {
     c: 'b2',
     title: t('Вирази'),
     back: 'home',
-    h: `<section class="hero"><h1>${t('Вирази')}</h1><p class="sm">${t('Redemittel B2 для розмов, іспиту й роботи. Знаєш {0} з {1}.', phKnown(PH_ORDER), PH_ORDER.length)}</p></section>
+    h: `<section class="hero"><h1>${t('Вирази')}</h1><p class="sm">${t('Redemittel B2 для розмов, іспиту й роботи. Знаєш {0} з {1}.', phKnown(PH_ORDER), PH_ORDER.length)}</p></section>${phOn() ? '' : hiddenLevel('b2')}
  <section class="card"><b class="h2">${t(d.length || f.length ? 'На сьогодні' : 'На зараз усе повторено')}</b><p class="mute sm">${phToday()}</p>${d.length || f.length ? `<button class="btn wide" data-act="phStart">${t('Почати')}</button>` : ''}</section>
  <p class="stepn">${t('Групи')}</p><div class="rows">${window.PHRASES.map((g) => {
    const ids = g.p.map((p) => p.id);

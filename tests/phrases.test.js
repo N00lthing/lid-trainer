@@ -156,3 +156,34 @@ test('a copy of the progress keeps phrases and refuses foreign data', async () =
   assert.deepEqual(await page.evaluate(() => cleanCopy({ q: {}, days: {} }).ph), {});
   await context.close();
 });
+
+test('phrases are shown and hidden together with B2, and keep their progress', async () => {
+  const ph = { meinung: { b: 2, d: 1, n: 2, a: '2026-01-01' } };
+  const { context, page, errors } = await openApp({ ...OLD, ph }, '#home');
+  const entries = () => page.evaluate(() => document.querySelectorAll('[data-go=phrases]').length);
+  const inDrawer = async () => {
+    await page.evaluate(() => ACT.menu());
+    const n = await page.locator('dialog [data-go=phrases]').count();
+    await page.evaluate(() => D.close());
+    return n;
+  };
+  assert.equal(await entries(), 2, 'home and side menu');
+  assert.equal(await inDrawer(), 1);
+
+  // the switch in «Мої рівні»
+  await page.evaluate(() => ACT.levels());
+  await page.locator('.lvr[data-c=b2] [role=switch]').click();
+  await page.evaluate(() => D.close());
+  assert.equal(await entries(), 0);
+  assert.equal(await inDrawer(), 0);
+  assert.deepEqual(await page.evaluate(() => P.ph), ph);
+
+  // an old address still opens and offers to show the level again
+  await page.evaluate(() => go('phrases'));
+  await page.locator('#main [data-act=showLevel]').click();
+  await page.waitForFunction(() => SH().includes('b2') && !document.querySelector('#main [data-act=showLevel]'));
+  assert.equal(await inDrawer(), 1);
+  assert.deepEqual(await page.evaluate(() => P.ph), ph);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

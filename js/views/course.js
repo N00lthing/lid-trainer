@@ -10,6 +10,10 @@ const topicNote = (k, x) => {
   return n + (i.bad ? ', ' + pl(i.bad, 'mistake') : i.seen && !i.done ? ', ' + t('знаєш {0}', i.ok) : '');
 };
 
+/** Notice on a page of a level that is hidden, with a button to show the level again. */
+const hiddenLevel = (c) =>
+  `<div class="card r wrap"><span class="sp"><b>${t('Цей рівень прихований')}</b><small>${t('У меню й на карті його зараз не видно.')}</small></span><button class="btn line fix" data-act="showLevel" data-c="${c}">${t('Показати')}</button></div>`;
+
 /** One topic on the route. The current one is larger and has a start button. */
 const station = (k, x, now) => {
   const i = info(k, x),
@@ -46,7 +50,7 @@ for (const c of KS)
     return {
       tab: c,
       c,
-      h: `<section class="hero"><h1>${C.name}</h1><p class="sm">${about}</p></section>${SH().includes(c) ? '' : `<div class="card r wrap"><span class="sp"><b>${t('Цей рівень прихований')}</b><small>${t('У меню й на карті його зараз не видно.')}</small></span><button class="btn line fix" data-act="showLevel" data-c="${c}">${t('Показати')}</button></div>`}<div class="${SH().includes(c) ? 'm' : ''}">${seg(`data-go="${c}" data-a`, parts, p, C.name)}</div><div class="part">${{ theory: theoryList, practice, ref: reference, prep: prepList }[p](c)}</div>`,
+      h: `<section class="hero"><h1>${C.name}</h1><p class="sm">${about}</p></section>${SH().includes(c) ? '' : hiddenLevel(c)}<div class="${SH().includes(c) ? 'm' : ''}">${seg(`data-go="${c}" data-a`, parts, p, C.name)}</div><div class="part">${{ theory: theoryList, practice, ref: reference, prep: prepList }[p](c)}</div>`,
     };
   };
 

@@ -206,6 +206,10 @@ const UI = {
   'Гайд чекає в налаштуваннях': ['The tour is in the settings', 'Die Tour findest du in den Einstellungen'],
   'Показати гайд': ['Show the tour', 'Tour starten'],
   'Шість кроків: що тут і де': ['Six steps: what is where', 'Sechs Schritte: was ist wo'],
+  'Разом із B2 вмикаються й «Вирази».': [
+    'The “Phrases” section comes and goes with B2.',
+    'Der Bereich „Redemittel“ wird mit B2 ein- und ausgeblendet.',
+  ],
   'Мої рівні': ['My levels', 'Meine Niveaus'],
   'Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.': [
     'A hidden level disappears from the menu, map, words and mistakes. Your progress stays.',

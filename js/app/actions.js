@@ -48,7 +48,7 @@ const ACT = {
   menu() {
     ask(
       `<div class="r head"><button data-act="logo" class="lg-b" aria-label="Integration App">${LOGO}</button><b class="h2 sp">Integration App</b><button class="ico" data-act="shut" aria-label="${t('Закрити')}">${ic('close')}</button></div>
-  ${row({ c: levelNow(), n: t('Мої рівні'), s: t('Перемкнути, показати або сховати'), act: 'data-act="levels"' })}${row({ icon: 'talk', n: t('Вирази'), s: phToday(), act: 'data-go="phrases"' })}${row({ icon: 'cup2', n: t('Досягнення'), s: t('{0} з {1} отримано', achN(), achAll()), act: 'data-go="achievements"' })}${row({ icon: 'book', n: t('Довідник'), s: t('Таблиці форм і відмінків'), act: `data-go="${P.c !== 'lid' && SH().includes(P.c) ? P.c : SH().find((c) => c !== 'lid') || 'b1'}" data-a="ref"` })}${row({ icon: 'link', n: t('Корисності'), s: t('Перевірка текстів, словники, новини'), act: 'data-go="tools"' })}${row({ icon: 'set', n: t('Налаштування'), s: t('Мова, вигляд, копія прогресу'), act: 'data-go="settings"' })}${standalone() ? '' : row({ icon: 'phone', n: t('Встановити як додаток'), s: t('Працює і без мережі'), act: 'data-act="install"' })}
+  ${row({ c: levelNow(), n: t('Мої рівні'), s: t('Перемкнути, показати або сховати'), act: 'data-act="levels"' })}${phOn() ? row({ icon: 'talk', n: t('Вирази'), s: phToday(), act: 'data-go="phrases"' }) : ''}${row({ icon: 'cup2', n: t('Досягнення'), s: t('{0} з {1} отримано', achN(), achAll()), act: 'data-go="achievements"' })}${row({ icon: 'book', n: t('Довідник'), s: t('Таблиці форм і відмінків'), act: `data-go="${P.c !== 'lid' && SH().includes(P.c) ? P.c : SH().find((c) => c !== 'lid') || 'b1'}" data-a="ref"` })}${row({ icon: 'link', n: t('Корисності'), s: t('Перевірка текстів, словники, новини'), act: 'data-go="tools"' })}${row({ icon: 'set', n: t('Налаштування'), s: t('Мова, вигляд, копія прогресу'), act: 'data-go="settings"' })}${standalone() ? '' : row({ icon: 'phone', n: t('Встановити як додаток'), s: t('Працює і без мережі'), act: 'data-act="install"' })}
   <div class="card r"><span class="sp"><b>${t('Темна тема')}</b><small>${t('Легше для очей увечері')}</small></span>${switcher('dark', isDark(), t('Темна тема'))}</div><span class="grow"></span>${seg(
     'data-lang',
     LANGS.map((l) => [l[0], l[1]]),
@@ -113,7 +113,7 @@ const ACT = {
         },
       ).join(
         '',
-      )}</div><p class="mute sm">${t('Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.')}</p>`,
+      )}</div><p class="mute sm">${t('Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.')} ${t('Разом із B2 вмикаються й «Вирази».')}</p>`,
       'sheet drop',
     );
   },
