@@ -2,6 +2,10 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
+## 36 (2026-12-31)
+
+- New section "Phrases": 80 B2 phrases (Redemittel) in eight groups, five new ones a day, repeated like the words. Exercises: meaning, gap, own sentence, speaking. It is shown and hidden together with the level B2.
+
 ## 35 (2026-12-26)
 
 - New page "About the app" in the settings: what it is, sources, privacy, contact.

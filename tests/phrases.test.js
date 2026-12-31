@@ -170,6 +170,11 @@ test('phrases are shown and hidden together with B2, and keep their progress', a
   assert.equal(await entries(), 2, 'home and side menu');
   assert.equal(await inDrawer(), 1);
 
+  await page.evaluate(() => go('b2', 'practice'));
+  await page.locator('#main [data-go=phrases]').waitFor();
+  await page.evaluate(() => go('home'));
+  await page.locator('#main .home').waitFor();
+
   // the switch in «Мої рівні»
   await page.evaluate(() => ACT.levels());
   await page.locator('.lvr[data-c=b2] [role=switch]').click();

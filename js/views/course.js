@@ -85,6 +85,9 @@ function practice(c) {
   const k = c + 'a',
     now = cur(k);
   return (
+    (c === 'b2'
+      ? `<div class="phr">${row({ icon: 'talk', n: t('Вирази'), s: phToday(), act: 'data-go="phrases"' })}</div>`
+      : '') +
     STEPS[c]
       .map(
         (s, i) =>

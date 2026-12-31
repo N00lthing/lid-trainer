@@ -8,16 +8,16 @@
  *
  * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
  */
-const VERSION = 35;
+const VERSION = 36;
 const CACHE = 'trainer-v' + VERSION;
 const CLIP_CACHE = 'clips';
 
 /* generated:start (tools/build.js) */
 // prettier-ignore
 const PRECACHE = {
-  "./": "74a8afc854248db5",
-  "deutsch/": "97f9f043d4bf6140",
-  "app.css": "de48048bd8514337",
+  "./": "330e88d9c8b94adb",
+  "deutsch/": "d8f4a44b16e84456",
+  "app.css": "8e324e56d738cf02",
   "manifest.webmanifest": "adda37fd17445385",
   "manifest-light.webmanifest": "93970ccddc67eb5d",
   "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
@@ -51,7 +51,7 @@ const PRECACHE = {
   "js/phrases/phrases.js": "7a596e0fa9ad1a45",
   "js/phrases/practice.js": "d3b1a4b33b0842bc",
   "js/session/session.js": "e1e23dab243134bd",
-  "js/views/course.js": "3555422f019b5620",
+  "js/views/course.js": "79149b7cb5d88bd9",
   "js/views/home.js": "f79fd17c752170d2",
   "js/views/mistakes.js": "0cfd911daed1020b",
   "js/views/official-questions.js": "24e6586b498c92b0",
@@ -82,7 +82,7 @@ const PRECACHE = {
   "data/guides/prep.js": "a82454c0ece3bf4a",
   "data/guides/tools.js": "c14f29b31a1179b4",
   "data/i18n.js": "415d3fb978373e78",
-  "data/phrases/phrases.js": "1983905b89d80e87",
+  "data/phrases/phrases.js": "d92e5232b6872847",
   "data/tasks/data-a1.js": "92d476e2f82d4e9a",
   "data/tasks/data-b1.js": "eed94d466120c4c5",
   "data/tasks/data-b2.js": "a5d8ca4fe11c762d",
