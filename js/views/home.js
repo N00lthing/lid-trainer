@@ -141,7 +141,7 @@ VIEW.home = () => {
     tab: 'home',
     h: `<div class="home"><div class="h-a">${hello()}${oldCard()}
  <div class="duo"><div class="tilew">${peeks(wq.q)}<button class="sq" data-go="words"><b>${t('Слова')}</b><small>${any ? (!wq.q.length ? t('На зараз усе повторено') : t('Повторити: {0}. Нових: {1}.', Math.min(30, wq.d.length), Math.min(wq.n.length, opt().n))) : t('Картки з картинками')}</small><span class="num">${any ? wq.q.length || ic('ok') : WL.length}</span></button></div>
- <button class="sq" data-go="mistakes"><b>${t('Помилки')}</b><small>${n ? by.map(([k, y]) => COURSES[k].badge + ': ' + y).join(', ') : t('Колія вільна, можна їхати далі.')}</small><span class="num">${n}</span></button></div>${phOn() ? `<div class="phr">${row({ icon: 'talk', n: t('Вирази') + ' · B2', s: phToday(), act: 'data-go="phrases"' })}</div>` : ''}${week()}</div>${trip()}</div>
+ <button class="sq" data-go="mistakes"><b>${t('Помилки')}</b><small>${n ? by.map(([k, y]) => COURSES[k].badge + ': ' + y).join(', ') : t('Колія вільна, можна їхати далі.')}</small><span class="num">${n}</span></button></div>${phOn() ? `<div class="phr">${row({ icon: 'talk', n: t('Вирази') + ' · B2', s: phToday(), act: 'data-go="phrases"' })}<div class="m">${jobRow()}</div></div>` : ''}${week()}</div>${trip()}</div>
  <section class="route"><p class="tot"><b class="num">${known}</b> ${t('з {0} завдань ти вже знаєш', total)}</p><div id="mapbar"></div><div id="map" role="group" aria-label="${t('Карта маршруту')}"></div></section>
  <div class="list d crs">${a
    .map((k) => {
@@ -156,7 +156,7 @@ VIEW.home = () => {
        act: `data-go="${k}"`,
      });
    })
-   .join('')}</div>
+   .join('')}${phOn() ? jobRow(li2) : ''}</div>
  <div class="three b3 d"><section class="blk d"><b class="h2">${t('Слабкі місця')}</b>${weak.length ? `<div class="list">${weak.map(([k, y, z]) => li2({ c: B[k].c, n: esc(nameOf(k, y)), s: note(trOf(k, y)) + pl(z, 'mistake'), act: `data-act="topic" data-k="${k}" data-t="${y}"` })).join('')}</div>` : `<p class="mute sm">${t('Поки що немає помилок.')}</p>`}</section>
  <section class="blk d" data-act="achievements"><b class="h2">${t('Досягнення')}</b><p class="mute sm">${t('{0} з {1} отримано', achN(), achAll())}</p><p class="medals">${
    ACH.flatMap((a) => a[1])

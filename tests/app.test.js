@@ -57,7 +57,7 @@ const allScreens = () => {
     screens.push(...STEPS[course].map((_, i) => `step/${course}/${i}`));
   }
   screens.push(...Object.keys(SETS).map((set) => 'words/set/' + set));
-  screens.push('phrases', ...window.PHRASES.map((group) => 'phrases/group/' + group.id));
+  screens.push('job', 'phrases', ...window.PHRASES.map((group) => 'phrases/group/' + group.id));
   screens.push(...B.lidb.order.map((topic) => 'answers/lidb/' + topic));
   return screens;
 };

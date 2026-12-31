@@ -902,6 +902,9 @@ section.blk[data-act] {
 .home .phr {
   order: 2;
 }
+.home .phr .row + .m {
+  margin-top: 0.75rem;
+}
 .reg {
   flex: none;
   padding: 0.125rem 0.625rem;

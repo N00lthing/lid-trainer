@@ -157,7 +157,7 @@ test('a copy of the progress keeps phrases and refuses foreign data', async () =
   await context.close();
 });
 
-test('phrases are shown and hidden together with B2, and keep their progress', async () => {
+test('phrases and job search are shown and hidden together with B2, and keep their progress', async () => {
   const ph = { meinung: { b: 2, d: 1, n: 2, a: '2026-01-01' } };
   const { context, page, errors } = await openApp({ ...OLD, ph }, '#home');
   const entries = () => page.evaluate(() => document.querySelectorAll('[data-go=phrases]').length);
@@ -180,6 +180,7 @@ test('phrases are shown and hidden together with B2, and keep their progress', a
   await page.locator('.lvr[data-c=b2] [role=switch]').click();
   await page.evaluate(() => D.close());
   assert.equal(await entries(), 0);
+  assert.equal(await page.locator('[data-go=job]').count(), 0);
   assert.equal(await inDrawer(), 0);
   assert.deepEqual(await page.evaluate(() => P.ph), ph);
 

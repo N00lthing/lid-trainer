@@ -206,9 +206,22 @@ const UI = {
   'Гайд чекає в налаштуваннях': ['The tour is in the settings', 'Die Tour findest du in den Einstellungen'],
   'Показати гайд': ['Show the tour', 'Tour starten'],
   'Шість кроків: що тут і де': ['Six steps: what is where', 'Sechs Schritte: was ist wo'],
-  'Разом із B2 вмикаються й «Вирази».': [
-    'The “Phrases” section comes and goes with B2.',
-    'Der Bereich „Redemittel“ wird mit B2 ein- und ausgeblendet.',
+  'Пошук роботи': ['Job search', 'Jobsuche'],
+  'Після B2': ['After B2', 'Nach B2'],
+  'Співбесіда й розмови з роботодавцем німецькою.': [
+    'The interview and talks with an employer in German.',
+    'Vorstellungsgespräch und Gespräche mit dem Arbeitgeber auf Deutsch.',
+  ],
+  'Поки що тут план': ['Only a plan so far', 'Bisher nur ein Plan'],
+  'Фрази, зразки відповідей і вправи зʼявляться згодом. А поки допоможуть «Вирази».': [
+    'Phrases, sample answers and exercises will come later. Until then, “Phrases” will help.',
+    'Sätze, Musterantworten und Übungen kommen später. Bis dahin helfen die „Redemittel“.',
+  ],
+  'До виразів': ['To the phrases', 'Zu den Redemitteln'],
+  'Що тут буде': ['What will be here', 'Was hier kommt'],
+  'Разом із B2 вмикаються й «Вирази» та «Пошук роботи».': [
+    '“Phrases” and “Job search” come and go with B2.',
+    '„Redemittel“ und „Jobsuche“ werden mit B2 ein- und ausgeblendet.',
   ],
   'Мої рівні': ['My levels', 'Meine Niveaus'],
   'Прихований рівень зникає з меню, карти, слів і помилок. Прогрес лишається.': [
