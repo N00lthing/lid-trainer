@@ -66,8 +66,7 @@ function shell(v) {
     T1('words', ic('word'), t('Слова'), t('Слова'), { n: k }) +
     (phOn() ? T1('phrases', ic('talk'), '', t('Вирази'), { cl: 'do', n: phDue() }) : '') +
     T1('mistakes', ic('repeat'), t('Помилки'), t('Помилки'), { n }) +
-    part1('prep', 'exam', 'Іспит') +
-    (phOn() ? T1('job', ic('case'), '', t('Пошук роботи'), { cl: 'do' }) : '');
+    part1('prep', 'exam', pc === 'job' ? 'Співбесіда' : 'Іспит');
   $('tabs').style.setProperty('--n', L.length + 3);
   $('tabs').classList.toggle('many', L.length > 2);
   $('tabs').setAttribute('aria-label', t('Розділи'));

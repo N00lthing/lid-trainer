@@ -80,6 +80,20 @@ const verbTable = (list) =>
 
 /** Collects all tables from the theory chapters of a course. */
 function refData(c) {
+  if (c === 'job')
+    return window.JOB.map((x) => ({
+      g: 'Готові фрази',
+      n: x.n,
+      tr: T([...x.tr, '']),
+      t: [
+        {
+          c: '',
+          h: ['Deutsch', t('Значення')].slice(0, P.lang === 'de' ? 1 : 2),
+          r: [...x.f, ...x.a].map(([d, u, e]) => (P.lang === 'de' ? [d] : [d, P.lang === 'en' ? e : u])),
+        },
+      ],
+      l: 'job/' + x.id,
+    }));
   const out = [];
   CHAPTERS[c].flat().forEach((id) => {
     const x = chapter(c, id),
@@ -129,8 +143,9 @@ function search() {
     return;
   }
   const c = view,
+    job = c === 'job',
     A = refData(c),
-    vs = VERBS.filter((v) => (q || lvl(c, v)) && (!q || v.slice(0, 6).some(has))),
+    vs = job ? [] : VERBS.filter((v) => (q || lvl(c, v)) && (!q || v.slice(0, 6).some(has))),
     key = `<p class="mute sm">${t('Кольором: зміна в корені. Жирним: Perfekt із sein.')}</p>`;
   if (q) {
     const f = A.map((x) => ({
@@ -148,14 +163,16 @@ function search() {
     return;
   }
   el.innerHTML =
-    `<h2>${t('Неправильні дієслова')}</h2>${verbTable(vs.slice(0, 6))}<details class="more"><summary>${t('Усі дієслова: {0}', vs.length)}</summary>${verbTable(vs.slice(6))}</details>${key}` +
-    ['Граматика']
+    (job
+      ? ''
+      : `<h2>${t('Неправильні дієслова')}</h2>${verbTable(vs.slice(0, 6))}<details class="more"><summary>${t('Усі дієслова: {0}', vs.length)}</summary>${verbTable(vs.slice(6))}</details>${key}`) +
+    [job ? 'Готові фрази' : 'Граматика']
       .map(
         (g) =>
           `<h2>${t(g)}</h2><div class="rows">${A.filter((x) => x.g === g)
             .map(
               (x) =>
-                `<details class="acc"><summary><span class="sp"><b lang="de">${esc(x.n)}</b><small>${note(x.tr)}${pl(x.t.length, 'table')}</small></span></summary>${x.t.map((y) => (y.c ? `<h3>${fmt(y.c)}</h3>` : '') + table(y.h, y.r)).join('')}${x.l ? `<button class="btn line" data-go="theory" data-a="${x.l}">${t('Пояснення до таблиць')}</button>` : ''}</details>`,
+                `<details class="acc"><summary><span class="sp"><b lang="de">${esc(x.n)}</b><small>${note(x.tr)}${job ? '' : pl(x.t.length, 'table')}</small></span></summary>${x.t.map((y) => (y.c ? `<h3>${fmt(y.c)}</h3>` : '') + table(y.h, y.r)).join('')}${x.l ? `<button class="btn line" data-go="theory" data-a="${x.l}">${t(job ? 'До теорії' : 'Пояснення до таблиць')}</button>` : ''}</details>`,
             )
             .join('')}</div>`,
       )

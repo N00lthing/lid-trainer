@@ -67,6 +67,7 @@ document.addEventListener('change', (e) => {
       buildContent();
       moveWords();
       keepPassed();
+      showJob();
       save();
       render();
       toast(t('Прогрес відновлено'));

@@ -14,7 +14,13 @@ const ACH = [
         () => KS.map((c) => stepDone(c, 0)).sort((a, b) => b[0] / b[1] - a[0] / a[1])[0],
       ],
       ['change', 'Пересадка', 'Пройди B1 і LiD', 'repeat', () => [['b1', 'lid'].filter(courseDone).length, 2]],
-      ['end', 'Кінцева', 'Пройди всі чотири розділи', 'cup2', () => [KS.filter(courseDone).length, 4]],
+      [
+        'end',
+        'Кінцева',
+        'Пройди A1–A2, B1, Leben in Deutschland і B2',
+        'cup2',
+        () => [['a1', 'b1', 'lid', 'b2'].filter(courseDone).length, 4],
+      ],
     ],
   ],
   [

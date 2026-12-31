@@ -57,7 +57,7 @@ const allScreens = () => {
     screens.push(...STEPS[course].map((_, i) => `step/${course}/${i}`));
   }
   screens.push(...Object.keys(SETS).map((set) => 'words/set/' + set));
-  screens.push('job', 'phrases', ...window.PHRASES.map((group) => 'phrases/group/' + group.id));
+  screens.push('interview', 'interview/15', 'phrases', ...window.PHRASES.map((group) => 'phrases/group/' + group.id));
   screens.push(...B.lidb.order.map((topic) => 'answers/lidb/' + topic));
   return screens;
 };
@@ -83,7 +83,7 @@ test('first visit: settings, then the tour', async () => {
   const { context, page, errors } = await openApp({ progress: null });
   await page.locator('[data-act=setupTo]').click();
   await page.locator('[data-act=pickLevel]').first().waitFor();
-  assert.equal(await page.locator('[data-act=pickLevel]').count(), 4);
+  assert.equal(await page.locator('[data-act=pickLevel]').count(), 5);
   assert.ok(await page.locator('[data-act=setupTo].dark').isDisabled(), 'at least one level is needed');
   await page.locator('[data-act=pickLevel][data-c=b1]').click();
   await page.locator('[data-act=setupTo].dark').click();
@@ -137,3 +137,51 @@ for (const path of ['', 'deutsch/'])
     assert.ok(image, 'pictures of the official questions are saved');
     await context.close();
   });
+
+test('the level Jobsuche is offered once to those who had chosen their levels and has a switch of its own', async () => {
+  const cases = [
+    // [saved levels, chosen by hand or not, shown after the start]
+    [[], ['a1', 'b1', 'lid', 'b2', 'job']],
+    [
+      ['b1', 'b2'],
+      ['b1', 'b2', 'job'],
+    ],
+    [
+      ['a1', 'b1', 'lid'],
+      ['a1', 'b1', 'lid'],
+    ],
+  ];
+  for (const [lv, shown] of cases) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const old = {
+      v: 1,
+      lang: 'ua',
+      lvd: 1,
+      gd: 1,
+      wm: 1,
+      dv: 1,
+      lv,
+      c: 'b1',
+      q: { 'lidb:1': { s: 2, l: 1 } },
+      dn: { 'b1a:praes': 1 },
+    };
+    await context.addInitScript(
+      (p) => localStorage.getItem('deutsch-trainer-1') || localStorage.setItem('deutsch-trainer-1', p),
+      JSON.stringify(old),
+    );
+    const page = await context.newPage();
+    await page.goto(address);
+    await page.locator('#main .home').waitFor();
+    assert.deepEqual(await page.evaluate(() => SH()), shown);
+    assert.deepEqual(await page.evaluate(() => [P.q['lidb:1'], P.dn['b1a:praes'], P.c]), [{ s: 2, l: 1 }, 1, 'b1']);
+    if (shown.includes('job')) {
+      await page.evaluate(() => ACT.levels());
+      await page.locator('.lvr[data-c=job] [role=switch]').click();
+      assert.deepEqual(await page.evaluate(() => SH()), shown.slice(0, -1));
+      await page.reload();
+      await page.locator('#main .home').waitFor();
+      assert.deepEqual(await page.evaluate(() => SH()), shown.slice(0, -1), 'stays hidden');
+    }
+    await context.close();
+  }
+});

@@ -54,8 +54,8 @@ function checkTexts(value, where) {
     for (const key in value) checkTexts(value[key], where);
     return;
   }
-  if (value[0] === 'ex') {
-    // examples: [German, Ukrainian, English]
+  if ((value[0] === 'ex' || value[0] === 'say') && Array.isArray(value[1])) {
+    // examples and ready phrases: [German, Ukrainian, English]
     for (const example of value[1])
       if (
         example.length !== 3 ||
@@ -313,7 +313,31 @@ checkLebenInDeutschland();
 checkVocabulary();
 checkDictionary();
 checkMemes();
+
+/** Format: see the head of data/job/job.js. */
+function checkJob() {
+  const line = ([de, ua, en, ...rest], where) => {
+    if (rest.length || !CYRILLIC.test(ua) || !isTranslated([de, en])) report('job, phrase: ' + where);
+  };
+  for (const topic of data.JOB) {
+    for (const field of ['sub', 'p', 'tip', 'warn', 'r']) checkTexts([topic[field]], `job ${topic.id}, ${field}`);
+    if (!CYRILLIC.test(topic.tr[0]) || !isTranslated([topic.n, topic.tr[1]])) report('job, name: ' + topic.id);
+    for (const phrase of [...topic.f, ...topic.a]) line(phrase, phrase[0]);
+    for (const [de, ua, en, plan, ...sample] of topic.i) {
+      line([de, ua, en], de);
+      checkTexts([plan], 'job, plan: ' + de);
+      line(sample, 'answer to ' + de);
+    }
+    for (const [de, ua, en, options, why] of topic.q) {
+      line([de, ua, en], de);
+      checkTexts([why], 'job, reason: ' + de);
+      const list = options.split('|');
+      if (list.length !== 4 || new Set(list).size !== 4 || !isTranslated(list)) report('job, options: ' + de);
+    }
+  }
+}
 checkPhrases();
+checkJob();
 checkFiles();
 
 console.log(

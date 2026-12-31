@@ -2,6 +2,11 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
+## 37 (2026-12-31)
+
+- New level "Jobsuche" after B2, with a switch of its own: eight topics (introducing yourself, experience, motivation, changing jobs, strengths, salary, own questions, phone call) with theory, ready phrases and 64 tasks, a mock interview with 16 questions, and a guide to the interview.
+- Whoever had chosen single levels and learns B2 gets the new level switched on once. All other progress stays as it was.
+
 ## 36 (2026-12-31)
 
 - New section "Phrases": 80 B2 phrases (Redemittel) in eight groups, five new ones a day, repeated like the words. Exercises: meaning, gap, own sentence, speaking. It is shown and hidden together with the level B2.

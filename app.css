@@ -1,4 +1,4 @@
-/* v36 */
+/* v37 */
 /* Calm look: one navy and teal palette for the whole app, glass cards on a soft sky, thin large headings.
    Teal and red also mean right and wrong. No pure white and no pure black, so that neither theme hurts the eyes. */
 @font-face {
@@ -543,6 +543,14 @@ main.tab > .modes ~ * {
 #tabs.many button {
   font-size: clamp(0.6875rem, 3.1vw, 0.8125rem);
 }
+/* all five levels: eight buttons */
+@media (max-width: 479px) {
+  #tabs.many button:nth-last-child(n + 8),
+  #tabs.many button:nth-last-child(n + 8) ~ button {
+    font-size: clamp(0.5625rem, 2.6vw, 0.75rem);
+    letter-spacing: -0.01em;
+  }
+}
 @media (max-width: 419px) {
   #tabs.many .n {
     left: calc(50% + 0.125rem);
@@ -901,9 +909,6 @@ section.blk[data-act] {
 /* phrases */
 .home .phr {
   order: 2;
-}
-.home .phr .row + .m {
-  margin-top: 0.75rem;
 }
 .reg {
   flex: none;
@@ -1758,6 +1763,13 @@ summary::-webkit-details-marker {
   display: block;
   font-size: var(--t2);
   color: var(--mute);
+}
+.say b {
+  font-size: var(--t3);
+  color: var(--ink);
+}
+.say .ico {
+  flex: none;
 }
 .fml {
   padding: 0.625rem 0.875rem;

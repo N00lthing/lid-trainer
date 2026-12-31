@@ -70,6 +70,15 @@ function keepPassed() {
   save();
 }
 
+// the level "Jobsuche" came later: whoever chose single levels and learns B2 sees it too, once
+function showJob() {
+  if (P.jb) return;
+  P.jb = 1;
+  if (P.lv.includes('b2') && !P.lv.includes('job')) P.lv = SH().concat('job');
+  if (P.lv.length === KS.length) P.lv = [];
+  save();
+}
+
 // mistakes that are not yet fixed for good, whatever their date
 const wrong = (k, xs) => B[k].items.filter((i) => xs.includes(i.t) && P.q[i.id]?.x);
 

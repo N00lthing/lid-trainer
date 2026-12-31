@@ -21,16 +21,22 @@ const mapHint = (c) =>
     : `<p class="mute sm">${t('Натисни на розділ, щоб наблизити його й побачити теми.')}</p>`;
 
 // where the sections lie on the whole map, as parts of its width and height; B1 and LiD run side by side, the rest in one line
-const PLACE = { a1: [0.03, 0.33, 0.5], b1: [0.47, 0.67, 0.26], lid: [0.47, 0.67, 0.78], b2: [0.8, 0.97, 0.5] };
+const PLACE = {
+  a1: [0.03, 0.25, 0.5],
+  b1: [0.36, 0.54, 0.26],
+  lid: [0.36, 0.54, 0.78],
+  b2: [0.65, 0.78, 0.5],
+  job: [0.87, 0.97, 0.5],
+};
 
 /** Layout for the chosen levels: columns, junctions (hubs) and the place of each section. */
 function places() {
   const a = SH(),
-    cols = [['a1'], ['b1', 'lid'], ['b2']].map((x) => x.filter((c) => a.includes(c))).filter((x) => x.length),
+    cols = [['a1'], ['b1', 'lid'], ['b2'], ['job']].map((x) => x.filter((c) => a.includes(c))).filter((x) => x.length),
     pair = cols.some((x) => x[1]),
     n = cols.length,
     P1 = {};
-  if (a.length === KS.length) return { cols, pair, hubs: [0.4, 0.735], P: PLACE };
+  if (a.length === KS.length) return { cols, pair, hubs: [0.305, 0.595, 0.825], P: PLACE };
   const X =
       n === 1
         ? pair
@@ -41,12 +47,19 @@ function places() {
               [0.04, 0.4],
               [0.6, 0.96],
             ]
-          : [
-              [0.03, 0.29],
-              [0.37, 0.63],
-              [0.71, 0.97],
-            ],
-    hubs = n === 1 ? (pair ? [0.1, 0.9] : []) : n === 2 ? [0.5] : [0.33, 0.67];
+          : n === 3
+            ? [
+                [0.03, 0.29],
+                [0.37, 0.63],
+                [0.71, 0.97],
+              ]
+            : [
+                [0.03, 0.2],
+                [0.29, 0.46],
+                [0.55, 0.72],
+                [0.81, 0.97],
+              ],
+    hubs = n === 1 ? (pair ? [0.1, 0.9] : []) : n === 2 ? [0.5] : n === 3 ? [0.33, 0.67] : [0.245, 0.505, 0.765];
   cols.forEach((x, i) => x.forEach((c, j) => (P1[c] = [...X[i], x[1] ? [0.26, 0.78][j] : pair ? 0.5 : 0.62])));
   return { cols, pair, hubs, P: P1 };
 }
@@ -127,7 +140,14 @@ function drawMap(z = arg, from) {
       .join('');
   const secs = KV.map((k) => {
     const [x0, x1, y] = PL[k],
-      low = k === 'lid' && G.pair && (!big || w < 900),
+      // names below the line: LiD, and every second section when four stand side by side on a narrow map
+      low =
+        (k === 'lid' && G.pair && (!big || w < 900)) ||
+        (G.cols.length > 3 &&
+          (w < 900 || k === 'job') &&
+          G.cols.findIndex((x) => x[0] === k) % 2 > 0 &&
+          !G.cols.some((x) => x[1] && x.includes(k)) &&
+          (!G.pair || k === 'job')),
       n = B[k + 'a'].order.length,
       bw = Math.max(w * (x1 - x0) + (big ? 40 : 16), big ? (k === 'lid' ? 260 : 190) : 92),
       x = Math.min(Math.max((w * (x0 + x1)) / 2 - bw / 2, 0), w - bw);

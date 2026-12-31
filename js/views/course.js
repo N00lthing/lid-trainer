@@ -35,7 +35,7 @@ for (const c of KS)
       ['practice', t('Практика')],
     ];
     if (c !== 'lid') parts.push(['ref', t('Довідник')]);
-    parts.push(['prep', t('Іспит')]);
+    parts.push(['prep', t(c === 'job' ? 'Співбесіда' : 'Іспит')]);
     const p = (PART[c] = parts.some((x) => x[0] === a) ? a : PART[c] || 'practice'),
       C = COURSES[c],
       n = CHAPTERS[c].flat().length;
@@ -43,9 +43,13 @@ for (const c of KS)
       p === 'theory'
         ? t('Розділів: {0}, прочитано: {1}.', n, readN(c))
         : p === 'ref'
-          ? t('Усі таблиці рівня в одному місці.')
+          ? t(c === 'job' ? 'Усі готові фрази в одному місці.' : 'Усі таблиці рівня в одному місці.')
           : p === 'prep'
-            ? t('Етапи іспиту, поради і готові фрази.')
+            ? t(
+                c === 'job'
+                  ? 'Як проходить співбесіда, поради і готові фрази.'
+                  : 'Етапи іспиту, поради і готові фрази.',
+              )
             : t(C.about);
     return {
       tab: c,
@@ -67,7 +71,7 @@ const examRow = (c) =>
 
 // exam preparation: list of pages, then a page with one fold-out per stage or case
 const prepList = (c) =>
-  `<div class="rows">${PREP[c].map((x) => row({ icon: x.icon, n: T(x.n), s: T(x.s), act: `data-go="prep" data-a="${c}/${x.id}"` })).join('')}</div><p class="stepn">${t('Перевір себе')}</p>${examRow(c)}`;
+  `<div class="rows">${c === 'job' ? askRow() : ''}${PREP[c].map((x) => row({ icon: x.icon, n: T(x.n), s: T(x.s), act: `data-go="prep" data-a="${c}/${x.id}"` })).join('')}</div><p class="stepn">${t('Перевір себе')}</p>${examRow(c)}`;
 
 /** Row that opens a mixed repetition of a step, or of the whole course (i = ''). */
 const mixRow = (c, i, k, xs) => {
@@ -103,15 +107,21 @@ function practice(c) {
           act: 'data-go="words" data-a="lid"',
         })
       : '') +
+    (c === 'job' ? askRow() : '') +
     (B[k].items.some((i) => P.q[i.id]) ? mixRow(c, '', k, B[k].order) : '') +
     examRow(c) +
     row({
       icon: 'talk',
-      n: t('Підготовка до іспиту'),
-      s: t(c === 'lid' ? 'Як проходить тест, поради, план' : 'Етапи, партнер, фрази, план'),
+      n: t(c === 'job' ? 'Підготовка до співбесіди' : 'Підготовка до іспиту'),
+      s: t(
+        c === 'lid'
+          ? 'Як проходить тест, поради, план'
+          : c === 'job'
+            ? 'Як проходить, складні моменти, план'
+            : 'Етапи, партнер, фрази, план',
+      ),
       act: `data-go="${c}" data-a="prep"`,
-    }) +
-    (c === 'b2' ? `<p class="stepn">${t('Далі')}</p>${jobRow()}` : '')
+    })
   );
 }
 

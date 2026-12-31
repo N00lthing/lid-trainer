@@ -9,7 +9,7 @@ Every lesson text exists in Ukrainian, English and German. `npm run check` finds
 | A grammar topic               | Tasks as above, its id in `STEPS` and `NAMES` in `js/content/courses.js`, a comparison in `data/tasks/logic.js` |
 | Words                         | `data/words/words.js`, the level in `data/words/word-meta.js`                                                   |
 | Phrases (Redemittel)          | `data/phrases/phrases.js`                                                                                       |
-| Job search (plan so far)      | `data/job/job.js`                                                                                               |
+| Job search (level "Jobsuche") | `data/job/job.js` (phrases, tasks, interview questions), `data/job/prep.js`                                     |
 | A clip for a word             | The file in `assets/clips/` (WebP, 480 × 360), a line with its author in `data/words/clips.js`                  |
 | Exam preparation              | `data/guides/prep.js`, with the source and the date it was checked                                              |
 | Useful services               | `data/guides/tools.js`, with the date it was checked                                                            |

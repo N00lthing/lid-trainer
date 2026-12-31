@@ -298,6 +298,18 @@ const LINES = {
       'Ein genaues Wort ist im Job mehr wert als zehn ungefähre.',
     ],
   ],
+  job: [
+    [
+      'Найкраща відповідь на співбесіді та, яку вже сказано вголос удома.',
+      'The best interview answer is one you have already said aloud at home.',
+      'Die beste Antwort im Gespräch ist die, die du zu Hause schon laut gesagt hast.',
+    ],
+    [
+      'Співбесіда це розмова двох сторін. Ти теж обираєш.',
+      'An interview goes both ways. You are choosing too.',
+      'Ein Vorstellungsgespräch hat zwei Seiten. Auch du wählst aus.',
+    ],
+  ],
   morning: [
     [
       'Поки вариться кава, встигнеш пʼять завдань.',

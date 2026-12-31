@@ -4,7 +4,8 @@
  */
 
 /**
- * B: branches by key: a1a, b1a, b2a (grammar), lida (LiD key facts), lidb (official catalogue), wb (words, see js/words/).
+ * B: branches by key: a1a, b1a, b2a (grammar), lida (LiD key facts), lidb (official catalogue),
+ * joba (job search), wb (words, see js/words/).
  * A branch is {k key, c course, topics, zones, items tasks, order of the topics}. ALL: every task by its id.
  */
 let B = {},
@@ -80,6 +81,24 @@ function buildContent() {
     })),
   );
   add(
+    'joba',
+    'job',
+    Object.fromEntries(window.JOB.map((x) => [x.id, { n: x.n, tr: de ? '' : T(x.tr), sub: T(x.sub) }])),
+    STEPS.job,
+    window.JOB.flatMap((x) =>
+      x.q.map(([q, ua, en, o, why]) => ({
+        id: `joba:${x.id}-${hash(q)}`,
+        t: x.id,
+        de: q,
+        tr: T([ua, en, '']),
+        o: o.split('|').map((y, j) => ({ t: y, ok: !j })),
+        why: T(why),
+        rule: T(x.r),
+        ex: exs(x.f.slice(0, 3)),
+      })),
+    ),
+  );
+  add(
     'lidb',
     'lid',
     nm(CATALOG),
@@ -118,7 +137,7 @@ const word = (k) => (B[k].c === 'lid' ? 'question' : 'task');
 /** Everything except the word trainer, which has its own idea of progress. */
 const NOT_W = (k) => k !== 'wb';
 
-// the levels a learner has chosen to see (P.lv, empty = all). Hidden ones keep their progress. Words follow their level; with only LiD chosen all words stay.
+// the levels a learner has chosen to see (P.lv, empty = all). Hidden ones keep their progress. Words follow their level; with only LiD or the job search chosen all words stay.
 const SH = () => {
   const a = KS.filter((c) => P.lv.includes(c));
   return a.length ? a : KS;
@@ -127,7 +146,7 @@ const SH = () => {
 /** Are the words of zone i (0 = A1–A2, 1 = B1, 2 = B2) shown for the chosen levels? */
 const wordsOn = (i) => {
   const a = SH();
-  return a.every((c) => c === 'lid') || a.includes(['a1', 'b1', 'b2'][i]);
+  return a.every((c) => c === 'lid' || c === 'job') || a.includes(['a1', 'b1', 'b2'][i]);
 };
 
 // all chosen levels are finished: the one to offer next

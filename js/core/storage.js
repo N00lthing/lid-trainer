@@ -32,6 +32,7 @@ const blank = () => ({
   reps: 0, // word repetitions in total
   dn: {}, // passed topics, they stay passed
   lv: [], // levels to show, empty = all
+  jb: 0, // the level "Jobsuche" was offered
   lvd: 0, // the levels have been chosen
   gd: 0, // the guided tour was seen or declined
 });

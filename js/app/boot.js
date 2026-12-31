@@ -4,6 +4,7 @@ Object.assign(ACT, WACT, PHACT);
 buildContent();
 moveWords();
 keepPassed();
+showJob();
 hist || history.replaceState({ n: (hist = 1) }, '');
 hashes[hist] = location.hash || '#home';
 route();

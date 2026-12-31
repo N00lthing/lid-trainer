@@ -3,7 +3,7 @@
  * Every Ukrainian string needs an English and a German version in js/i18n/ui-texts.js (checked by tools/check.js).
  */
 
-/** The four courses plus the word trainer (w): badge, names, short description, label of the exam. */
+/** The courses plus the word trainer (w): badge, names, short description, label of the exam. */
 const COURSES = {
   a1: {
     badge: 'A',
@@ -38,11 +38,19 @@ const COURSES = {
     about: 'Німецька для роботи, чотири кроки.',
     exam: 'Контрольна B2',
   },
+  job: {
+    badge: 'Job',
+    name: 'Jobsuche',
+    side: 'Пошук роботи, після B2',
+    tab: 'Робота',
+    about: 'Після B2: співбесіда й розмови з роботодавцем.',
+    exam: 'Контрольна «Пошук роботи»',
+  },
   w: { badge: 'Wort', name: 'Слова', side: 'Слова', tab: 'Слова' },
 };
 
 /** Course keys in learning order. Used everywhere a list of levels is shown. */
-const KS = ['a1', 'b1', 'lid', 'b2'];
+const KS = ['a1', 'b1', 'lid', 'b2', 'job'];
 
 // Route of each course: grammar (or key facts) from simple to complex. "map" is the short label on the route map.
 const STEPS = {
@@ -72,6 +80,12 @@ const STEPS = {
     { n: 'Крок 3. Діловий стиль', map: 'Крок 3', t: ['nvv', 'passers', 'nom', 'part'] },
     { n: 'Крок 4. Тонкощі', map: 'Крок 4', t: ['k1', 'modsub'] },
     { n: 'Перед іспитом', map: 'Іспит', t: ['beruf'] },
+  ],
+  job: [
+    { n: 'Крок 1. Про себе', map: 'Крок 1', t: ['jself', 'jexp'] },
+    { n: 'Крок 2. Мотивація', map: 'Крок 2', t: ['jwhy', 'jleft'] },
+    { n: 'Крок 3. Складні запитання', map: 'Крок 3', t: ['jstrong', 'jpay'] },
+    { n: 'Крок 4. Твоя черга говорити', map: 'Крок 4', t: ['jask', 'jcall'] },
   ],
 };
 
@@ -240,6 +254,12 @@ const CHAPTERS = {
     ['nvv', 'passers', 'nom', 'part'],
     ['k1', 'modsub'],
     ['beruf'],
+  ],
+  job: [
+    ['jself', 'jexp'],
+    ['jwhy', 'jleft'],
+    ['jstrong', 'jpay'],
+    ['jask', 'jcall'],
   ],
 };
 
