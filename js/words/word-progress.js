@@ -115,6 +115,10 @@ function cleanCopy(o) {
         a: /^\d{4}-\d\d-\d\d$/.test(x.a) ? x.a : '',
       };
   }
+  if (!trackOf(r.jt)) r.jt = '';
+  for (const k in r.jk)
+    if (JOB_TICKS.has(k) && r.jk[k]) r.jk[k] = 1;
+    else delete r.jk[k];
   for (const k in r.wp) {
     const x = obj(r.wp[k]),
       p = str(x.p, 2e5),

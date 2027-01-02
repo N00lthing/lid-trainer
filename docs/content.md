@@ -10,6 +10,8 @@ Every lesson text exists in Ukrainian, English and German. `npm run check` finds
 | Words                         | `data/words/words.js`, the level in `data/words/word-meta.js`                                                   |
 | Phrases (Redemittel)          | `data/phrases/phrases.js`                                                                                       |
 | Job search (level "Jobsuche") | `data/job/job.js` (phrases, tasks, interview questions), `data/job/prep.js`                                     |
+| Fields of work (Jobsuche)     | `data/job/tracks.js`; facts and sources in `docs/job-research.md`                                               |
+| Applications with AI          | `data/job/ai.js`; facts and sources in `docs/job-research.md`                                                   |
 | A clip for a word             | The file in `assets/clips/` (WebP, 480 × 360), a line with its author in `data/words/clips.js`                  |
 | Exam preparation              | `data/guides/prep.js`, with the source and the date it was checked                                              |
 | Useful services               | `data/guides/tools.js`, with the date it was checked                                                            |

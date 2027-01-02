@@ -171,8 +171,11 @@ test('phrases are shown and hidden together with B2, and keep their progress', a
   assert.equal(await inDrawer(), 1);
 
   await page.evaluate(() => go('b2', 'practice'));
+  // the old screen has the same elements, and a late change of the screen would close the panel below
+  await page.waitForFunction(() => view === 'b2');
   await page.locator('#main [data-go=phrases]').waitFor();
   await page.evaluate(() => go('home'));
+  await page.waitForFunction(() => view === 'home');
   await page.locator('#main .home').waitFor();
 
   // the switch in «Мої рівні»

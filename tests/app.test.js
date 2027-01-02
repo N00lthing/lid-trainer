@@ -58,6 +58,8 @@ const allScreens = () => {
   }
   screens.push(...Object.keys(SETS).map((set) => 'words/set/' + set));
   screens.push('interview', 'interview/15', 'phrases', ...window.PHRASES.map((group) => 'phrases/group/' + group.id));
+  screens.push('track', 'apply', ...window.JOB_AI.map((step) => 'apply/' + step.id));
+  for (const { id, g } of window.JOB_TRACKS) screens.push('track/' + id, ...g.map((_, i) => `track/${id}/${i}`));
   screens.push(...B.lidb.order.map((topic) => 'answers/lidb/' + topic));
   return screens;
 };

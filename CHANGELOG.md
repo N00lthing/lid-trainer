@@ -2,6 +2,11 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
+## Unreleased
+
+- Level "Jobsuche": eight fields of work to choose from. Each has five stages from the licence to the contract, with checklists that are saved, ready phrases, interview questions and official pages.
+- Guide "Applications with free AI": eight steps with ready prompts to copy. Privacy comes first, and the app itself sends nothing.
+
 ## 37 (2026-12-31)
 
 - New level "Jobsuche" after B2, with a switch of its own: eight topics (introducing yourself, experience, motivation, changing jobs, strengths, salary, own questions, phone call) with theory, ready phrases and 64 tasks, a mock interview with 16 questions, and a guide to the interview.

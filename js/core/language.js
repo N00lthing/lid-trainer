@@ -45,6 +45,7 @@ const UNITS = {
   table: ['таблиця', 'таблиці', 'таблиць', 'table', 'tables', 'Tabelle', 'Tabellen'],
   card: ['картка', 'картки', 'карток', 'card', 'cards', 'Karte', 'Karten'],
   word: ['слово', 'слова', 'слів', 'word', 'words', 'Wort', 'Wörter'],
+  point: ['пункт', 'пункти', 'пунктів', 'point', 'points', 'Punkt', 'Punkte'],
   min: ['хвилина', 'хвилини', 'хвилин', 'minute', 'minutes', 'Minute', 'Minuten'],
 };
 

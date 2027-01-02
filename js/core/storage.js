@@ -34,6 +34,8 @@ const blank = () => ({
   lv: [], // levels to show, empty = all
   jb: 0, // the level "Jobsuche" was offered
   lvd: 0, // the levels have been chosen
+  jt: '', // field of work chosen in "Jobsuche", id from JOB_TRACKS, '' = none
+  jk: {}, // ticked points of its checklists: id -> 1
   gd: 0, // the guided tour was seen or declined
 });
 

@@ -92,6 +92,7 @@ function practice(c) {
     (c === 'b2'
       ? `<div class="phr">${row({ icon: 'talk', n: t('Вирази'), s: phToday(), act: 'data-go="phrases"' })}</div>`
       : '') +
+    (c === 'job' ? trackRows() : '') +
     STEPS[c]
       .map(
         (s, i) =>

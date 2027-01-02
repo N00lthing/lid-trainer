@@ -336,8 +336,61 @@ function checkJob() {
     }
   }
 }
+
+/** Format: see the heads of data/job/tracks.js and data/job/ai.js. */
+function checkTracks() {
+  const { JOB_ITEMS, JOB_LINKS, JOB_STAGES, JOB_TRACKS, JOB_AI } = data;
+  const used = new Set();
+  const text = (value, where) => {
+    if (!Array.isArray(value) || value.length !== 3 || !isTranslated(value.slice(1)))
+      report('job field, text: ' + where);
+  };
+  const link = ([name, about, url], where) => {
+    text(name, where);
+    text(about, where);
+    if (!/^https:\/\/[^\s]+$/.test(url)) report('job field, address: ' + where);
+  };
+  for (const id in JOB_ITEMS) {
+    text(JOB_ITEMS[id], id);
+    if (!CYRILLIC.test(JOB_ITEMS[id][0])) report('job field, point without Ukrainian: ' + id);
+  }
+  for (const id in JOB_LINKS) link(JOB_LINKS[id], id);
+  for (const track of JOB_TRACKS) {
+    if (!/^[a-z]+$/.test(track.id)) report('job field, id: ' + track.id);
+    for (const field of ['n', 's', 'p']) text(track[field], `${track.id}, ${field}`);
+    if (track.g.length !== JOB_STAGES.length) report('job field, number of stages: ' + track.id);
+    const own = JOB_STAGES.flatMap((stage, i) => [stage, track.g[i]]).flatMap((x) => [...(x.m || []), ...(x.b || [])]);
+    if (new Set(own).size !== own.length) report('job field, the same point twice: ' + track.id);
+    checkTexts(['say', track.q], 'job field, questions: ' + track.id);
+  }
+  for (const part of [...JOB_STAGES, ...JOB_TRACKS.flatMap((track) => track.g)]) {
+    for (const id of [...(part.m || []), ...(part.b || [])]) {
+      used.add(id);
+      if (!JOB_ITEMS[id]) report('job field, unknown point: ' + id);
+    }
+    for (const id of part.l || []) if (!JOB_LINKS[id]) report('job field, unknown link: ' + id);
+    checkTexts(['say', part.say || []], 'job field, phrases');
+  }
+  for (const id in JOB_ITEMS) if (!used.has(id)) report('job field, point is not used: ' + id);
+  const ids = Object.keys(JOB_ITEMS);
+  for (const step of JOB_AI) {
+    for (const field of ['n', 's']) text(step[field], `AI guide ${step.id}, ${field}`);
+    checkTexts(step.b, 'AI guide ' + step.id);
+    for (const [prompt, about] of step.q || []) {
+      if (CYRILLIC.test(prompt)) report('AI guide, prompt is not German: ' + step.id);
+      text(about, 'AI guide, prompt of ' + step.id);
+    }
+    for (const [id, point] of step.c) {
+      ids.push(id);
+      text(point, id);
+    }
+    for (const page of step.l || []) link(page, 'AI guide ' + step.id);
+  }
+  if (new Set(ids).size !== ids.length) report('job field, two points share an id');
+}
 checkPhrases();
 checkJob();
+checkTracks();
 checkFiles();
 
 console.log(

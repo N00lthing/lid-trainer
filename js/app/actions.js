@@ -98,6 +98,29 @@ const ACT = {
   sayText({ s }) {
     speak(s.replace(/…/g, ' '));
   },
+  /** Ticks a point of a checklist, or takes the tick away. */
+  jobTick({ k }, b) {
+    if (P.jk[k]) delete P.jk[k];
+    else P.jk[k] = 1;
+    save();
+    b.setAttribute('aria-checked', !!P.jk[k]);
+  },
+  /** Chooses the field of work; '' goes on without one. */
+  jobTrack({ k }) {
+    P.jt = k;
+    save();
+    go(k ? 'track' : 'job', k || 'practice');
+  },
+  /** Copies the prompt above the button, or selects it where the browser does not allow copying. */
+  copyPrompt(d, b) {
+    const e = b.parentElement.querySelector('.prompt'),
+      pick = () => {
+        getSelection().selectAllChildren(e);
+        toast(t('Текст виділено, скопіюй його'), 'note');
+      };
+    if (!navigator.clipboard) return pick();
+    navigator.clipboard.writeText(e.textContent).then(() => toast(t('Скопійовано')), pick);
+  },
   achievements() {
     go('achievements');
   },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <base href="../">
 <link rel="canonical" href="./">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://n00lthing.github.io/lid-trainer/ 'sha256-8rU3Mf9pvrAppiFqQOUF3UxULyjOSozLgU//8ihrNLs=' 'sha256-al6A1qMQ8Z8s9tr+DfdJzkj120IsIf8R/fTfRnm5IwY='; style-src 'self' https://n00lthing.github.io/lid-trainer/ 'unsafe-inline'; img-src 'self' https://n00lthing.github.io/lid-trainer/ data: blob:; font-src 'self' https://n00lthing.github.io/lid-trainer/; connect-src 'self' https://n00lthing.github.io/lid-trainer/ blob:; manifest-src 'self' https://n00lthing.github.io/lid-trainer/; worker-src 'self'; base-uri 'self' https://n00lthing.github.io/lid-trainer/; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://n00lthing.github.io/lid-trainer/ 'sha256-8rU3Mf9pvrAppiFqQOUF3UxULyjOSozLgU//8ihrNLs=' 'sha256-BUKNNk+lh1zbuWQr0CozZjj8rpuaISUlE5xZ9zGwYf0='; style-src 'self' https://n00lthing.github.io/lid-trainer/ 'unsafe-inline'; img-src 'self' https://n00lthing.github.io/lid-trainer/ data: blob:; font-src 'self' https://n00lthing.github.io/lid-trainer/; connect-src 'self' https://n00lthing.github.io/lid-trainer/ blob:; manifest-src 'self' https://n00lthing.github.io/lid-trainer/; worker-src 'self'; base-uri 'self' https://n00lthing.github.io/lid-trainer/; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Integration App</title>
 <meta name="description" content="Deutsch lernen: A1–A2, B1 (DTZ), Leben in Deutschland und B2 Beruf in einer App.">
@@ -49,7 +49,7 @@ try {
     de: ['Der Trainer wird geladen', 'Das Internet ist langsam oder weg. Was schon geladen ist, bleibt erhalten.', 'Noch einmal versuchen'],
     en: ['Loading the trainer', 'The internet is slow or gone. What has already loaded is kept.', 'Try again'],
   };
-  const SCRIPT_COUNT = 88; // written by tools/build.js
+  const SCRIPT_COUNT = 91; // written by tools/build.js
   const STUCK_AFTER_MS = 12000;
   const language = (navigator.language || '').slice(0, 2).toLowerCase();
   const [loading, slow, retry] = TEXTS[language === 'ru' ? 'uk' : language] || TEXTS.en;
@@ -115,6 +115,8 @@ try {
 <script src="data/guides/prep.js?v=37"></script>
 <script src="data/job/job.js?v=37"></script>
 <script src="data/job/prep.js?v=37"></script>
+<script src="data/job/tracks.js?v=37"></script>
+<script src="data/job/ai.js?v=37"></script>
 <script src="data/tasks/extra-b1.js?v=37"></script>
 <script src="data/tasks/more.js?v=37"></script>
 <script src="data/tasks/more-a1.js?v=37"></script>
@@ -164,6 +166,7 @@ try {
 <script src="js/words/import-export.js?v=37"></script>
 <script src="js/words/actions.js?v=37"></script>
 <script src="js/views/interview.js?v=37"></script>
+<script src="js/views/tracks.js?v=37"></script>
 <script src="js/phrases/phrases.js?v=37"></script>
 <script src="js/phrases/practice.js?v=37"></script>
 <script src="js/session/session.js?v=37"></script>
