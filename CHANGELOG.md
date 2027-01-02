@@ -2,7 +2,7 @@
 
 Versions are the numbers in `sw.js`. Dates are the days of publication.
 
-## Unreleased
+## 38 (2027-01-02)
 
 - Level "Jobsuche": eight fields of work to choose from. Each has five stages from the licence to the contract, with checklists that are saved, ready phrases, interview questions and official pages.
 - Guide "Applications with free AI": eight steps with ready prompts to copy. Privacy comes first, and the app itself sends nothing.

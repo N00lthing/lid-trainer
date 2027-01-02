@@ -8,16 +8,16 @@
  *
  * Release: `npm run release` raises VERSION and rewrites the generated block below. Never edit that block by hand.
  */
-const VERSION = 37;
+const VERSION = 38;
 const CACHE = 'trainer-v' + VERSION;
 const CLIP_CACHE = 'clips';
 
 /* generated:start (tools/build.js) */
 // prettier-ignore
 const PRECACHE = {
-  "./": "45044e11d49bd8f8",
-  "deutsch/": "60be062d9ff12b3d",
-  "app.css": "210b9165dfe4b486",
+  "./": "70643792d84d337f",
+  "deutsch/": "f96acc0d658cb213",
+  "app.css": "96b78f33ae749569",
   "manifest.webmanifest": "adda37fd17445385",
   "manifest-light.webmanifest": "93970ccddc67eb5d",
   "manifest-dark.webmanifest": "78b6ecdf2aa20b1b",
@@ -87,7 +87,7 @@ const PRECACHE = {
   "data/job/ai.js": "92df420bb2270a13",
   "data/job/job.js": "f5d5d28e07c636e5",
   "data/job/prep.js": "f539ee37d4186b65",
-  "data/job/tracks.js": "b5f7e891e0393309",
+  "data/job/tracks.js": "fb5165dbe60c40d3",
   "data/phrases/phrases.js": "d92e5232b6872847",
   "data/tasks/data-a1.js": "92d476e2f82d4e9a",
   "data/tasks/data-b1.js": "eed94d466120c4c5",

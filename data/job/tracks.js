@@ -672,7 +672,7 @@ window.JOB_TRACKS = [
         say: [
           [
             'Wird das Probearbeiten bezahlt und bin ich versichert?',
-            'Пробний день оплачується і чи я застрахований / застрахована?',
+            'Чи оплачують пробний день і чи я застрахований / застрахована?',
             'Is the trial day paid, and am I insured?',
           ],
         ],
